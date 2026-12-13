@@ -312,6 +312,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(143,173,255,.2
 .zorp .spark{animation:spark 2.4s ease-in-out infinite}.zorp .spark.b{animation-delay:1.1s}
 @keyframes spark{0%,100%{opacity:0;transform:translateY(0)}40%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 .chat>header{background:linear-gradient(90deg,rgba(143,173,255,.12),transparent)}
+body:not(.ro) .ro-only{display:none}
 </style></head>
 <body class="ro">
 <header class="nav"><div class="nav-in">
@@ -384,6 +385,8 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const num=v=>(v===''||v==null||isNaN(+v))?null:+v;
 const today=()=>new Date().toISOString().slice(0,10);
 const riot=v=>{const[a,b]=String(v).split('.').map(Number);return(a+10)+'.'+b};
+const strs=a=>(Array.isArray(a)?a:(typeof a=='string'&&a?[a]:[])).filter(x=>typeof x=='string'&&x.trim()).map(x=>x.trim());
+function normPools(p){const r={};if(!p||typeof p!='object')return r;Object.keys(p).forEach(k=>{const v=(p[k]&&typeof p[k]=='object')?p[k]:{};r[k]={S:strs(v.S),A:strs(v.A),B:strs(v.B)}});return r}
 
 /* ============ Zustand ============ */
 const DEF=()=>({matches:[],pools:{},compTypes:Object.keys(FIT),
@@ -423,31 +426,31 @@ function normPh(v){v=String(v||'').toLowerCase();
  if(v=='d'||/^(ausg|neutral|even)/.test(v))return'D';
  if(v=='l'||/^(verl|schwach|los)/.test(v))return'L';
  return''}
-const cName=x=>x==null?'':typeof x=='string'?x:(x.c||x.champ||x.champion||x.name||'');
+const cName=x=>x==null?'':typeof x=='string'?x:String(x.c||x.champ||x.champion||x.name||'');
 function normM(m){
  m=m||{};
  const own=toArr(m.own||m.lineup||m.team).map(x=>{
-  if(x&&typeof x=='object')return{c:cName(x),vs:x.vs??x.visionScore??x.vision??'',gold:x.gold??x.g??'',lane:normPh(x.lane),p:x.p||x.player||''};
+  if(x&&typeof x=='object')return{c:cName(x),vs:x.vs??x.visionScore??x.vision??'',gold:x.gold??x.g??'',lane:normPh(x.lane),p:String(x.p||x.player||'')};
   return{...emptyOwn(),c:cName(x)}}).slice(0,5);
  while(own.length<5)own.push(emptyOwn());
  const en=toArr(m.enemy||m.enemyDraft||m.gegner).map(cName).slice(0,5);
  while(en.length<5)en.push('');
  const ph=m.phases||{};
  const r=String(m.result??'').toLowerCase();
- return{id:m.id||uid(),date:m.date||'',opp:m.opp||m.opponent||'',
+ return{id:String(m.id||uid()),date:String(m.date||''),opp:String(m.opp||m.opponent||''),
   result:(m.win===true||m.won===true||/^(w|s)/.test(r))?'W':'L',
-  side:m.side=='red'?'red':'blue',type:m.type||'Scrim',dur:num(m.dur??m.duration??m.minutes??m.min)||'',
-  own,enemy:en,comp:m.comp||m.compType||'',
+  side:m.side=='red'?'red':'blue',type:String(m.type||'Scrim'),dur:num(m.dur??m.duration??m.minutes??m.min)||'',
+  own,enemy:en,comp:String(m.comp||m.compType||''),
   phases:{early:normPh(ph.early),mid:normPh(ph.mid),late:normPh(ph.late)},
-  obj:normObj(m.objectives||m.obj),pos:m.pos||m.posTags||[],neg:m.neg||m.negTags||[],
-  stars:Math.max(0,Math.min(5,+m.stars||0)),executed:!!m.executed,note:m.note||''}}
+  obj:normObj(m.objectives||m.obj),pos:strs(m.pos||m.posTags),neg:strs(m.neg||m.negTags),
+  stars:Math.max(0,Math.min(5,+m.stars||0)),executed:!!m.executed,note:String(m.note||'')}}
 function normS(d){
- const s=DEF();if(!d)return s;
+ const s=DEF();if(!d||typeof d!='object')return s;
  const seen=new Set();
- s.matches=(d.matches||[]).map(normM).filter(m=>{if(seen.has(m.id))return false;seen.add(m.id);return true});
- s.pools=d.pools||d.champPools||{};
- ['compTypes','posTagsList','negTagsList'].forEach(k=>{if(Array.isArray(d[k]))s[k]=d[k]});
- s.focus=d.focus||d.weekFocus||'';
+ s.matches=(Array.isArray(d.matches)?d.matches:[]).filter(x=>x&&typeof x=='object').map(normM).filter(m=>{if(seen.has(m.id))return false;seen.add(m.id);return true});
+ s.pools=normPools(d.pools||d.champPools);
+ ['compTypes','posTagsList','negTagsList'].forEach(k=>{if(Array.isArray(d[k]))s[k]=strs(d[k])});
+ s.focus=String(d.focus||d.weekFocus||'');
  s.matches.forEach(m=>{
   m.pos.forEach(t=>s.posTagsList.includes(t)||s.posTagsList.push(t));
   m.neg.forEach(t=>s.negTagsList.includes(t)||s.negTagsList.push(t));
@@ -504,9 +507,11 @@ async function pull(){
  if(pend||busy||!SES)return;
  try{status('Lädt …','busy');
   const[ms,tm]=await Promise.all([api('matches?select=id,data'),api('team?select=data&id=eq.1')]);
+  const sig=()=>JSON.stringify(S.matches)+teamJson(),before=sig();
   S=normS({matches:ms.map(x=>({...x.data,id:x.id})),...((tm&&tm[0]&&tm[0].data)||{})});
   SYNC.m={};S.matches.forEach(m=>SYNC.m[m.id]=JSON.stringify(m));SYNC.t=teamJson();
-  status('Synchron','ok');softRender()}catch(e){fail(e)}}
+  status('Synchron','ok');
+  if(sig()!==before)softRender()}catch(e){fail(e)}}
 async function push(){
  pend=null;busy=true;
  try{status('Speichert …','busy');
@@ -516,7 +521,15 @@ async function push(){
   for(let i=0;i<up.length;i+=100)await api('matches',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(up.slice(i,i+100))});
   for(const id of del)await api('matches?id=eq.'+encodeURIComponent(id),{method:'DELETE'});
   const tj=teamJson();
-  if(tj!==SYNC.t)await api('team?id=eq.1',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({data:JSON.parse(tj),updated_at:new Date().toISOString()})});
+  if(tj!==SYNC.t){
+   /* Nur eigene Änderungen übernehmen, damit gleichzeitige Änderungen von Kollegen (anderer Fokus, anderer Spieler-Pool) nicht überschrieben werden */
+   const row=await api('team?select=data&id=eq.1'),srv=(row&&row[0]&&row[0].data)||{},mine=JSON.parse(tj),base=SYNC.t?JSON.parse(SYNC.t):{};
+   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),merged={...srv};
+   Object.keys(mine).forEach(k=>{
+    if(same(mine[k],base[k]))return;
+    if(k=='pools'){merged.pools={...(srv.pools||{})};Object.keys(mine.pools||{}).forEach(p=>{if(!same(mine.pools[p],(base.pools||{})[p]))merged.pools[p]=mine.pools[p]})}
+    else merged[k]=mine[k]});
+   await api('team?id=eq.1',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({data:merged,updated_at:new Date().toISOString()})})}
   SYNC.m=cur;SYNC.t=tj;status('Synchron','ok')}catch(e){fail(e)}
  busy=false}
 function persist(){if(SES){clearTimeout(pend);pend=setTimeout(push,600)}}
@@ -842,9 +855,10 @@ async function loadPatch(){
    if(d.length)P.changes.push({id:k,name:a[k].name,diff:d})});
   Object.keys(ia).forEach(k=>{if(!ib[k]||ib[k].gold.total!==ia[k].gold.total||JSON.stringify(ib[k].stats)!==JSON.stringify(ia[k].stats))P.items.push(ia[k].name)});
   P.loading=false}
- catch(e){P.loading=false;P.note='Patch-Daten konnten nicht geladen werden: '+e.message}
+ catch(e){P.loading=false;P.err=true;P.note='Patch-Daten konnten nicht geladen werden.'}
  if(tab==4)render()}
 function patchList(){
+ if(P.err)return '<p class="hint">Die Änderungen konnten nicht geladen werden (offline oder von Riot blockiert).</p><button class="btn" style="margin-top:10px" data-a="preload">Erneut versuchen</button>';
  if(P.loading&&!P.changes.length)return '<p class="hint">Lade Änderungen …</p>';
  const ids=new Set();Object.values(S.pools).forEach(p=>['S','A','B'].forEach(t=>(p[t]||[]).forEach(c=>{const h=find(c);if(h)ids.add(h.id)})));
  const q=pf.q.toLowerCase(),L=P.changes.filter(c=>(!pf.own||ids.has(c.id))&&c.name.toLowerCase().includes(q));
@@ -963,6 +977,7 @@ const A={
  pcode:d=>{$('#pcode').value='POOL_V1:'+btoa(unescape(encodeURIComponent(JSON.stringify({p:d.p,pool:S.pools[d.p]||{}}))));$('#pcode').select()},
  pimp:()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#pcode').value.trim().replace('POOL_V1:','')))));if(!o.p||!o.pool)throw 0;S.pools[o.p]=o.pool;persist();render();toast('Pool von '+o.p+' übernommen')}catch(e){toast('Ungültiger Pool-Code')}},
  pown:()=>{pf.own=!pf.own;render()},
+ preload:()=>{P=null;render()},
  zorp:()=>{const c=$('#chat');c.classList.toggle('on');if(c.classList.contains('on')&&!$('#cl').children.length)say('a','Hi, ich bin <b>Zorp</b>, euer Coach. Ich erkläre dir das Tool und suche in euren Matches nach Mustern. Frag mich zum Beispiel: „Was fällt dir auf?“')},
  cq:d=>{say('u',esc(d.q));say('a',coach(d.q))},
  csend:()=>{const i=$('#cin'),q=i.value.trim();if(!q)return;i.value='';say('u',esc(q));say('a',coach(q))},
@@ -1000,7 +1015,7 @@ function importFile(f){
   try{d=f.name.toLowerCase().endsWith('.html')?JSON.parse(new DOMParser().parseFromString(r.result,'text/html').querySelector('#embedded-team-data').textContent):JSON.parse(r.result)}
   catch(e){toast('Datei konnte nicht gelesen werden');return}
   const n=normS(d),m=$('#md');
-  m.innerHTML=`<div class="dlg sm"><header><div><small>Import</small><h2>${n.matches.length} Matches gefunden</h2></div></header><div class="body" style="padding-bottom:6px"><p class="mu" style="margin-bottom:14px">Wie soll importiert werden?</p>
+  m.innerHTML=`<div class="dlg sm"><header><div><small>Import</small><h2>${n.matches.length} ${n.matches.length==1?'Match':'Matches'} gefunden</h2></div></header><div class="body" style="padding-bottom:6px"><p class="mu" style="margin-bottom:14px">Wie soll importiert werden?</p>
    <div class="grid" style="gap:10px"><button class="btn pri" id="i_m">Nur neue Matches anhängen (Merge)</button><button class="btn danger" id="i_r">Alles komplett ersetzen</button></div></div><footer><button class="btn" data-a="mdx">Abbrechen</button></footer></div>`;
   m.classList.add('on');
   const fin=t=>{m.classList.remove('on');persist();render();toast(t)};
