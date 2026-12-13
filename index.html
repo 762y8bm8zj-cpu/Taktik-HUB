@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taktik-Hub · Team Coach</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F3EE;--card:#fff;--tx:#14161b;--mu:#6b7080;--bd:#e4e2d9;--ac:#2563EB;--win:#059669;--loss:#E11D48}
+html.dark{--bg:#0D0F14;--card:#171a22;--tx:#e8eaf0;--mu:#8b91a3;--bd:#2a2e3a}
+*{transition:background .2s,border-color .2s,transform .2s,box-shadow .2s}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);background-image:radial-gradient(var(--bd) 1px,transparent 1px);background-size:20px 20px}
+h1,h2,h3,.hd{font-family:'Space Grotesk',sans-serif}.mono{font-family:'JetBrains Mono',monospace}
+aside{background:linear-gradient(180deg,#111317,#0b1224);color:#dfe2ea;width:230px;position:fixed;inset:0 auto 0 0;padding:16px;display:flex;flex-direction:column;gap:8px;overflow:auto;z-index:5}
+main{margin-left:230px;padding:20px;max-width:1250px}
+@media(max-width:800px){aside{position:static;width:auto}main{margin-left:0}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px;animation:up .45s both}
+.card:hover{box-shadow:0 8px 30px #2563eb18}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes grow{from{width:0}}@keyframes pop{50%{transform:scale(1.25)}}
+.hero{background:linear-gradient(120deg,#0b1224,#1e3a8a 60%,#2563EB);color:#fff;border:0;position:relative;overflow:hidden}
+.hero:after{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(#60a5fa66,transparent 70%);animation:pulse 4s infinite alternate}
+@keyframes pulse{to{transform:scale(1.4)}}
+.btn{background:var(--ac);color:#fff;border-radius:9px;padding:6px 12px;font-weight:500;font-size:13px}.btn:hover{transform:translateY(-2px);box-shadow:0 4px 14px #2563eb55}
+.btn.g{background:transparent;border:1px solid var(--bd);color:inherit}.btn.r{background:var(--loss)}aside .btn.g{border-color:#333845}
+input,select,textarea{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:5px 8px;font-size:13px;width:100%}input:focus,select:focus,textarea:focus{outline:2px solid var(--ac)}
+.tab{padding:9px 11px;border-radius:9px;text-align:left;font-size:13px}.tab:hover{background:#ffffff14}.tab.on{background:var(--ac);color:#fff}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;margin:2px;border:1px solid var(--bd);cursor:pointer}.chip:hover{transform:scale(1.06)}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}.chip.pos.on{background:var(--win);border-color:var(--win)}.chip.neg.on{background:var(--loss);border-color:var(--loss)}
+.W{color:var(--win)}.L{color:var(--loss)}.D{color:var(--mu)}
+.ic{width:40px;height:40px;border-radius:10px;object-fit:cover;border:2px solid var(--bd);background:#222;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;vertical-align:middle}
+img.ic:hover{transform:scale(1.18) rotate(-3deg);border-color:var(--ac);box-shadow:0 0 14px #2563eb88}.ic.s{width:28px;height:28px;border-radius:7px}
+.ro .edit{display:none!important}
+.bar{height:8px;border-radius:4px;background:var(--bd)}.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#2563EB,#059669);animation:grow .9s both}
+#modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:50;backdrop-filter:blur(4px)}
+.cnt{display:flex;align-items:center;gap:6px}.cnt button{width:28px;height:28px;border-radius:8px;border:1px solid var(--bd)}.cnt button:hover{background:var(--ac);color:#fff}
+table{width:100%;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid var(--bd)}
+.star{font-size:26px;cursor:pointer;color:var(--bd)}.star.on{color:#f59e0b;animation:pop .3s}
+.sym{padding:4px 10px;border-radius:8px;border:1px solid var(--bd);cursor:pointer;font-size:12px}.sym.on{color:#fff;transform:scale(1.08)}
+.sym.on.W{background:var(--win)}.sym.on.D{background:#64748b}.sym.on.L{background:var(--loss)}
+.fit{box-shadow:0 0 0 3px var(--win)}
+.pk{display:flex;flex-direction:column;gap:6px}
+.pv{height:170px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#1e3a8a,#0b1224);display:flex;align-items:center;justify-content:center;color:#ffffff66;font-size:34px;font-family:'Space Grotesk';border:2px solid var(--bd);position:relative}
+.pv img{width:100%;height:100%;object-fit:cover;object-position:top;animation:zoom .55s both}
+@keyframes zoom{from{transform:scale(1.2);opacity:0}}
+.rc{border-top:4px solid var(--rc);border-radius:14px;padding:8px;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 14%,transparent),transparent)}
+.rc:hover{transform:translateY(-4px);box-shadow:0 10px 26px color-mix(in srgb,var(--rc) 35%,transparent)}
+.rc:hover .pv{border-color:var(--rc)}
+.card h2{border-left:5px solid var(--ac);padding-left:10px;font-size:18px}
+.hero{background:linear-gradient(120deg,#0b1224,#1e3a8a,#7c3aed,#2563EB);background-size:300% 300%;animation:up .45s both,shift 12s ease infinite}
+@keyframes shift{50%{background-position:100% 50%}}
+body:before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(600px 400px at 85% 0,#7c3aed22,transparent),radial-gradient(500px 400px at 10% 100%,#05966922,transparent)}
+.ic{width:48px;height:48px}
+.pv{cursor:pointer}.pv:after{content:'Klicken zum Wählen';position:absolute;inset:auto 0 0 0;padding:6px;font:500 11px 'DM Sans';text-align:center;color:#fff;background:linear-gradient(transparent,#000a);opacity:0;transition:opacity .2s}.pv:hover:after{opacity:1}
+.pv span{font-size:64px;animation:pulse2 2s infinite alternate}@keyframes pulse2{to{opacity:.35;transform:scale(1.1)}}
+#pick{position:fixed;inset:0;z-index:60;display:none;overflow:auto;background:radial-gradient(800px 500px at 50% -10%,#1e3a8acc,transparent),#070b16f2;backdrop-filter:blur(8px);animation:up .3s both}
+.pkh{position:sticky;top:0;z-index:2;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:16px 24px;background:#070b16ee;border-bottom:1px solid #ffffff22}
+.pkh input{max-width:260px;background:#ffffff14;color:#fff;border-color:#ffffff33}.pkh .chip{border-color:#ffffff33}
+.pkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;padding:20px 24px}
+.pc{text-align:center;color:#fff;font-size:12px;cursor:pointer;animation:up .4s both}
+.pc img{width:100%;aspect-ratio:1;border-radius:14px;border:2px solid #ffffff22;object-fit:cover}
+.pc:hover{transform:translateY(-5px) scale(1.07)}.pc:hover img{border-color:#facc15;box-shadow:0 0 22px #facc15aa}
+
+body{background-image:none!important}
+body.th-rift:before,body.th-aram:before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='400' height='400' fill='%230b3d2e'/%3E%3Cpath d='M300 0H400L100 400H0Z' fill='%230e5a73'/%3E%3Cpath d='M20 380V20H380M20 380H380V20M20 380L380 20' fill='none' stroke='%23c8aa6e' stroke-width='12' stroke-linejoin='round'/%3E%3Ccircle cx='60' cy='340' r='28' fill='%232563EB'/%3E%3Ccircle cx='340' cy='60' r='28' fill='%23E11D48'/%3E%3C/svg%3E") center/cover no-repeat;opacity:.28}
+body.th-clean:before{background:none}
+.mc{background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--loss);border-radius:16px;padding:14px;margin-bottom:14px;animation:up .4s both}.mc.Wb{border-left-color:var(--win)}
+.mh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.lanes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.ln{text-align:center;padding:8px 4px;border-radius:12px;background:color-mix(in srgb,var(--rc) 10%,transparent)}.ln .vs{font-size:10px;color:var(--mu)}
+.pill{color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;white-space:nowrap}
+.kpi{text-align:center}.kpi .mono{font-size:34px;font-weight:700}.kpi span{font-size:12px;opacity:.8}
+.sh{margin:26px 0 10px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.sh h2{border:0;padding:0;font-size:22px}.sh span{color:var(--mu);font-size:13px}
+.pt{display:flex;flex-direction:column;align-items:center;width:62px;font-size:10px;text-align:center}
+.tier{font:700 14px 'JetBrains Mono';width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#fff}.tS{background:#d4a017}.tA{background:#64748b}.tB{background:#a0522d}
+#al{position:fixed;right:22px;bottom:22px;z-index:45;font-size:54px;cursor:pointer;animation:fly 4s ease-in-out infinite;filter:drop-shadow(0 0 14px #7cf)}@keyframes fly{50%{transform:translate(-10px,-14px) rotate(6deg)}}
+#cp{position:fixed;right:22px;bottom:100px;width:350px;max-width:calc(100vw - 30px);height:440px;z-index:45;display:none;flex-direction:column;background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:0 14px 50px #0006;overflow:hidden;animation:up .3s both}
+#cl{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px}.bub{padding:8px 11px;border-radius:12px;max-width:92%}.bub.a{background:var(--bg);align-self:flex-start}.bub.u{background:var(--ac);color:#fff;align-self:flex-end}
+body.th-aram:before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='400' height='400' fill='%23123a6b'/%3E%3Crect y='185' width='400' height='30' fill='%23bfe3ff'/%3E%3Cg fill='%23059669'%3E%3Cpath d='M50 150l20-60 20 60zM300 120l20-60 20 60zM180 330l20-60 20 60zM330 360l20-60 20 60zM40 380l20-60 20 60z'/%3E%3C/g%3E%3Ccircle cx='60' cy='200' r='26' fill='%23E11D48'/%3E%3Ccircle cx='340' cy='200' r='26' fill='%232563EB'/%3E%3Crect y='380' width='400' height='20' fill='%23fff'/%3E%3C/svg%3E") center/cover no-repeat}
+</style></head>
+<body class="ro">
+<aside>
+<h1 class="text-xl font-bold">⚔ Taktik-Hub</h1><div class="text-xs" style="color:#8b91a3" id="ver"></div>
+<button class="btn g" data-a="dm">Dark / Light</button>
+<select id="th" style="background:#ffffff12;color:#fff;border-color:#333845"><option value="rift">Map: Summoner's Rift</option><option value="aram">Map: ARAM Weihnachten</option><option value="clean">Schlicht</option></select>
+<label class="text-xs"><input type="checkbox" id="sn" style="width:auto"> ❄ Schnee</label>
+<button class="btn g" data-a="lock" id="lock">Nur Lesen</button>
+<div id="tabs" class="flex flex-col gap-1 mt-2"></div>
+<div class="mt-auto flex flex-col gap-2">
+<div id="sync" class="text-xs"></div><button class="btn" data-a="sync">Jetzt aktualisieren</button><button class="btn g" data-a="logout">Ausloggen</button>
+<button class="btn g" data-a="exp">JSON-Backup</button>
+<button class="btn g" data-a="imp">Import (.json/.html)</button>
+<input type="file" id="file" accept=".json,.html" style="display:none">
+</div></aside>
+<main>
+<div class="card hero flex gap-2 items-center flex-wrap"><b class="hd">Wochen-Fokus</b>
+<input id="focus" style="flex:1;min-width:200px;color:#14161b;background:#fffd" placeholder="Neutral">
+<button class="btn edit" style="background:#fff;color:#1e3a8a" data-a="fset">Speichern</button><button class="btn g edit" data-a="fneu">Neutral</button></div>
+<div id="view"></div></main>
+<div id="lg" style="position:fixed;inset:0;z-index:100;display:none;place-items:center;background:radial-gradient(800px 500px at 50% 0,#1e3a8a,transparent),#070b16"><div class="card" style="width:340px"><h1 class="hd text-2xl font-bold">⚔ Taktik-Hub</h1><p class="text-sm mb-3" style="color:var(--mu)">Team-Login</p><input id="lg_e" type="email" placeholder="E-Mail"><input id="lg_p" type="password" class="mt-2" placeholder="Team-Passwort"><button class="btn mt-3 w-full" data-a="login">Einloggen</button><div id="lg_m" class="text-xs mt-2 L"></div></div></div>
+<div id="pick"></div>
+<div id="al" data-a="al" title="Zorp, euer Coach">👽</div>
+<div id="cp"><div class="p-3 flex justify-between items-center" style="background:linear-gradient(120deg,#1e3a8a,#7c3aed);color:#fff"><b class="hd">👽 Zorp · Team-Coach</b><span style="cursor:pointer" data-a="al">✕</span></div><div id="cl"></div>
+<div class="p-2 flex gap-1 flex-wrap" style="border-top:1px solid var(--bd)"><span class="chip" data-a="cq" data-q="Was fällt dir auf?">Was fällt dir auf?</span><span class="chip" data-a="cq" data-q="Wie trage ich ein Match ein?">Wie trage ich ein Match ein?</span><span class="chip" data-a="cq" data-q="Wie funktioniert der Pool?">Wie funktioniert der Pool?</span><span class="chip on" data-a="ccopy">Analyse für KI kopieren</span></div>
+<div class="p-2 flex gap-1"><input id="cin" placeholder="Frag Zorp …"><button class="btn" data-a="csend">Senden</button></div></div>
+<div id="modal"><div class="card" id="mbox" style="max-width:440px"></div></div>
+<script id="embedded-team-data" type="application/json"></script>
+<script>
+const ROLES=['Top','Jungle','Mid','ADC','Support'],MAIN=['Tim','Chris','Susi','Guido','Severin'],PL=[...MAIN,'Gevo','Peter'];
+const RC=['#ef4444','#10b981','#a855f7','#f59e0b','#3b82f6'];
+const TABS=['1. Match eintragen','2. Historie','3. Analyse','4. Pool & Comp-Planer','5. Patch-Check'];
+const FIT={'Front to Back':['Tank','Fighter','Marksman'],'Dive':['Assassin','Fighter','Tank'],'Poke':['Mage','Marksman'],'Pick':['Assassin','Mage','Support'],'Split Push':['Fighter','Assassin'],'Protect the Carry':['Marksman','Support','Mage'],'Engage':['Tank','Fighter','Support'],'Teamfight / AoE':['Mage','Tank'],'Scaling / Late Game':['Marksman','Mage','Support']};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10),get=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
+const set=(o,p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
+const DEF=()=>({matches:[],pools:{},compTypes:Object.keys(FIT),posTagsList:['Gute Wave-Kontrolle','Starkes Early','Sauberes Engage','Gutes Vision-Setup'],negTagsList:['Schlechtes Objective-Setup','Ungeplanter Fight','Zu wenig Vision','Tilt/Flame'],focus:'',snapshotTimestamp:0});
+const newF=()=>({date:new Date().toISOString().slice(0,10),opp:'',result:'W',side:'blue',type:'Scrim',dur:'',own:ROLES.map(()=>({c:'',vs:'',gold:'',lane:''})),enemy:['','','','',''],comp:'',phases:{early:'',mid:'',late:''},obj:normObj(),pos:[],neg:[],stars:0,executed:false,note:''});
+let editId=null,S=DEF(),F=newF(),tab=0,edit=false,manage=false,filt={q:'',res:''},pf={own:true,q:'',comp:''},CH={},P=null,VER='';
+function normObj(o){const n={firstDrake:'',drakes:0,barons:0,grubs:0,herald:0,towers:0,inhibs:0,elder:false,fb:false,ft:false};
+ if(Array.isArray(o)){o.forEach(k=>{const s=String(k).toLowerCase();if(s=='firstdrake'){n.firstDrake='us';n.drakes=Math.max(1,n.drakes)}else if(s.includes('drake'))n.drakes=Math.min(5,n.drakes+1);else if(s=='soul')n.drakes=Math.max(4,n.drakes);else if(s.includes('baron'))n.barons=Math.min(5,n.barons+1);else if(s.includes('grub')||s.includes('void'))n.grubs=Math.min(6,n.grubs+1);else if(s.includes('herald'))n.herald=1;else if(s.includes('elder'))n.elder=true;else if(s.includes('firstblood'))n.fb=true;else if(s.includes('firsttower'))n.ft=true});return n}
+ return o&&typeof o=='object'?{...n,...o}:n}
+const PH={stark:'W',ausgeglichen:'D',schwach:'L'};
+function normM(m){m=m||{};const f=normObj(m.objectives||m.obj);const ph=m.phases||{};const own=(m.own||m.lineup||[]).map(x=>typeof x=='object'&&x?{c:x.c||x.champ||'',vs:x.vs??'',gold:x.gold??'',lane:x.lane||''}:{c:x||'',vs:'',gold:'',lane:''});while(own.length<5)own.push({c:'',vs:'',gold:'',lane:''});
+ const en=(m.enemy||m.enemyDraft||[]).map(x=>typeof x=='object'&&x?x.c||'':x);while(en.length<5)en.push('');
+ return{id:m.id||uid(),date:m.date||'',opp:m.opp||m.opponent||'',result:String(m.result||'').toUpperCase().startsWith('W')||m.win===true?'W':'L',side:m.side||'blue',type:m.type||'Scrim',dur:m.dur||'',own:own.slice(0,5),enemy:en.slice(0,5),comp:m.comp||'',
+ phases:{early:PH[ph.early]||ph.early||'',mid:PH[ph.mid]||ph.mid||'',late:PH[ph.late]||ph.late||''},obj:f,pos:m.pos||m.posTags||[],neg:m.neg||m.negTags||[],stars:+m.stars||0,executed:!!m.executed,note:m.note||''}}
+function normS(d){const s=DEF();if(!d)return s;s.matches=(d.matches||[]).map(normM);s.pools=d.pools||d.champPools||{};['compTypes','posTagsList','negTagsList'].forEach(k=>{if(d[k])s[k]=d[k]});s.focus=d.focus||d.weekFocus||'';s.snapshotTimestamp=d.snapshotTimestamp||0;
+ s.matches.forEach(m=>{m.pos.forEach(t=>s.posTagsList.includes(t)||s.posTagsList.push(t));m.neg.forEach(t=>s.negTagsList.includes(t)||s.negTagsList.push(t));if(m.comp&&!s.compTypes.includes(m.comp))s.compTypes.push(m.comp)});return s}
+function persist(){S.snapshotTimestamp=Date.now();if(SES){clearTimeout(pend);pend=setTimeout(push,700)}}
+function load(){let a=null,b=null;try{const t=$('#embedded-team-data').textContent.trim();if(t)a=JSON.parse(t)}catch(e){}try{b=JSON.parse(localStorage.getItem('lolCoach')||localStorage.getItem('lolTracker'))}catch(e){}
+ S=normS(a&&(!b||(a.snapshotTimestamp||0)>(b.snapshotTimestamp||0))?a:b)}
+// ---- Champion-Daten & Bilder ----
+const key=s=>String(s).toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
+async function loadChamps(){try{const c=localStorage.getItem('lolCh');if(c){const o=JSON.parse(c);CH=o.d;VER=o.v;fillList()}}catch(e){}
+ try{const v=(await (await fetch('https://ddragon.leagueoflegends.com/api/versions.json')).json())[0];if(v!=VER){const d=(await (await fetch(`https://ddragon.leagueoflegends.com/cdn/${v}/data/de_DE/champion.json`)).json()).data;CH=d;VER=v;try{localStorage.setItem('lolCh',JSON.stringify({d,v}))}catch(e){}}
+  fillList();$('#ver').textContent='Spielversion '+riot(VER);render()}catch(e){$('#ver').textContent=VER?'Offline · Daten '+riot(VER):'Offline: keine Bilder'}}
+const riot=v=>{const[a,b]=v.split('.').map(Number);return(a+10)+'.'+b};
+function fillList(){const l=document.createElement('datalist');l.id='chl';l.innerHTML=Object.values(CH).map(c=>`<option value="${esc(c.name)}">`).join('');document.getElementById('chl')?.remove();document.body.appendChild(l);$('#ver').textContent='Spielversion '+riot(VER)}
+function find(n){if(!n)return null;const k=key(n);return Object.values(CH).find(c=>key(c.name)==k||key(c.id)==k)||null}
+function ic(n,s){const c=find(n);if(c&&VER)return `<img class="ic ${s?'s':''}" title="${esc(c.name)} · ${c.tags.join('/')}" loading="lazy" src="https://ddragon.leagueoflegends.com/cdn/${VER}/img/champion/${c.image.full}">`;return `<span class="ic ${s?'s':''}" title="${esc(n)}">${esc((n||'?').slice(0,2))}</span>`}
+// ---- Utils ----
+const wr=a=>a.length?Math.round(a.filter(m=>m.result=='W').length/a.length*100):null;
+const pct=a=>{const v=wr(a);return v==null?'–':`<span class="mono ${v>=50?'W':'L'}">${v}%</span> <span class="mono text-xs" style="color:var(--mu)">${a.filter(m=>m.result=='W').length}-${a.filter(m=>m.result=='L').length}</span>`};
+const bar=v=>`<div class="bar"><i style="width:${v||0}%"></i></div>`;
+function grp(a,fn){const r={};a.forEach(m=>{const k=fn(m);if(k!=null&&k!=='')(r[k]=r[k]||[]).push(m)});return r}
+function tbl(r,lab){const k=Object.keys(r).sort();return `<table>${k.map(x=>`<tr><td>${lab(x)}</td><td>${pct(r[x])}</td><td style="width:30%">${bar(wr(r[x]))}</td></tr>`).join('')||'<tr><td style="color:var(--mu)">Noch keine Daten</td></tr>'}</table>`}
+function confirmDel(w,fn){$('#mbox').innerHTML=`<p class="mb-3">Ey, du willst <b>${esc(w)}</b> wirklich löschen?</p><div class="flex gap-2 justify-end"><button class="btn g" data-a="mclose">Abbrechen</button><button class="btn r" id="mj">Löschen</button></div>`;$('#modal').style.display='grid';$('#mj').onclick=()=>{$('#modal').style.display='none';fn();persist();render()}}
+// ---- Render ----
+function render(){document.body.classList.toggle('ro',!edit);$('#lock').textContent=edit?'✎ Bearbeiten aktiv':'🔒 Nur Lesen';if(document.activeElement!==$('#focus'))$('#focus').value=S.focus;$('#focus').disabled=!edit;
+ $('#tabs').innerHTML=TABS.map((t,i)=>`<button class="tab ${i==tab?'on':''}" data-a="tab" data-i="${i}">${t}</button>`).join('');
+ $('#view').innerHTML=[tForm,tHist,tAna,tPool,tPatch][tab]();if(tab==4&&!P)loadPatch()}
+const I=(k,ph,o='')=>`<input data-k="${k}" value="${esc(get(F,k))}" placeholder="${ph}" ${o}>`;
+const pvh=n=>{const c=find(n);return c&&VER?`<img alt="" src="https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${c.id}_0.jpg">`:`<span>${n?esc(n.slice(0,2)):'?'}</span>`};
+const CI=k=>`<div class="pk"><div class="pv" data-a="pick" data-k="${k}" id="pv_${k.replace(/\./g,'_')}">${pvh(get(F,k))}</div><input data-k="${k}" data-r="1" data-pv="1" list="chl" value="${esc(get(F,k))}" placeholder="Champion eintippen"></div>`;
+const cnt=(k,max,l)=>`<div class="cnt"><span class="w-20 text-sm">${l}</span><button data-a="cnt" data-k="${k}" data-d="-1" data-m="${max}">−</button><b class="mono w-5 text-center">${F.obj[k]}</b><button data-a="cnt" data-k="${k}" data-d="1" data-m="${max}">+</button>${k=='drakes'&&F.obj.drakes>=4?'<span class="text-xs W">Soul erreicht</span>':''}</div>`;
+const tg=(k,l)=>`<span class="chip ${F.obj[k]?'on':''}" data-a="tgl" data-k="${k}">${l}</span>`;
+function tagBox(k){const l=S[k+'TagsList'];return `<div class="mt-3"><b class="text-sm">${k=='pos'?'👍 Positiv':'👎 Fehler'}</b> <button class="btn g" data-a="man">${manage?'Fertig':'Verwalten'}</button><div>${l.map(t=>`<span class="chip ${k} ${F[k].includes(t)?'on':''}" data-a="tag" data-t="${k}" data-v="${esc(t)}">${esc(t)}${manage?` <span data-a="tren" data-t="${k}" data-v="${esc(t)}">✎</span> <span data-a="trm" data-t="${k}" data-v="${esc(t)}">✕</span>`:''}</span>`).join('')}</div><div class="flex gap-1 mt-1"><input id="nt_${k}" placeholder="Neuen Tag erstellen"><button class="btn" data-a="tadd" data-t="${k}">+</button></div></div>`}
+function tForm(){const sec=(n,t,b)=>`<div class="card"><h2 class="font-bold mb-2">${n}. ${t}</h2>${b}</div>`;
+ return `<div class="edit">${editId?`<div class="card hero flex justify-between items-center"><b>✎ Du bearbeitest ein gespeichertes Match</b><button class="btn g" style="color:#fff" data-a="cedit">Abbrechen</button></div>`:''}${sec(1,'Spiel',`<div class="grid grid-cols-2 md:grid-cols-6 gap-2"><input type="date" data-k="date" value="${F.date}">${I('opp','Gegner')}${I('dur','Dauer (Min)','type=number')}
+ <select data-k="type" data-r="1">${['Scrim','Prime League','Training'].map(x=>`<option ${F.type==x?'selected':''}>${x}</option>`).join('')}</select>
+ <div class="flex gap-1"><span class="chip ${F.side=='blue'?'on':''}" data-a="side" data-v="blue">Blue</span><span class="chip ${F.side=='red'?'on':''}" data-a="side" data-v="red">Red</span></div>
+ <div class="flex gap-1"><span class="chip ${F.result=='W'?'pos on':''}" data-a="res" data-v="W">Sieg</span><span class="chip ${F.result=='L'?'neg on':''}" data-a="res" data-v="L">Niederlage</span></div></div>`)}
+ ${sec(2,'Unsere Picks',`<div class="grid md:grid-cols-5 gap-3">${ROLES.map((r,i)=>`<div class="rc" style="--rc:${RC[i]}"><div class="text-xs mb-1"><b>${r}</b> · ${MAIN[i]}</div>${CI('own.'+i+'.c')}<div class="grid grid-cols-2 gap-1 mt-1">${I('own.'+i+'.vs','Vision','type=number')}${I('own.'+i+'.gold','Gold','type=number')}</div><div class="flex gap-1 mt-1">${[['W','▲ gewonnen'],['D','● ausgeglichen'],['L','▼ verloren']].map(([v,l])=>`<span class="sym ${v} ${F.own[i].lane==v?'on':''}" title="${l}" data-a="lane" data-i="${i}" data-v="${v}">${l.split(' ')[0]}</span>`).join('')}</div></div>`).join('')}</div>`)}
+ ${sec(3,'Gegner-Picks (je Lane)',`<div class="grid md:grid-cols-5 gap-3">${ROLES.map((r,i)=>`<div class="rc" style="--rc:${RC[i]}"><div class="text-xs mb-1">${r}</div>${CI('enemy.'+i)}</div>`).join('')}</div>`)}
+ ${sec(4,'Comp-Typ',`<div>${S.compTypes.map(c=>`<span class="chip ${F.comp==c?'on':''}" data-a="comp" data-v="${esc(c)}">${esc(c)}${manage?` <span data-a="crm" data-v="${esc(c)}">✕</span>`:''}</span>`).join('')}</div><div class="flex gap-1 mt-1"><input id="nc" placeholder="Eigenen Comp-Typ hinzufügen"><button class="btn" data-a="cadd">+</button><button class="btn g" data-a="man">${manage?'Fertig':'Löschen-Modus'}</button></div>`)}
+ ${sec(5,'Spielphasen',`<div class="grid md:grid-cols-3 gap-3">${['early','mid','late'].map(p=>`<div><b class="text-sm">${p[0].toUpperCase()+p.slice(1)}</b><div class="flex gap-1 mt-1">${[['W','Gew.'],['D','Ausg.'],['L','Verl.']].map(([v,l])=>`<span class="sym ${v} ${F.phases[p]==v?'on':''}" data-a="ph" data-p="${p}" data-v="${v}">${l}</span>`).join('')}</div></div>`).join('')}</div>`)}
+ ${sec(6,'Objectives',`<div class="grid md:grid-cols-2 gap-2"><div class="flex gap-1 items-center text-sm">First Drake: ${[['us','Wir'],['them','Gegner'],['','Keiner']].map(([v,l])=>`<span class="chip ${F.obj.firstDrake==v?'on':''}" data-a="fd" data-v="${v}">${l}</span>`).join('')}</div>${cnt('drakes',5,'Drakes')}${cnt('barons',5,'Barons')}${cnt('grubs',6,'Voidgrubs')}${cnt('herald',1,'Herald')}${cnt('towers',11,'Türme')}${cnt('inhibs',3,'Inhibitoren')}</div><div class="mt-2">${tg('elder','Elder Dragon')}${tg('fb','First Blood')}${tg('ft','First Tower')}</div>`)}
+ ${sec(7,'Tags',tagBox('pos')+tagBox('neg'))}
+ ${sec(8,'Abschluss',`<div class="flex items-center gap-1">Teamleistung: ${[1,2,3,4,5].map(n=>`<span class="star ${F.stars>=n?'on':''}" data-a="star" data-v="${n}">★</span>`).join('')}<span class="chip ml-4 ${F.executed?'pos on':''}" data-a="exec">Comp umgesetzt</span></div><textarea data-k="note" rows="3" class="mt-2" placeholder="Was ist uns in der Runde aufgefallen?">${esc(F.note)}</textarea><button class="btn mt-3" data-a="savem">${editId?'Änderungen speichern':'Match speichern'}</button>`)}</div>
+ <div class="card ro-only" style="color:var(--mu)">Zum Eintragen links auf „Nur Lesen“ klicken, um die Bearbeitung freizuschalten.</div>`}
+const pill=(t,c)=>`<span class="pill" style="background:${c}">${t}</span>`;
+function tHist(){const ms=S.matches.filter(m=>(!filt.res||m.result==filt.res)&&JSON.stringify(m).toLowerCase().includes(filt.q.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date));
+ return `<div class="card flex gap-2"><input data-a2="q" placeholder="Suche (Gegner, Champion, Notiz)" value="${esc(filt.q)}" id="fq"><select data-a2="r" style="width:140px"><option value="">Alle</option><option value="W" ${filt.res=='W'?'selected':''}>Siege</option><option value="L" ${filt.res=='L'?'selected':''}>Niederlagen</option></select></div>
+ ${ms.map(m=>{const o=m.obj,ph=m.phases,PC={W:'#059669',D:'#64748b',L:'#E11D48'},PN={W:'Gew.',D:'Ausg.',L:'Verl.'};return `<div class="mc ${m.result}b"><div class="mh"><b class="hd text-lg ${m.result}">${m.result=='W'?'SIEG':'NIEDERLAGE'}</b><span class="mono text-sm">${esc(m.date)}</span><span>vs ${esc(m.opp||'?')}</span>${pill(m.side=='blue'?'Blue':'Red',m.side=='blue'?'#2563EB':'#E11D48')}${pill(esc(m.type),'#64748b')}${m.comp?pill(esc(m.comp)+(m.executed?' ✓':''),'#7c3aed'):''}<span style="color:#f59e0b">${'★'.repeat(m.stars)}</span><span class="ml-auto flex gap-1 edit"><button class="btn g" data-a="editm" data-id="${m.id}">Bearbeiten</button><button class="btn r" data-a="del" data-id="${m.id}">Löschen</button></span></div>
+ <div class="lanes">${m.own.map((x,i)=>`<div class="ln" style="--rc:${RC[i]}"><div class="text-xs" style="color:var(--rc)">${ROLES[i]} · ${MAIN[i]}</div>${ic(x.c)} <b class="${x.lane}">${{W:'▲',D:'●',L:'▼'}[x.lane]||''}</b><div class="vs">gegen</div>${ic(m.enemy[i],1)}<div class="mono text-xs" style="color:var(--mu)">${x.vs!==''?'VS '+x.vs:''} ${x.gold!==''?'· '+x.gold+'g':''}</div></div>`).join('')}</div>
+ <div class="flex gap-1 flex-wrap mt-2">${['early','mid','late'].map(p=>ph[p]?pill(p[0].toUpperCase()+p.slice(1)+' '+PN[ph[p]],PC[ph[p]]):'').join('')}${pill('🐉 '+o.drakes+(o.drakes>=4?' Soul':''),'#0e7490')}${pill('👑 '+o.barons,'#7c3aed')}${o.grubs?pill('🪲 '+o.grubs,'#0f766e'):''}${o.herald?pill('Herald','#6d28d9'):''}${o.towers?pill('🗼 '+o.towers,'#475569'):''}${o.elder?pill('Elder','#b45309'):''}${o.fb?pill('First Blood','#be123c'):''}${o.ft?pill('First Tower','#475569'):''}</div>
+ <div class="mt-1">${m.pos.map(t=>`<span class="chip pos on">${esc(t)}</span>`).join('')}${m.neg.map(t=>`<span class="chip neg on">${esc(t)}</span>`).join('')}</div>${m.note?`<p class="text-sm mt-1">📝 ${esc(m.note)}</p>`:''}</div>`}).join('')||'<div class="card">Noch keine Matches. Importiere dein Backup oder trage das erste Match ein.</div>'}`}
+function curve(M){const a=[...M].sort((x,y)=>x.date.localeCompare(y.date));if(a.length<3)return '<div style="color:var(--mu)">Ab 3 Matches sichtbar.</div>';const w=Math.min(5,a.length),pts=a.map((_,i)=>{const s=a.slice(Math.max(0,i-w+1),i+1);return wr(s)});const W=600,H=140,x=i=>10+i*(W-20)/(pts.length-1),y=v=>H-10-v*(H-20)/100;
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%"><line x1="10" x2="${W-10}" y1="${y(50)}" y2="${y(50)}" stroke="var(--bd)" stroke-dasharray="4"/><polyline fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" points="${pts.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>${pts.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${a[i].result=='W'?'#059669':'#E11D48'}"><title>${a[i].date} · ${v}%</title></circle>`).join('')}</svg><div class="text-xs" style="color:var(--mu)">Winrate der letzten ${w} Spiele · grün = Sieg, rot = Niederlage</div>`}
+const hs=(t,sub)=>`<div class="sh"><h2 class="hd">${t}</h2><span>${sub}</span></div>`,bx=(t,b,w)=>`<div class="card ${w?'md:col-span-2':''}"><h3 class="font-bold mb-2">${t}</h3>${b}</div>`,G=x=>`<div class="grid md:grid-cols-2 gap-3">${x}</div>`;
+function tAna(){const M=S.matches;if(!M.length)return '<div class="card">Noch keine Daten. Trage Matches ein oder importiere dein Backup.</div>';
+ const st=M.filter(m=>m.stars);const avg=st.length?(st.reduce((a,m)=>a+m.stars,0)/st.length).toFixed(1):'–';
+ const pl={},pc={};M.forEach(m=>m.own.forEach((x,i)=>{if(!x.c)return;const p=pl[MAIN[i]]=pl[MAIN[i]]||{vs:0,g:0,min:0};const d=+m.dur||30;if(x.vs!=='')p.vs+=+x.vs;if(x.gold!=='')p.g+=+x.gold;p.min+=d;((pc[MAIN[i]]=pc[MAIN[i]]||{})[x.c]=(pc[MAIN[i]][x.c]||[])).push(m)}));
+ const mu={};M.forEach(m=>m.own.forEach((x,i)=>{const e=m.enemy[i];if(x.c&&e)(mu[ROLES[i]+'|'+x.c+'|'+e]=mu[ROLES[i]+'|'+x.c+'|'+e]||[]).push(m)}));
+ const comps=grp(M,m=>m.comp),exM=M.filter(m=>m.comp),ex=grp(exM,m=>m.executed?'✓ Comp umgesetzt':'✗ nicht umgesetzt');
+ const lane=grp(M.flatMap(m=>m.own.map((x,i)=>x.lane?{...m,_k:ROLES[i]+' '+{W:'▲',D:'●',L:'▼'}[x.lane]}:null).filter(Boolean)),m=>m._k);
+ const tags=l=>S[l+'TagsList'].map(t=>[t,M.filter(m=>m[l].includes(t))]).filter(x=>x[1].length).sort((a,b)=>b[1].length-a[1].length);
+ const tt=l=>`<table>${tags(l).map(([t,a])=>`<tr><td>${esc(t)}</td><td class="mono">${a.length}×</td><td>${pct(a)}</td></tr>`).join('')||'<tr><td style="color:var(--mu)">Noch keine</td></tr>'}</table>`;
+ const cs=Object.keys(comps);
+ return `<div class="card hero"><div class="grid grid-cols-2 md:grid-cols-4 gap-3">${[[M.length,'Spiele'],[wr(M)+'%','Winrate'],[avg+'★','Ø Teamwertung'],[(wr(M.filter(m=>m.executed))??'–')+'%','WR bei Comp-Umsetzung']].map(([v,l])=>`<div class="kpi"><div class="mono">${v}</div><span>${l}</span></div>`).join('')}</div></div>
+ ${hs('Entwicklung','Wie wir uns über die Zeit verbessern')}${G(bx('Trainingsfortschritt',curve(M),1)+bx('Seiten',`<div class="text-lg">Blue ${pct(M.filter(m=>m.side=='blue'))}<br>Red ${pct(M.filter(m=>m.side=='red'))}</div>`)+bx('Spielphasen',['early','mid','late'].map(p=>`<div class="text-sm mb-1"><b>${p}</b> gewonnen ${pct(M.filter(m=>m.phases[p]=='W'))} · verloren ${pct(M.filter(m=>m.phases[p]=='L'))}</div>`).join('')))}
+ ${hs('Comps','Was wir spielen und wie gut es läuft')}${G(bx('Winrate je Comp-Typ',tbl(comps,k=>esc(k)))+bx('Win-Chance-Rechner',`<select data-a2="wc"><option value="">Comp wählen</option>${cs.map(c=>`<option ${pf.wc==c?'selected':''}>${esc(c)}</option>`).join('')}</select>${pf.wc?(()=>{const a=comps[pf.wc]||[],w=a.filter(m=>m.result=='W').length,p=Math.round((w+1)/(a.length+2)*100);return `<div class="mono text-4xl mt-2 ${p>=50?'W':'L'}">${p}%</div><div class="text-xs" style="color:var(--mu)">geglättet aus ${a.length} Spielen. Je mehr Daten, desto verlässlicher.</div>`})():''}<div class="text-sm mt-3"><b>Umsetzung</b>${tbl(ex,k=>k)}</div>`))}
+ ${hs('Spieler & Champions','Wer spielt was erfolgreich')}<div class="grid md:grid-cols-3 gap-3">${MAIN.map((p,i)=>{const d=pl[p];if(!d)return '';const top=Object.entries(pc[p]).sort((a,b)=>b[1].length-a[1].length).slice(0,4);return `<div class="card" style="border-top:4px solid ${RC[i]}"><b class="hd">${p}</b> <span class="text-xs" style="color:var(--mu)">${ROLES[i]}</span><div class="flex gap-4 my-2"><div class="kpi"><div class="mono" style="font-size:22px">${(d.vs/d.min).toFixed(2)}</div><span>Vision/Min</span></div><div class="kpi"><div class="mono" style="font-size:22px">${Math.round(d.g/d.min)}</div><span>Gold/Min</span></div></div><div class="flex gap-2 flex-wrap">${top.map(([c,a])=>`<div class="pt">${ic(c)}${esc(c)}<span class="mono ${wr(a)>=50?'W':'L'}">${wr(a)}% · ${a.length}</span></div>`).join('')}</div></div>`}).join('')}</div>
+ ${hs('Matchups','Wo wir regelmäßig verlieren')}${G(bx('Meist verlorene Matchups',`<table>${Object.entries(mu).map(([k,a])=>[k.split('|'),a]).sort((x,y)=>y[1].filter(m=>m.result=='L').length-x[1].filter(m=>m.result=='L').length).slice(0,8).map(([k,a])=>`<tr><td>${k[0]}</td><td>${ic(k[1],1)} vs ${ic(k[2],1)}</td><td>${pct(a)}</td></tr>`).join('')}</table>`)+bx('Lane-Einschätzung → Ergebnis',tbl(lane,k=>k)))}
+ ${hs('Objectives','Was uns Spiele gewinnen lässt')}${G(bx('Drakes',tbl(grp(M,m=>m.obj.drakes),k=>k+' Drakes')+`<div class="text-sm mt-2">First Drake: ${pct(M.filter(m=>m.obj.firstDrake=='us'))}</div>`)+bx('Barons & Co.',tbl(grp(M,m=>m.obj.barons),k=>k+' Barons')+`<div class="text-sm mt-2">First Blood ${pct(M.filter(m=>m.obj.fb))}<br>First Tower ${pct(M.filter(m=>m.obj.ft))}</div>`))}
+ ${hs('Tags','Stärken und Fehler, die sich wiederholen')}${G(bx('👍 Stärken',tt('pos'))+bx('👎 Fehler',tt('neg')))}`}
+function tPool(){const comp=pf.comp,fit=FIT[comp]||[];
+ return `<div class="card"><h2 class="font-bold mb-2">Comp-Planer</h2><select data-a2="pc"><option value="">Comp-Typ wählen …</option>${S.compTypes.map(c=>`<option ${comp==c?'selected':''}>${esc(c)}</option>`).join('')}</select>${comp?`<div class="text-xs mt-1" style="color:var(--mu)">${fit.length?'Passende Klassen: '+fit.join(', ')+' – grün umrandet = passt in diese Comp':'Für eigene Comp-Typen gibt es keine automatische Zuordnung.'}</div>`:''}</div>
+ ${PL.map(p=>{const pp=S.pools[p]||{};return `<div class="card"><div class="flex justify-between"><h3 class="font-bold">${p} <span class="text-xs" style="color:var(--mu)">${p=='Gevo'?'Sub · Support':p=='Peter'?'Sub · Mid':ROLES[MAIN.indexOf(p)]}</span></h3><button class="btn g" data-a="pcode" data-p="${p}">Pool-Code</button></div>
+ ${['S','A','B'].map(t=>`<div class="flex items-center gap-1 mt-1 flex-wrap"><b class="tier t${t}">${t}</b>${(pp[t]||[]).map(c=>{const ch=find(c),f=ch&&fit.some(x=>ch.tags.includes(x));return `<span class="${f?'fit':''}" style="border-radius:10px;display:inline-block" ${edit?`data-a="prm" data-p="${p}" data-t="${t}" data-v="${esc(c)}"`:''}>${ic(c)}<div class="text-xs text-center" style="width:56px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(c)}</div></span>`}).join('')}<span class="edit flex gap-1"><input style="width:130px" list="chl" data-pi="${p}|${t}" placeholder="+ Champion"><button class="btn" data-a="padd" data-p="${p}" data-t="${t}">+</button></span></div>`).join('')}</div>`}).join('')}
+ <div class="card"><textarea id="pcode" rows="2" class="mono" placeholder="POOL_V1:..."></textarea><button class="btn edit mt-1" data-a="pimp">Pool-Code einlesen</button></div>`}
+function tPatch(){if(!P)return '<div class="card">Lade Patch-Daten …</div>';const set=new Set();Object.values(S.pools).forEach(p=>['S','A','B'].forEach(t=>(p[t]||[]).forEach(c=>{const h=find(c);h&&set.add(h.name)})));
+ const L=P.changes.filter(c=>(!pf.own||set.has(c.name))&&c.name.toLowerCase().includes(pf.q.toLowerCase()));
+ return `<div class="card hero"><h2 class="hd text-2xl">Patch ${P.riot}</h2><div class="mono text-xs">DDragon ${P.ver}</div><a class="underline text-sm" target="_blank" href="${P.url}">Offizielle Patchnotes (DE)</a><div class="text-xs mt-1">${esc(P.note)}</div></div>
+ <div class="card flex gap-2 items-center"><input data-a2="pq" id="pq" placeholder="Champion suchen" value="${esc(pf.q)}"><label class="text-sm whitespace-nowrap"><input type="checkbox" data-a2="po" style="width:auto" ${pf.own?'checked':''}> Nur unser Pool</label></div>
+ <div class="card">${L.map(c=>`<div class="py-2 flex gap-3 items-center" style="border-bottom:1px solid var(--bd)">${ic(c.name)}<div><b>${esc(c.name)}</b> ${set.has(c.name)?'<span class="chip on pos">Team-Pool</span>':''}<div class="text-xs mono" style="color:var(--mu)">${esc(c.diff)}</div></div></div>`).join('')||'Keine Änderungen im gewählten Filter.'}${P.items.length?`<h3 class="font-bold mt-3">Geänderte Items</h3><div class="text-sm">${P.items.slice(0,50).map(esc).join(', ')}</div>`:''}</div>`}
+async function loadPatch(){P={ver:'…',riot:'…',url:'#',note:'',changes:[],items:[]};try{const vs=await (await fetch('https://ddragon.leagueoflegends.com/api/versions.json')).json(),v=vs[0],mm=x=>x.split('.').slice(0,2).join('.'),pv=vs.find(x=>mm(x)!=mm(v));
+ P.ver=v;P.riot=riot(v);P.url=`https://www.leagueoflegends.com/de-de/news/game-updates/patch-${P.riot.replace('.','-')}-notes/`;P.note='Automatischer Datenvergleich zu Patch '+riot(pv)+' (offizielle Texte lassen sich im Browser meist nicht laden, daher der Link).';render();
+ const g=async(ver,f)=>(await (await fetch(`https://ddragon.leagueoflegends.com/cdn/${ver}/data/de_DE/${f}`)).json()).data;
+ const[a,b,ia,ib]=await Promise.all([g(v,'championFull.json'),g(pv,'championFull.json'),g(v,'item.json'),g(pv,'item.json')]);
+ Object.keys(a).forEach(k=>{if(!b[k]){P.changes.push({name:a[k].name,diff:'Neuer Champion'});return}const d=[];Object.keys(a[k].stats).forEach(s=>{if(a[k].stats[s]!==b[k].stats[s])d.push(`${s}: ${b[k].stats[s]} → ${a[k].stats[s]}`)});
+  if(JSON.stringify(a[k].spells.map(x=>[x.cooldown,x.cost,x.effect]))!==JSON.stringify(b[k].spells.map(x=>[x.cooldown,x.cost,x.effect])))d.push('Fähigkeiten geändert');if(d.length)P.changes.push({name:a[k].name,diff:d.join(' | ')})});
+ Object.keys(ia).forEach(k=>{if(!ib[k]||ib[k].gold.total!==ia[k].gold.total||JSON.stringify(ib[k].stats)!==JSON.stringify(ia[k].stats))P.items.push(ia[k].name)})}catch(e){P.note='Patch-Daten nicht ladbar: '+e.message}if(tab==4)render()}
+// ---- Aktionen ----
+let PKK='',PKC='';
+function openPick(d){PKK=d.k;PKC='';const i=+d.k.split('.')[1],L=d.k.startsWith('own')?ROLES[i]+' · '+MAIN[i]:'Gegner '+ROLES[i],list=Object.values(CH).sort((a,b)=>a.name.localeCompare(b.name,'de')),el=$('#pick');
+ el.innerHTML=`<div class="pkh"><div><div class="mono text-xs" style="color:#93c5fd">CHAMPION AUSWÄHLEN</div><h2 class="hd" style="border:0;padding:0;font-size:30px;color:#fff">${L}</h2></div><input id="pks" data-a2="pks" placeholder="Suchen …" autocomplete="off"><div>${['Tank','Fighter','Assassin','Mage','Marksman','Support'].map(t=>`<span class="chip" data-a="pkc" data-v="${t}" style="color:#fff">${t}</span>`).join('')}</div><button class="btn r" data-a="pkx" style="margin-left:auto">✕ Schließen</button></div>
+ <div class="pkg">${list.length?list.map((c,n)=>`<div class="pc" style="animation-delay:${Math.min(n,40)*12}ms" data-a="pkset" data-n="${esc(c.name)}" data-s="${esc(c.name.toLowerCase())}" data-t="${c.tags.join(' ')}"><img loading="lazy" src="https://ddragon.leagueoflegends.com/cdn/${VER}/img/champion/${c.image.full}"><span>${esc(c.name)}</span></div>`).join(''):'<p style="color:#fff">Champion-Liste nicht geladen (offline?). Tippe den Namen stattdessen ins Feld.</p>'}</div>`;
+ el.style.display='block';el.scrollTop=0;$('#pks').focus()}
+function pkFilter(){const q=$('#pks').value.toLowerCase();document.querySelectorAll('.pc').forEach(e=>e.style.display=e.dataset.s.includes(q)&&(!PKC||e.dataset.t.includes(PKC))?'':'none')}
+document.addEventListener('keydown',e=>{if(e.key=='Escape')$('#pick').style.display='none';if(e.key=='Enter'&&e.target.id=='pks'){const f=[...document.querySelectorAll('.pc')].find(x=>x.style.display!='none');if(f)f.click()}});
+const day=()=>new Date().toISOString().slice(0,10);
+function dl(n,t,ty){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:ty}));a.download=n;a.click()}
+const A={pick:d=>openPick(d),pkx:()=>$('#pick').style.display='none',pkset:d=>{set(F,PKK,d.n);$('#pick').style.display='none';render()},pkc:d=>{PKC=PKC==d.v?'':d.v;document.querySelectorAll('.pkh .chip').forEach(c=>c.classList.toggle('on',c.dataset.v==PKC));pkFilter()},tab:d=>{tab=+d.i;render()},dm:()=>{document.documentElement.classList.toggle('dark');try{localStorage.setItem('lolDark',document.documentElement.classList.contains('dark')?1:'')}catch(e){}},lock:()=>{edit=!edit;render()},
+ fset:()=>{S.focus=$('#focus').value.trim();persist();render()},fneu:()=>{S.focus='';persist();render()},mclose:()=>$('#modal').style.display='none',
+ save:()=>{persist();const c=document.documentElement.cloneNode(true);c.querySelector('#embedded-team-data').textContent=JSON.stringify(S).replace(/</g,'\\u003c');c.querySelector('#view').innerHTML='';c.querySelector('body').className='ro';dl(`lol-coach-${day()}.html`,'<!DOCTYPE html>\n'+c.outerHTML,'text/html')},
+ exp:()=>{persist();dl(`lol-taktik-backup-${day()}.json`,JSON.stringify(S,null,1),'application/json')},imp:()=>$('#file').click(),
+ side:d=>{F.side=d.v;render()},res:d=>{F.result=d.v;render()},comp:d=>{F.comp=F.comp==d.v?'':d.v;render()},lane:d=>{F.own[+d.i].lane=F.own[+d.i].lane==d.v?'':d.v;render()},ph:d=>{F.phases[d.p]=F.phases[d.p]==d.v?'':d.v;render()},
+ fd:d=>{F.obj.firstDrake=d.v;render()},cnt:(d)=>{F.obj[d.k]=Math.max(0,Math.min(+d.m,F.obj[d.k]+ +d.d));render()},tgl:d=>{F.obj[d.k]=!F.obj[d.k];render()},star:d=>{F.stars=F.stars==+d.v?0:+d.v;render()},exec:()=>{F.executed=!F.executed;render()},
+ tag:d=>{const a=F[d.t],i=a.indexOf(d.v);i<0?a.push(d.v):a.splice(i,1);render()},man:()=>{manage=!manage;render()},
+ tadd:d=>{const v=$('#nt_'+d.t).value.trim(),l=S[d.t+'TagsList'];if(v&&!l.includes(v)){l.push(v);persist();render()}},
+ tren:d=>{const n=(prompt('Neuer Name für "'+d.v+'":',d.v)||'').trim();if(!n||n==d.v)return;const l=S[d.t+'TagsList'];l[l.indexOf(d.v)]=n;S.matches.forEach(m=>{const i=m[d.t].indexOf(d.v);if(i>=0)m[d.t][i]=n});const i=F[d.t].indexOf(d.v);if(i>=0)F[d.t][i]=n;persist();render()},
+ trm:d=>confirmDel('den Tag "'+d.v+'"',()=>{S[d.t+'TagsList']=S[d.t+'TagsList'].filter(t=>t!=d.v);S.matches.forEach(m=>m[d.t]=m[d.t].filter(t=>t!=d.v));F[d.t]=F[d.t].filter(t=>t!=d.v)}),
+ cadd:()=>{const v=$('#nc').value.trim();if(v&&!S.compTypes.includes(v)){S.compTypes.push(v);persist();render()}},
+ crm:d=>confirmDel('den Comp-Typ "'+d.v+'"',()=>{S.compTypes=S.compTypes.filter(c=>c!=d.v);if(F.comp==d.v)F.comp=''}),
+ savem:()=>{const m=normM(JSON.parse(JSON.stringify(F)));m.id=editId||uid();if(editId)S.matches=S.matches.map(x=>x.id==editId?m:x);else S.matches.push(m);editId=null;persist();F=newF();tab=1;render()},editm:d=>{const m=S.matches.find(x=>x.id==d.id);F=JSON.parse(JSON.stringify(m));editId=d.id;tab=0;edit=true;render();scrollTo(0,0)},cedit:()=>{editId=null;F=newF();render()},al:()=>{const c=$('#cp');c.style.display=c.style.display=='flex'?'none':'flex';if(!$('#cl').children.length)say('a','Hi, ich bin <b>Zorp</b> 👽, euer Coach. Ich erkläre dir das Tool und suche in euren Matches nach Mustern. Frag mich zum Beispiel: „Was fällt dir auf?“')},cq:d=>{say('u',d.q);say('a',coach(d.q))},csend:()=>{const i=$('#cin'),q=i.value.trim();if(!q)return;i.value='';say('u',esc(q));say('a',coach(q))},ccopy:()=>{const t=kiText();navigator.clipboard?.writeText(t).then(()=>say('a','Kopiert! Füge den Text in Claude oder eine andere KI ein, sie wertet eure Matches dann ausführlich aus.'),()=>{dl('team-analyse-prompt.txt',t,'text/plain');say('a','Kopieren ging nicht, ich habe den Text als Datei heruntergeladen.')})},
+ del:d=>confirmDel('dieses Match',()=>S.matches=S.matches.filter(m=>m.id!=d.id)),
+ padd:d=>{const i=document.querySelector(`[data-pi="${d.p}|${d.t}"]`),v=i.value.trim(),h=find(v);if(!v)return;const pp=S.pools[d.p]=S.pools[d.p]||{S:[],A:[],B:[]};pp[d.t]=pp[d.t]||[];const n=h?h.name:v;if(!pp[d.t].includes(n))pp[d.t].push(n);persist();render()},
+ prm:d=>confirmDel(d.v+' aus dem Pool',()=>S.pools[d.p][d.t]=S.pools[d.p][d.t].filter(x=>x!=d.v)),
+ pcode:d=>{$('#pcode').value='POOL_V1:'+btoa(unescape(encodeURIComponent(JSON.stringify({p:d.p,pool:S.pools[d.p]||{}}))))},
+ pimp:()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#pcode').value.trim().replace('POOL_V1:','')))));S.pools[o.p]=o.pool;persist();render()}catch(e){alert('Ungültiger Pool-Code')}}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a.startsWith('t')&&b.dataset.a!='tab'&&b.dataset.a!='tgl'&&e.target.closest('[data-a="tag"]')&&b.dataset.a=='tag'&&e.target!==b&&e.target.dataset.a)return;if(A[b.dataset.a])A[b.dataset.a](b.dataset)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.k&&!t.dataset.r)set(F,t.dataset.k,t.value);if(t.dataset.pv){set(F,t.dataset.k,t.value);const pe=document.getElementById('pv_'+t.dataset.k.replace(/\./g,'_'));if(pe)pe.innerHTML=pvh(t.value)}const a=t.dataset.a2;if(a=='q'){filt.q=t.value;render();const q=$('#fq');q.focus();q.setSelectionRange(99,99)}if(a=='pks')pkFilter();if(a=='pq'){pf.q=t.value;render();const q=$('#pq');q.focus();q.setSelectionRange(99,99)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.k&&t.dataset.r){set(F,t.dataset.k,t.value);render()}const a=t.dataset.a2;if(a=='r'){filt.res=t.value;render()}if(a=='wc'){pf.wc=t.value;render()}if(a=='pc'){pf.comp=t.value;render()}if(a=='po'){pf.own=t.checked;render()}});
+function importFile(f){const r=new FileReader();r.onload=()=>{let d;try{d=f.name.endsWith('.html')?JSON.parse(new DOMParser().parseFromString(r.result,'text/html').querySelector('#embedded-team-data').textContent):JSON.parse(r.result)}catch(e){alert('Datei konnte nicht gelesen werden.');return}
+ const n=normS(d);$('#mbox').innerHTML=`<p class="mb-3">${n.matches.length} Matches gefunden. Wie importieren?</p><div class="flex flex-col gap-2"><button class="btn" id="i_m">Nur neue Matches anhängen (Merge)</button><button class="btn r" id="i_r">Komplett ersetzen</button><button class="btn g" data-a="mclose">Abbrechen</button></div>`;$('#modal').style.display='grid';
+ const fin=()=>{$('#modal').style.display='none';persist();render()};$('#i_r').onclick=()=>{S=n;fin()};
+ $('#i_m').onclick=()=>{const k=m=>[m.date,m.opp,m.result,m.own.map(x=>x.c).join()].join('|'),h=new Set(S.matches.map(k)),ids=new Set(S.matches.map(m=>m.id));n.matches.forEach(m=>{if(!h.has(k(m))&&!ids.has(m.id))S.matches.push(m)});
+  ['compTypes','posTagsList','negTagsList'].forEach(l=>n[l].forEach(t=>S[l].includes(t)||S[l].push(t)));Object.keys(n.pools).forEach(p=>{if(!S.pools[p])S.pools[p]=n.pools[p]});if(!S.focus)S.focus=n.focus;fin()}};r.readAsText(f)}
+$('#file').onchange=e=>{if(e.target.files[0])importFile(e.target.files[0]);e.target.value=''};
+$('#modal').onclick=e=>{if(e.target.id=='modal')e.target.style.display='none'};
+try{if(localStorage.getItem('lolDark'))document.documentElement.classList.add('dark')}catch(e){}
+
+function say(w,h){const l=$('#cl'),d=document.createElement('div');d.className='bub '+w;d.innerHTML=h;l.appendChild(d);l.scrollTop=l.scrollHeight}
+function insights(){const M=S.matches,o=[];if(M.length<3)return ['Ich brauche mindestens 3 eingetragene Matches, um Muster zu erkennen.'];
+ o.push(`Gesamt: ${M.length} Spiele, ${wr(M)}% Winrate.`);
+ const tg=l=>S[l+'TagsList'].map(t=>[t,M.filter(m=>m[l].includes(t))]).filter(x=>x[1].length>=2).sort((a,b)=>b[1].length-a[1].length)[0];
+ const n=tg('neg');if(n)o.push(`Häufigster Fehler: „${esc(n[0])}“ in ${n[1].length} Spielen, dabei nur ${wr(n[1])}% Winrate. Das ist euer wichtigster Trainingspunkt.`);
+ const p=tg('pos');if(p)o.push(`Stärkster Faktor: „${esc(p[0])}“ (${p[1].length}×) mit ${wr(p[1])}% Winrate.`);
+ const ce=Object.entries(grp(M.filter(m=>m.comp),m=>m.comp)).filter(x=>x[1].length>=3).sort((a,b)=>wr(b[1])-wr(a[1]));
+ if(ce.length){o.push(`Beste Comp: ${esc(ce[0][0])} (${wr(ce[0][1])}%).`);if(ce.length>1)o.push(`Schwächste Comp: ${esc(ce.at(-1)[0])} (${wr(ce.at(-1)[1])}%).`)}
+ const ec=M.filter(m=>m.comp),a=ec.filter(m=>m.executed),b=ec.filter(m=>!m.executed);if(a.length>=2&&b.length>=2)o.push(`Setzt ihr eure Comp um: ${wr(a)}% Winrate, sonst ${wr(b)}%.`);
+ const mu={};M.forEach(m=>m.own.forEach((x,i)=>{const e=m.enemy[i];if(x.c&&e&&m.result=='L'){const k=ROLES[i]+': '+x.c+' vs '+e;mu[k]=(mu[k]||0)+1}}));const mm=Object.entries(mu).sort((x,y)=>y[1]-x[1])[0];if(mm&&mm[1]>=2)o.push(`Wiederkehrende Niederlage: ${esc(mm[0])} (${mm[1]}× verloren).`);
+ const g=['early','mid','late'].map(p=>[p,wr(M.filter(m=>m.phases[p]=='W')),wr(M.filter(m=>m.phases[p]=='L'))]).filter(x=>x[1]!=null&&x[2]!=null).sort((x,y)=>(y[1]-y[2])-(x[1]-x[2]))[0];if(g)o.push(`Phase mit dem größten Einfluss: ${g[0]}. Gewinnt ihr sie, liegt die Winrate bei ${g[1]}%, verliert ihr sie bei ${g[2]}%.`);
+ const bl=wr(M.filter(m=>m.side=='blue')),rd=wr(M.filter(m=>m.side=='red'));if(bl!=null&&rd!=null&&Math.abs(bl-rd)>=15)o.push(`Seiten-Unterschied: Blue ${bl}%, Red ${rd}%.`);
+ const b1=M.filter(m=>m.obj.barons>=1),b0=M.filter(m=>!m.obj.barons);if(b1.length>=2&&b0.length>=2)o.push(`Mit Baron: ${wr(b1)}% Winrate, ohne: ${wr(b0)}%.`);return o}
+function coach(q){q=q.toLowerCase();const has=(...k)=>k.some(x=>q.includes(x));
+ if(has('eintrag','neues match','neu anleg','wie trage'))return '1) Links auf „Nur Lesen“ klicken, dann ist Bearbeiten aktiv.<br>2) Tab 1: Spiel, Picks (auf das ? klicken und Champion anklicken), Gegner, Comp, Phasen, Objectives, Tags, Sterne.<br>3) Unten „Match speichern“.';
+ if(has('bearbeit','ändern','korrig'))return 'Tab 2 „Historie“: Bei jedem Match gibt es „Bearbeiten“ (mit freigeschaltetem Bearbeiten). Danach unten „Änderungen speichern“.';
+ if(has('pool','planer'))return 'Tab 4: Pro Spieler S/A/B-Champions eintragen. Oben einen Comp-Typ wählen, dann werden passende Champions grün umrandet.';
+ if(has('patch'))return 'Tab 5 zeigt die aktuelle Version und alle geänderten Champions. „Nur unser Pool“ zeigt nur eure.';
+ if(has('backup','import','discord','teilen','speicher'))return '„HTML für Chat speichern“ erstellt eine Datei mit allen Daten, die ihr im Discord teilen könnt. „Import“ liest .json oder .html ein, wahlweise als Merge oder komplett ersetzen.';
+ if(has('tag','comp-typ','comp typ'))return 'Eigene Tags und Comp-Typen legst du in Tab 1 über das Eingabefeld an. „Verwalten“ bzw. „Löschen-Modus“ erlaubt Umbenennen und Löschen.';
+ if(has('schnee','hintergrund','map','design'))return 'In der Sidebar kannst du die Map (Rift, ARAM Weihnachten, schlicht) und den Schnee wählen.';
+ if(has('ki','gpt','claude','tiefer','ausführlich'))return 'Klick auf „Analyse für KI kopieren“. Das kopiert eure Matches als Text, den du in Claude oder eine andere KI einfügst, die dann ausführlich coacht.';
+ return insights().map(x=>'• '+x).join('<br>')+'<br><br><span style="color:var(--mu)">Du kannst mich auch fragen, wie das Tool funktioniert.</span>'}
+function kiText(){const L=S.matches.slice(-40).map(m=>({datum:m.date,ergebnis:m.result,seite:m.side,comp:m.comp,umgesetzt:m.executed,sterne:m.stars,wir:m.own.map((x,i)=>ROLES[i]+':'+x.c+(x.lane?'('+x.lane+')':'')).join(' '),gegner:m.enemy.join(','),phasen:m.phases,objectives:m.obj,positiv:m.pos,fehler:m.neg,notiz:m.note}));
+ return 'Du bist ein erfahrener League-of-Legends-Coach für ein deutsches 5er-Prime-League-Team (Top Tim, Jungle Chris, Mid Susi, ADC Guido, Support Severin). Analysiere die folgenden Matches: erkenne wiederkehrende Muster und Fehler, bewerte Comps und Matchups, und gib uns die 3 wichtigsten konkreten Trainingsaufgaben für die nächste Woche. Antworte auf Deutsch.\n\n'+JSON.stringify(L)}
+const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:40;display:none';document.body.appendChild(cv);let fl=[],sn=false;
+function snow(on){const was=sn;sn=on;cv.style.display=on?'block':'none';if(on&&!fl.length)fl=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*3,v:.3+Math.random()}));if(on&&!was)requestAnimationFrame(tick)}
+function tick(){if(!sn)return;const c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;c.fillStyle='#fff';c.shadowColor='#9cf';c.shadowBlur=4;fl.forEach(f=>{f.y+=f.v/500;f.x+=Math.sin(f.y*30+f.r)/1200;if(f.y>1)f.y=0;c.beginPath();c.arc(f.x*cv.width,f.y*cv.height,f.r,0,7);c.fill()});requestAnimationFrame(tick)}
+function theme(){let t={t:'rift',s:false};try{t=JSON.parse(localStorage.getItem('lolTheme'))||t}catch(e){}document.body.classList.remove('th-rift','th-aram','th-clean');document.body.classList.add('th-'+t.t);$('#th').value=t.t;$('#sn').checked=!!t.s;snow(!!t.s)}
+const svT=(t,s)=>{try{localStorage.setItem('lolTheme',JSON.stringify({t,s}))}catch(e){}theme()};
+$('#th').onchange=e=>svT(e.target.value,e.target.value=='aram');$('#sn').onchange=e=>svT($('#th').value,e.target.checked);
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='cin')A.csend()});
+theme();
+
+// ---------- Cloud (Supabase) ----------
+const SB='https://dkipraseqkhpvtyyekua.supabase.co',KEY='sb_publishable_NEAzOXq31JZvN1egO6Bzwg_GVsavaOt';
+let SES=null,SYNC={m:{},t:''},pend=null,busy=false,pt;
+const hd=()=>({apikey:KEY,Authorization:'Bearer '+(SES?SES.access_token:KEY),'Content-Type':'application/json'});
+function status(t,c){$('#sync').textContent=t;$('#sync').style.color=c||'#8b91a3'}
+async function auth(body,grant){const r=await fetch(`${SB}/auth/v1/token?grant_type=${grant}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'Login fehlgeschlagen');SES={access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+j.expires_in*1000};localStorage.setItem('lolSes',JSON.stringify(SES))}
+async function api(path,opt={}){if(SES&&Date.now()>SES.exp-60000){try{await auth({refresh_token:SES.refresh_token},'refresh_token')}catch(e){throw new Error('AUTH')}}
+ const r=await fetch(SB+'/rest/v1/'+path,{...opt,headers:{...hd(),...(opt.headers||{})}});if(r.status==401)throw new Error('AUTH');if(!r.ok)throw new Error(await r.text());const t=await r.text();return t?JSON.parse(t):null}
+const teamJson=()=>JSON.stringify({pools:S.pools,compTypes:S.compTypes,posTagsList:S.posTagsList,negTagsList:S.negTagsList,focus:S.focus});
+function fail(e){console.error(e);if(e.message=='AUTH'){localStorage.removeItem('lolSes');SES=null;showLogin()}else status('⚠ '+String(e.message).slice(0,70),'#f87171')}
+async function pull(){if(pend||busy||!SES)return;try{status('⏳ lädt …');const[ms,tm]=await Promise.all([api('matches?select=id,data'),api('team?select=data&id=eq.1')]);
+ S=normS({matches:ms.map(x=>({...x.data,id:x.id})),...((tm&&tm[0]&&tm[0].data)||{})});SYNC.m={};S.matches.forEach(m=>SYNC.m[m.id]=JSON.stringify(m));SYNC.t=teamJson();
+ status('☁ synchron','#34d399');const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#view').contains(a)))render()}catch(e){fail(e)}}
+async function push(){pend=null;busy=true;try{status('⏳ speichert …');const cur={};S.matches.forEach(m=>cur[m.id]=JSON.stringify(m));
+ const up=S.matches.filter(m=>SYNC.m[m.id]!==cur[m.id]).map(m=>({id:m.id,data:m,updated_at:new Date().toISOString()})),del=Object.keys(SYNC.m).filter(id=>!(id in cur));
+ for(let i=0;i<up.length;i+=100)await api('matches',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(up.slice(i,i+100))});
+ for(const id of del)await api('matches?id=eq.'+encodeURIComponent(id),{method:'DELETE'});
+ const tj=teamJson();if(tj!==SYNC.t)await api('team?id=eq.1',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({data:JSON.parse(tj),updated_at:new Date().toISOString()})});
+ SYNC.m=cur;SYNC.t=tj;status('☁ synchron','#34d399')}catch(e){fail(e)}busy=false}
+function showLogin(){$('#lg').style.display='grid';$('#lg_e').value=localStorage.getItem('lolMail')||''}
+function startPoll(){clearInterval(pt);pt=setInterval(()=>{if(document.visibilityState=='visible')pull()},30000)}
+async function boot(){try{SES=JSON.parse(localStorage.getItem('lolSes'))}catch(e){}if(!SES)return showLogin();await pull();startPoll()}
+A.login=async()=>{const e=$('#lg_e').value.trim(),p=$('#lg_p').value;$('#lg_m').textContent='';try{await auth({email:e,password:p},'password');localStorage.setItem('lolMail',e);$('#lg').style.display='none';$('#lg_p').value='';await pull();startPoll()}catch(x){$('#lg_m').textContent='Login fehlgeschlagen: '+x.message}};
+A.logout=()=>{localStorage.removeItem('lolSes');SES=null;clearInterval(pt);S=DEF();render();showLogin()};A.sync=()=>pull();
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&(e.target.id=='lg_p'||e.target.id=='lg_e'))A.login()});
+boot();loadChamps();
+
+</script></body></html>
