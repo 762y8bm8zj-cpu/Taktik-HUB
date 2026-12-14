@@ -412,6 +412,20 @@ body:has(.actionbar) .chat{bottom:84px;height:min(540px,calc(100vh - 220px))}
 .rad{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
 .rad:has(input:checked){border-color:var(--ac);background:var(--acs);box-shadow:0 0 16px rgba(143,173,255,.25)}
 .rad input{width:auto;padding:0;margin-top:3px;accent-color:#8FADFF}.rad small{display:block;color:var(--mu);font-size:12px;line-height:1.4;margin-top:2px}
+
+/* Drachen-Welpe */
+.zorp .jets{display:none}
+.zorp .wing{transform-box:fill-box;animation:zwing 2.6s ease-in-out infinite}
+.zorp .wl{transform-origin:100% 100%}.zorp .wr{transform-origin:0% 100%;animation-name:zwingr}
+.zorp.fly .wing{animation-duration:.32s}
+@keyframes zwing{0%,100%{transform:rotate(0)}50%{transform:rotate(14deg)}}
+@keyframes zwingr{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+.zorp .tail{transform-origin:76px 99px;animation:ztail 2.2s ease-in-out infinite}
+@keyframes ztail{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+.zorp .flv{transform-origin:50% 100%}
+.zorp .flame{transform-origin:50% 100%}
+.zorp.m-sleep .wing{animation:none;transform:rotate(0)}
+.zorp.wave .hr{animation:zwave .45s ease-in-out infinite alternate}
 </style></head>
 <body class="ro">
 <header class="nav"><div class="nav-in">
@@ -1332,50 +1346,49 @@ Object.assign(A,{
    Zorp: Figur, Flug, Gespräch
    ================================================================ */
 function zorpSvg(id){
- const lights=[22,45,68,90,112,135,158].map(a=>{const r=a*Math.PI/180;return `<circle cx="${(60+46*Math.cos(r)).toFixed(1)}" cy="${(78+10.5*Math.sin(r)).toFixed(1)}" r="2.1"/>`}).join('');
- return `<svg class="zorp m-happy" viewBox="0 0 120 120" role="img" aria-label="Zorp, der Coach"><defs>
-  <linearGradient id="zb${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6ECFF"/><stop offset=".5" stop-color="#97A4D6"/><stop offset="1" stop-color="#4C5788"/></linearGradient>
-  <linearGradient id="zu${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A6699"/><stop offset="1" stop-color="#262C52"/></linearGradient>
-  <linearGradient id="zf${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".4" stop-color="#FFA24C"/><stop offset="1" stop-color="#FF5470" stop-opacity="0"/></linearGradient>
-  <radialGradient id="zd${id}" cx=".38" cy=".22" r=".95"><stop offset="0" stop-color="#EAF8FF" stop-opacity=".62"/><stop offset=".55" stop-color="#A9C0FF" stop-opacity=".2"/><stop offset="1" stop-color="#8FADFF" stop-opacity=".12"/></radialGradient>
-  <radialGradient id="zs${id}" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#A6FFD9"/><stop offset=".6" stop-color="#34F5A2"/><stop offset="1" stop-color="#14B876"/></radialGradient>
-  <radialGradient id="zg${id}"><stop offset="0" stop-color="#8FADFF" stop-opacity=".55"/><stop offset="1" stop-color="#8FADFF" stop-opacity="0"/></radialGradient></defs>
-  <g class="zin">
-   <g class="jets"><path class="jet" d="M17 84 L21 104 L25 84Z" fill="url(#zf${id})"/><path class="jet" d="M95 84 L99 104 L103 84Z" fill="url(#zf${id})"/></g>
-   <g class="flv"><g class="flame"><path d="M53 96 Q60 126 67 96Z" fill="url(#zf${id})"/><path d="M56.5 96 Q60 112 63.5 96Z" fill="#FFF6D2" opacity=".95"/></g></g>
-   <ellipse class="glow" cx="60" cy="96" rx="34" ry="7" fill="url(#zg${id})"/>
-   <g class="antw"><line x1="60" y1="40" x2="60" y2="8" stroke="#B6C0E6" stroke-width="2" stroke-linecap="round"/><circle class="bulb" cx="60" cy="6" r="4" fill="#FFC857"/><circle cx="58.7" cy="4.8" r="1.2" fill="#fff" opacity=".8"/></g>
-   <g class="head">
-    <path d="M38.5 50 Q31 52 32 60 Q38 58 40 55Z" fill="#14B876"/><path d="M81.5 50 Q89 52 88 60 Q82 58 80 55Z" fill="#14B876"/>
-    <ellipse cx="60" cy="55" rx="22" ry="19" fill="url(#zs${id})"/>
-    <ellipse cx="52" cy="44" rx="8" ry="3.6" fill="#fff" opacity=".28" transform="rotate(-22 52 44)"/>
-    <g class="eyew"><g class="eye"><ellipse cx="50.5" cy="55" rx="7.4" ry="6.3" fill="#0B1020" transform="rotate(-14 50.5 55)"/><g class="pupil"><circle cx="50.5" cy="55" r="3.5" fill="#8DF2FF"/><circle cx="50.5" cy="55" r="1.7" fill="#0B1020"/></g><circle cx="48.2" cy="52.4" r="1.6" fill="#fff"/></g></g>
-    <g class="eyew"><g class="eye"><ellipse cx="69.5" cy="55" rx="7.4" ry="6.3" fill="#0B1020" transform="rotate(14 69.5 55)"/><g class="pupil"><circle cx="69.5" cy="55" r="3.5" fill="#8DF2FF"/><circle cx="69.5" cy="55" r="1.7" fill="#0B1020"/></g><circle cx="67.2" cy="52.4" r="1.6" fill="#fff"/></g></g>
-    <path class="br brl" d="M43.5 46 Q50.5 42.2 57 46" fill="none" stroke="#0B6B45" stroke-width="1.9" stroke-linecap="round"/>
-    <path class="br brr" d="M63 46 Q69.5 42.2 76.5 46" fill="none" stroke="#0B6B45" stroke-width="1.9" stroke-linecap="round"/>
-    <ellipse cx="42.5" cy="63.5" rx="4" ry="2.4" fill="#FF7AA8" opacity=".38"/><ellipse cx="77.5" cy="63.5" rx="4" ry="2.4" fill="#FF7AA8" opacity=".38"/>
-    <path class="mo mo-smile" d="M53 64.5 Q60 70.5 67 64.5" fill="none" stroke="#0B1020" stroke-width="1.9" stroke-linecap="round"/>
-    <g class="mo mo-open"><path d="M53.5 63.5 Q60 74 66.5 63.5Z" fill="#0B1020"/><ellipse cx="60" cy="68.6" rx="2.8" ry="1.5" fill="#FF7AA8"/></g>
-    <ellipse class="mo mo-o" cx="60" cy="66.5" rx="3" ry="3.7" fill="#0B1020"/>
-    <path class="mo mo-flat" d="M54.5 66.5 L65.5 66.5" stroke="#0B1020" stroke-width="1.9" stroke-linecap="round"/>
-    <path class="mo mo-sad" d="M54 69 Q60 63.5 66 69" fill="none" stroke="#0B1020" stroke-width="1.9" stroke-linecap="round"/>
-    <path class="mo mo-z" d="M55 65.5 Q60 67.5 65 65.5" fill="none" stroke="#0B1020" stroke-width="1.7" stroke-linecap="round"/>
-   </g>
-   <g class="thk"><circle cx="90" cy="30" r="1.8"/><circle cx="96" cy="23" r="2.4"/><circle cx="104" cy="14" r="3.2"/></g>
-   <g class="zzz"><text x="86" y="30" font-size="11" font-weight="700">z</text><text x="94" y="21" font-size="9" font-weight="700">z</text><text x="100" y="13" font-size="7" font-weight="700">z</text></g>
-   <g class="wow"><path d="M20 28 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/><path d="M98 22 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z"/><path d="M100 50 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z"/></g>
-   <path d="M24 76 C24 -2 96 -2 96 76Z" fill="url(#zd${id})" stroke="#CFE0FF" stroke-width="1.6"/>
-   <path d="M33 58 C35 38 46 26 60 23" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>
-   <path d="M86 40 C88 46 88 52 87 57" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>
-   <ellipse cx="60" cy="79" rx="52" ry="14.5" fill="url(#zb${id})" stroke="#EAF0FF" stroke-width="1.2"/>
-   <ellipse cx="60" cy="74.5" rx="42" ry="6.5" fill="#fff" opacity=".17"/>
-   <path d="M10 81 Q60 100 110 81" fill="none" stroke="#38417A" stroke-width="1.3" opacity=".7"/>
-   <path d="M30 89 Q60 106 90 89 Q60 95 30 89Z" fill="url(#zu${id})"/>
-   <rect x="52.5" y="92" width="15" height="5.5" rx="2.7" fill="#232949"/>
-   <g class="lt" fill="#FFC857">${lights}</g>
-   <g class="hand hl"><ellipse cx="22" cy="73" rx="5.4" ry="4.2" fill="#22D68F"/><circle cx="18.2" cy="71.4" r="1.8" fill="#22D68F"/><circle cx="19.6" cy="68.6" r="1.7" fill="#22D68F"/><circle cx="23" cy="67.6" r="1.6" fill="#22D68F"/></g>
-   <g class="hand hr"><ellipse cx="98" cy="73" rx="5.4" ry="4.2" fill="#22D68F"/><circle cx="101.8" cy="71.4" r="1.8" fill="#22D68F"/><circle cx="100.4" cy="68.6" r="1.7" fill="#22D68F"/><circle cx="97" cy="67.6" r="1.6" fill="#22D68F"/></g>
-  </g></svg>`}
+  const belly=[84,91,98,105].map(y=>`<path d="M52 ${y} Q60 ${y+3} 68 ${y}" fill="none" stroke="#D9962B" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>`).join('');
+  return `<svg class="zorp m-happy" viewBox="0 0 120 120" role="img" aria-label="Zorp, der Drachen-Coach"><defs>
+   <linearGradient id="zb${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6BE8CF"/><stop offset=".55" stop-color="#2FBFA6"/><stop offset="1" stop-color="#17806F"/></linearGradient>
+   <linearGradient id="zv${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEBB0"/><stop offset="1" stop-color="#F2B445"/></linearGradient>
+   <linearGradient id="zw${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9D8CFF"/><stop offset="1" stop-color="#4A3DC4"/></linearGradient>
+   <linearGradient id="zf${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".45" stop-color="#FFA24C"/><stop offset="1" stop-color="#FF4D6A" stop-opacity="0"/></linearGradient>
+   <radialGradient id="zg${id}"><stop offset="0" stop-color="#2FBFA6" stop-opacity=".5"/><stop offset="1" stop-color="#2FBFA6" stop-opacity="0"/></radialGradient></defs>
+   <ellipse class="glow" cx="60" cy="111" rx="30" ry="5" fill="url(#zg${id})"/>
+   <g class="zin">
+    <g class="wing wl"><path d="M47 82 C30 74 14 60 5 38 C13 43 19 43 24 40 C22 49 28 52 33 51 C32 60 39 63 44 63Z" fill="url(#zw${id})" stroke="#CFC7FF" stroke-width="1.2" stroke-linejoin="round"/><path d="M45 78 C32 68 20 55 11 43 M44 70 C36 63 30 58 26 50" fill="none" stroke="#D8D2FF" stroke-width="1" opacity=".55" stroke-linecap="round"/></g>
+    <g class="wing wr"><path d="M73 82 C90 74 106 60 115 38 C107 43 101 43 96 40 C98 49 92 52 87 51 C88 60 81 63 76 63Z" fill="url(#zw${id})" stroke="#CFC7FF" stroke-width="1.2" stroke-linejoin="round"/><path d="M75 78 C88 68 100 55 109 43 M76 70 C84 63 90 58 94 50" fill="none" stroke="#D8D2FF" stroke-width="1" opacity=".55" stroke-linecap="round"/></g>
+    <g class="tail"><path d="M76 99 C98 110 114 100 109 84" fill="none" stroke="#17806F" stroke-width="8.5" stroke-linecap="round"/><path d="M76 99 C98 110 114 100 109 84" fill="none" stroke="url(#zb${id})" stroke-width="6" stroke-linecap="round"/><path d="M109 84 L103.5 78 L110 71 L116 78Z" fill="#FFC857" stroke="#D9962B" stroke-width="1"/>
+     <g class="flv"><g class="flame"><path d="M105 76 Q109 52 114 76Z" fill="url(#zf${id})"/><path d="M107.6 76 Q110 62 112.4 76Z" fill="#FFF6D2" opacity=".95"/></g></g></g>
+    <ellipse cx="60" cy="91" rx="21" ry="18" fill="url(#zb${id})" stroke="#13695B" stroke-width="1.2"/>
+    <ellipse cx="60" cy="94" rx="12.5" ry="14.5" fill="url(#zv${id})"/>${belly}
+    <ellipse cx="46" cy="108" rx="9" ry="4.6" fill="#1E9E8E" stroke="#13695B" stroke-width="1"/><ellipse cx="74" cy="108" rx="9" ry="4.6" fill="#1E9E8E" stroke="#13695B" stroke-width="1"/>
+    <path d="M40 109 l1.4 2.8 M45 110.6 l.6 3 M50 110 l-.4 2.8 M70 110 l.4 2.8 M75 110.6 l-.6 3 M80 109 l-1.4 2.8" stroke="#FFE29A" stroke-width="1.8" stroke-linecap="round"/>
+    <g class="hand hl"><ellipse cx="40" cy="90" rx="5" ry="6.4" fill="#2FBFA6" stroke="#13695B" stroke-width="1" transform="rotate(14 40 90)"/><path d="M36.5 94.5 l-1.6 3 M39.6 96 l-.4 3 M42.8 95.6 l1 3" stroke="#FFE29A" stroke-width="1.6" stroke-linecap="round"/></g>
+    <g class="hand hr"><ellipse cx="80" cy="90" rx="5" ry="6.4" fill="#2FBFA6" stroke="#13695B" stroke-width="1" transform="rotate(-14 80 90)"/><path d="M83.5 94.5 l1.6 3 M80.4 96 l.4 3 M77.2 95.6 l-1 3" stroke="#FFE29A" stroke-width="1.6" stroke-linecap="round"/></g>
+    <g class="antw"><path d="M54 29 L57 15 L60.5 27 L64 14 L66 29Z" fill="#FFC857" stroke="#D9962B" stroke-width="1" stroke-linejoin="round"/><circle class="bulb" cx="60" cy="31" r="3.6" fill="#7FF0FF"/><circle cx="58.9" cy="29.8" r="1.1" fill="#fff" opacity=".85"/></g>
+    <g class="head">
+     <path d="M41 36 Q31 28 28 15 Q40 20 47 31Z" fill="#FFC857" stroke="#D9962B" stroke-width="1.1" stroke-linejoin="round"/><path d="M79 36 Q89 28 92 15 Q80 20 73 31Z" fill="#FFC857" stroke="#D9962B" stroke-width="1.1" stroke-linejoin="round"/>
+     <path d="M36 52 Q27 50 24 56 Q31 60 38 58Z" fill="#1E9E8E" stroke="#13695B" stroke-width="1"/><path d="M84 52 Q93 50 96 56 Q89 60 82 58Z" fill="#1E9E8E" stroke="#13695B" stroke-width="1"/>
+     <ellipse cx="60" cy="49" rx="26" ry="22" fill="url(#zb${id})" stroke="#13695B" stroke-width="1.2"/>
+     <ellipse cx="50" cy="36" rx="9" ry="3.6" fill="#fff" opacity=".3" transform="rotate(-20 50 36)"/>
+     <ellipse cx="60" cy="62" rx="14" ry="9.5" fill="#8FF2DF" stroke="#13695B" stroke-width="1"/>
+     <ellipse cx="55" cy="58.6" rx="1.3" ry="1.8" fill="#13695B"/><ellipse cx="65" cy="58.6" rx="1.3" ry="1.8" fill="#13695B"/>
+     <g class="eyew"><g class="eye"><ellipse cx="47.5" cy="47" rx="8" ry="7.4" fill="#0B1020"/><g class="pupil"><circle cx="47.5" cy="47" r="5" fill="#FFB534"/><ellipse cx="47.5" cy="47" rx="1.5" ry="4" fill="#0B1020"/></g><circle cx="45" cy="44.2" r="1.9" fill="#fff"/></g></g>
+     <g class="eyew"><g class="eye"><ellipse cx="72.5" cy="47" rx="8" ry="7.4" fill="#0B1020"/><g class="pupil"><circle cx="72.5" cy="47" r="5" fill="#FFB534"/><ellipse cx="72.5" cy="47" rx="1.5" ry="4" fill="#0B1020"/></g><circle cx="70" cy="44.2" r="1.9" fill="#fff"/></g></g>
+     <path class="br brl" d="M39.5 37.5 Q47 33 55 37.5" fill="none" stroke="#0E5A4D" stroke-width="2.3" stroke-linecap="round"/>
+     <path class="br brr" d="M65 37.5 Q73 33 80.5 37.5" fill="none" stroke="#0E5A4D" stroke-width="2.3" stroke-linecap="round"/>
+     <ellipse cx="38" cy="58" rx="4.3" ry="2.6" fill="#FF7AA8" opacity=".42"/><ellipse cx="82" cy="58" rx="4.3" ry="2.6" fill="#FF7AA8" opacity=".42"/>
+     <path class="mo mo-smile" d="M53 63.5 Q60 69.5 67 63.5" fill="none" stroke="#0B1020" stroke-width="1.9" stroke-linecap="round"/>
+     <g class="mo mo-open"><path d="M53.5 62.5 Q60 73 66.5 62.5Z" fill="#0B1020"/><path d="M56 63 l1.2 2.4 1.2 -2.4Z M61.6 63 l1.2 2.4 1.2 -2.4Z" fill="#fff"/><ellipse cx="60" cy="68.4" rx="2.8" ry="1.5" fill="#FF7AA8"/></g>
+     <ellipse class="mo mo-o" cx="60" cy="65.5" rx="3" ry="3.7" fill="#0B1020"/>
+     <path class="mo mo-flat" d="M54.5 65.5 L65.5 65.5" stroke="#0B1020" stroke-width="1.9" stroke-linecap="round"/>
+     <path class="mo mo-sad" d="M54 68 Q60 62.5 66 68" fill="none" stroke="#0B1020" stroke-width="1.9" stroke-linecap="round"/>
+     <path class="mo mo-z" d="M55 64.5 Q60 66.5 65 64.5" fill="none" stroke="#0B1020" stroke-width="1.7" stroke-linecap="round"/>
+    </g>
+    <g class="thk"><circle cx="92" cy="26" r="1.8"/><circle cx="98" cy="19" r="2.4"/><circle cx="105" cy="10" r="3.2"/></g>
+    <g class="zzz"><text x="88" y="26" font-size="11" font-weight="700">z</text><text x="96" y="17" font-size="9" font-weight="700">z</text><text x="102" y="9" font-size="7" font-weight="700">z</text></g>
+    <g class="wow"><path d="M16 24 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/><path d="M100 18 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z"/><path d="M104 46 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z"/></g>
+   </g></svg>`}
 
 const ZS=104;
 const Z={x:0,y:0,vx:0,vy:0,rot:0,fl:1,mode:'idle',path:[],speed:7,done:null,raf:0,last:0,drag:null,custom:false,prev:null,docked:false,sleep:false,tm:0,placed:false,act:Date.now(),tc:0};
@@ -1500,7 +1513,7 @@ function zDock(){
  const r=$('#chat').getBoundingClientRect();
  Z.docked=true;zGoto(Math.min(zmax().x,r.right-ZS-60),Math.max(2,r.top-ZS+10),9)}
 /* Zufällige Rundflüge */
-const ZFLY=['Wuuusch!','Kurze Runde drehen!','Ich kontrolliere nur schnell den Luftraum.','Achtung, Alien im Anflug!','Beinahe wäre ich in eure Drake-Grube gefallen.','Mein Antrieb braucht Auslauf.'];
+const ZFLY=['Wuuusch!','Kurze Runde drehen!','Ich kontrolliere nur schnell den Luftraum.','Achtung, Drache im Anflug!','Beinahe wäre ich in eure Drake-Grube gefallen.','Meine Flügel brauchen Auslauf.'];
 function zCanFly(){
  const a=document.activeElement;
  return !ZQ&&!zrm()&&document.visibilityState=='visible'&&Z.mode=='idle'&&!Z.sleep&&!Z.docked&&!Z.drag&&!$('#chat').classList.contains('on')&&!$('#lg').classList.contains('on')&&!$('#pk').classList.contains('on')&&!$('#md').classList.contains('on')&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -1654,6 +1667,8 @@ function zPlayer(name,sc){
   return{h:`Von <b>${esc(name)}</b> habe ich in <b>${esc(sc.label)}</b> keine Spiele.${all?` Insgesamt sind es ${zN(all.m.length,'Spiel','Spiele')} mit ${wr(all.m)}% Winrate.`:''}${cur?'':' Die Person ist nicht mehr im aktuellen Team, die Statistik bleibt aber gespeichert.'}${zChips([zChip('Alle Spiele von '+name,`Wie spielt ${name} insgesamt?`),zGo('Team',6)])}`,mood:'think'}}
  const i=p.role,vsm=p.vsMin?p.vsSum/p.vsMin:null,top=Object.entries(p.ch).sort((x,y)=>y[1].length-x[1].length||wr(y[1])-wr(x[1])).slice(0,4);
  const tv=avg(Object.values(PS).filter(q=>q.vsMin).map(q=>q.vsSum/q.vsMin)),L=[];
+ const best=Object.entries(p.ch).filter(([c,x])=>x.length>=2).sort((x,y)=>wr(y[1])-wr(x[1])||y[1].length-x[1].length).slice(0,3);
+ if(best.length&&best[0][1]&&wr(best[0][1])>=50)L.push(`Beste Bilanz (ab 2 Spielen): ${best.map(([c,x])=>`${zNm(c)} ${zRec(x)}`).join(', ')}.`);
  if(top.length)L.push(`Meistgespielt: ${top.map(([c,x])=>`${zNm(c)} ${zRec(x)}`).join(', ')}.`);
  if(vsm!=null&&tv)L.push(`Vision: <b>${vsm.toFixed(2)}</b> pro Minute (Team Ø ${tv.toFixed(2)}).`);else if(p.vs.length)L.push(`Ø Vision Score: <b>${avg(p.vs).toFixed(0)}</b>.`);
  if(p.gold.length)L.push(`Ø Gold: <b>${fmtGold(Math.round(avg(p.gold)))}</b>${p.gMin?` (${Math.round(p.gSum/p.gMin)} Gold/Min)`:''}.`);
@@ -1665,8 +1680,13 @@ function zPlayer(name,sc){
  if(ps.length)L.push(`Pool: ${ps.join(' · ')}.`);
  if(!cur)L.push('<span class="mu">Ehemaliger Spieler, die Statistik bleibt gespeichert.</span>');
  return{h:`<b>${esc(name)}</b> · ${ROLES[i]}${SUB[i]==name?' (Sub)':''} ${zSc(sc,a)}${zK([[p.m.length,'Spiele'],[wr(p.m)+'%','Winrate',wr(p.m)>=50?'W':'L'],[vsm!=null?vsm.toFixed(2):p.vs.length?avg(p.vs).toFixed(0):'–',vsm!=null?'Vision/Min':'Ø Vision']])}${zList(L)}${zChips([zGo('Analyse',2),zGo('Pool',3)])}`,mood:wr(p.m)>=50?'happy':'think'}}
-function zRank(sc,qn){
- const a=sc.pick(S.matches),PS=playerStats(a),cur=PLAYERS.filter(n=>PS[n]&&PS[n].m.length>=1);
+function zRank(sc,qn,E){
+ const a=sc.pick(S.matches);let PS=playerStats(a),cur=PLAYERS.filter(n=>PS[n]&&PS[n].m.length>=1),rl='';
+ if(E&&E.roles&&E.roles.length==1){
+  const r=E.roles[0];rl=ROLES[r];PS={};
+  a.forEach(m=>{const x=m.own[r];if(!x||(!x.c&&num(x.vs)==null&&num(x.gold)==null))return;const nm=pname(x,r),p=PS[nm]=PS[nm]||{m:[],vsSum:0,vsMin:0,gSum:0,gMin:0};
+   p.m.push(m);const v=num(x.vs),g=num(x.gold),d=num(m.dur);if(v!=null&&d){p.vsSum+=v;p.vsMin+=d}if(g!=null&&d){p.gSum+=g;p.gMin+=d}});
+  cur=Object.keys(PS)}
  if(!cur.length)return zEmpty(sc);
  let key='wr',lab='Winrate';
  if(/vision|ward|sicht/.test(qn)){key='vis';lab='Vision pro Minute'}else if(/gold|farm|cs/.test(qn)){key='gold';lab='Gold pro Minute'}else if(/meiste|spiele|aktiv|oft/.test(qn)&&!/gewinn|winrate/.test(qn)){key='n';lab='Spiele'}
@@ -1677,7 +1697,7 @@ function zRank(sc,qn){
  const worst=/schlecht|schwach|wenigste|letzte|niedrig|nachhol|verbesser/.test(qn);
  rows.sort((x,y)=>worst?x.v-y.v:y.v-x.v);
  const fv=v=>key=='vis'?v.toFixed(2):key=='gold'?Math.round(v)+'':key=='n'?v+'':v+'%';
- return{h:`<b>${worst?'Schwächste':'Beste'} ${lab}</b> ${zSc(sc,a)}${zTab(['Platz','Spieler',lab,'Spiele'],rows.map((x,i)=>[i+1,esc(x.n),`<b class="num">${fv(x.v)}</b>`,x.g]))}<span class="mu">Rangliste ohne Wertung der Person. Nur ein Hinweis, wo etwas zu besprechen ist.</span>`,mood:'happy'}}
+ return{h:`<b>${key=='n'?(worst?'Wenigste':'Meiste')+' Spiele':(worst?'Schwächste':'Beste')+' '+lab}${rl?' auf '+rl:''}</b> ${zSc(sc,a)}${zTab(['Platz','Spieler',lab,'Spiele'],rows.map((x,i)=>[i+1,esc(x.n)+(rl&&!PLAYERS.includes(x.n)?' <span class="mu">(ehem.)</span>':''),`<b class="num">${fv(x.v)}</b>`,x.g]))}<span class="mu">Rangliste ohne Wertung der Person. Nur ein Hinweis, wo etwas zu besprechen ist.</span>`,mood:'happy'}}
 function zChamp(c,sc,player){
  const a=sc.pick(S.matches),ours=[],enemy=[],pl={};
  a.forEach(m=>{m.own.forEach((x,i)=>{if(x.c&&nk(x.c)==nk(c)&&(!player||pname(x,i)==player)){ours.push(m);(pl[pname(x,i)]=pl[pname(x,i)]||[]).push(m)}});if(!player&&m.enemy.some(e=>e&&nk(e)==nk(c)))enemy.push(m)});
@@ -1709,6 +1729,11 @@ function zOpps(sc){
  const a=sc.pick(S.matches).filter(m=>m.opp),g=Object.entries(grp(a,m=>m.opp)).sort((x,y)=>y[1].length-x[1].length).slice(0,8);
  if(!g.length)return zEmpty(sc,'Gegnerteams in');
  return{h:`<b>Gegnerteams</b> ${zSc(sc,a)}${zTab(['Team','Spiele','Bilanz'],g.map(([k,x])=>[esc(k),x.length,zRec(x)]))}`,mood:'happy'}}
+function zCompTypes(sc){
+ const a=sc.pick(S.matches),G={};a.forEach(m=>{if(m.comp)(G[m.comp]=G[m.comp]||[]).push(m)});
+ const rows=Object.entries(G).sort((x,y)=>y[1].length-x[1].length);
+ if(!rows.length)return zEmpty(sc);
+ return{h:`<b>Comp-Typen</b> ${zSc(sc,a)}${zTab(['Comp','Spiele','Bilanz'],rows.map(([k,g])=>[esc(k),g.length,zRec(g)]))}${zChips(rows.slice(0,3).map(([k])=>zChip(k,'Wie läuft '+k+'?')))}`,mood:'happy'}}
 function zComp(comp,sc){
  const a=sc.pick(S.matches);
  if(comp){
@@ -1775,6 +1800,39 @@ function zRoster(){
  const fl=formerList(),PS=playerStats(S.matches);
  const L=ROLES.map((r,i)=>`<b>${r}</b>: ${esc(MAIN[i])}${SUB[i]?` <span class="mu">· Sub ${esc(SUB[i])}</span>`:''}`);
  return{h:`<b>Aktuelles Team</b>${zList(L)}${fl.length?`<div class="zh">Ehemalig</div>${zList(fl.slice(0,6).map(f=>`${esc(f.name)}${f.role>=0?' ('+ROLES[f.role]+')':''}: ${f.m.length?zN(f.m.length,'Spiel','Spiele')+', '+wr(f.m)+'%':'nur Pool gespeichert'}`))}`:''}${zChips([zGo('Team öffnen',6)])}`,mood:'happy'}}
+function zTier(t){
+ const L=[];[...MAIN.map((n,i)=>[n,i]),...Object.entries(SUB).map(([i,n])=>[n,+i])].forEach(([n,i])=>{const c=((S.pools[n]||{})[t]||[]);if(c.length)L.push(`<b>${esc(n)}</b> <span class="mu">${ROLES[i]}</span>: ${c.map(zNm).join(', ')}`)});
+ if(!L.length)return{h:`In der <b>${t}-Tier</b> steht noch kein Champion im Pool.${zChips([zGo('Pool öffnen',3)])}`,mood:'think'};
+ return{h:`<b>${t}-Tier Champions</b>${zList(L)}${zChips([zGo('Pool öffnen',3)])}`,mood:'happy'}}
+function zScopeInfo(sc){
+ return{h:`Ich rechne gerade mit: <b>${esc(sc.label)}</b>.<br>Standard ist ${ZSC=='all'?'<b>Alles</b>':ZSC=='10g'?'<b>10 Spiele</b>':'<b>5 Wochen</b>'}. Ändern kannst du das mit den Knöpfen unten im Chat oder direkt in der Frage.${zChips([zChip('letzte 8 Spiele','Wie lief es in den letzten 8 Spielen?'),zChip('diese Woche','Wie lief es diese Woche?'),zChip('insgesamt','Wie lief es insgesamt?')])}`,mood:'happy'}}
+function zKind(sc,qn){
+ const a=sc.pick(S.matches),kinds=['Scrim','Prime League','Training'];
+ const want=/scrim/.test(qn)?'Scrim':/prime/.test(qn)?'Prime League':/training/.test(qn)?'Training':'';
+ const w=b=>b.filter(m=>m.result=='W').length;
+ if(want){const b=a.filter(m=>m.type==want);
+  if(!b.length)return{h:`In <b>${esc(sc.label)}</b> gibt es keine Spiele der Art <b>${want}</b>.${zChips([zChip('Alle Spielarten','Wie unterscheiden sich Scrims, Prime League und Training?')])}`,mood:'think'};
+  const bb=byDate(b);
+  return{h:`<b>${want}</b> ${zSc(sc,b)}${zK([[b.length,'Spiele'],[wr(b)+'%','Winrate',wr(b)>=50?'W':'L'],[w(b)+'–'+(b.length-w(b)),'Siege–Niederlagen']])}${zForm(b)}${zList(bb.slice(-3).reverse().map(m=>`${esc(fmtDate(m.date))}: <b class="${m.result}">${m.result=='W'?'Sieg':'Niederlage'}</b>${m.opp?' gegen '+esc(m.opp):''}`))}${zChips([zChip('Alle Spielarten','Wie unterscheiden sich Scrims, Prime League und Training?')])}`,mood:wr(b)>=50?'happy':'think'}}
+ const rows=kinds.map(k=>({k,b:a.filter(m=>m.type==k)})).filter(x=>x.b.length);
+ if(!rows.length)return zEmpty(sc);
+ return{h:`<b>Nach Spielart</b> ${zSc(sc,a)}${zTab(['Spielart','Spiele','Bilanz'],rows.map(x=>[x.k,x.b.length,zRec(x.b)]))}${zChips(rows.map(x=>zChip(x.k,'Wie läuft es bei '+x.k+'?')))}`,mood:'happy'}}
+function zChampRank(sc,qn){
+ const a=sc.pick(S.matches),G={};
+ a.forEach(m=>m.own.forEach((x,i)=>{if(x.c)(G[x.c]=G[x.c]||{m:[],p:{}}).m.push(m),G[x.c].p[pname(x,i)]=1}));
+ let rows=Object.entries(G).map(([c,g])=>({c,g:g.m,p:Object.keys(g.p)}));
+ const need=rows.filter(r=>r.g.length>=2).length?2:1;rows=rows.filter(r=>r.g.length>=need);
+ if(!rows.length)return zEmpty(sc);
+ const worst=/schlecht|schwach|wenigste|verlier|niederlage/.test(qn);
+ rows.sort((x,y)=>worst?wr(x.g)-wr(y.g)||y.g.length-x.g.length:wr(y.g)-wr(x.g)||y.g.length-x.g.length);
+ return{h:`<b>${worst?'Schwächste':'Stärkste'} Champions</b> ${zSc(sc,a)}${zTab(['Champion','Spieler','Spiele','Winrate'],rows.slice(0,6).map(r=>[champ_(r.c)+' '+zNm(r.c),r.p.map(esc).join(', '),r.g.length,`<b class="${wr(r.g)>=50?'W':'L'}">${wr(r.g)}%</b>`]))}<span class="mu">${need==2?'Nur Champions mit mindestens 2 Spielen.':'Noch zu wenige Daten, deshalb zählen auch einzelne Spiele.'}</span>`,mood:'happy'}}
+function zHard(sc){
+ const a=sc.pick(S.matches),T={},C={};
+ a.forEach(m=>{if(m.opp)(T[m.opp]=T[m.opp]||[]).push(m);new Set(m.enemy.filter(Boolean)).forEach(c=>(C[c]=C[c]||[]).push(m))});
+ const t=Object.entries(T).map(([o,g])=>({o,g})).sort((x,y)=>wr(x.g)-wr(y.g)||y.g.length-x.g.length).filter(x=>wr(x.g)<50).slice(0,4);
+ const c=Object.entries(C).filter(([k,g])=>g.length>=2).map(([k,g])=>({k,g})).sort((x,y)=>wr(x.g)-wr(y.g)||y.g.length-x.g.length).filter(x=>wr(x.g)<50).slice(0,4);
+ if(!t.length&&!c.length)return{h:`In <b>${esc(sc.label)}</b> gibt es keine Gegner mit negativer Bilanz.${zChips([zChip('Alle Gegner','Gegen wen haben wir gespielt?')])}`,mood:'happy'};
+ return{h:`<b>Härteste Gegner</b> ${zSc(sc,a)}${t.length?`<div class="zh">Teams</div>${zTab(['Team','Spiele','Bilanz'],t.map(x=>[esc(x.o),x.g.length,zRec(x.g)]))}`:''}${c.length?`<div class="zh">Gegnerische Champions (ab 2 Spielen)</div>${zTab(['Champion','Spiele','Bilanz'],c.map(x=>[champ_(x.k)+' '+zNm(x.k),x.g.length,zRec(x.g)]))}`:''}`,mood:'think'}}
 function zPoolQ(e,qn){
  const L=[];
  if(e.comp&&FIT[e.comp]){
@@ -1810,23 +1868,23 @@ const ZHOW=[
  {re:/\bsync|cloud|login|passwort|offline|synchron|einlogg|ausigg|ausloggen|server|datenbank|supabase/,i:null,h:'<b>Gemeinsame Daten</b>'+zList(['Alle im Team melden sich mit demselben Team-Zugang an und sehen dieselben Daten.','Änderungen werden nach kurzer Zeit gespeichert, alle 30 Sekunden holt das Tool Neues von den anderen.','Oben rechts zeigt der Punkt den Status. Über das Menü ⋯ geht „Jetzt aktualisieren“.','Die kostenlose Datenbank pausiert nach 7 Tagen ohne Nutzung, bei der ersten Anmeldung danach müsst ihr sie im Supabase-Dashboard wieder aktivieren.'])},
  {re:/fokus/,i:null,h:'<b>Wochen-Fokus</b>'+zList(['Der Balken oben zeigt, woran das Team diese Woche arbeitet.','Im Bearbeiten-Modus tragt ihr den Text ein und speichert. „Neutral“ setzt ihn zurück.','Wenn du mich fragst „Was fällt dir auf?“, schlage ich dir einen passenden Fokus vor, den du mit einem Klick übernimmst.'])},
  {re:/lane.?gefuehl|symbol|dreieck|sterne|teamleistung|bewertung|vision score/,i:0,h:'<b>Lane-Gefühl, Sterne und Werte</b>'+zList(['<b>▲ ● ▼</b>: Habt ihr die Lane gewonnen, ausgeglichen oder verloren? Das Gefühl zählt, auch wenn das Spiel anders ausging.','<b>Sterne</b>: Eure Gesamtbewertung der Teamleistung, 1 bis 5.','<b>Vision und Gold</b> werden pro Spieler ausgewertet, mit Spieldauer sogar pro Minute.'])},
- {re:/zorp|fliegen|ziehen|dich bewegen|ausschalten|sprechblase/,i:null,h:'<b>Über mich</b>'+zList(['Ich bin Zorp. Klick auf mich zum Chatten.','Mit gedrückter linker Maustaste könnt ihr mich ziehen und loslassen, dann fliege ich weiter. Ich merke mir meinen Platz.','Ab und zu drehe ich eine Runde. Mit „Flüge: aus“ im Chat bin ich leise.','Ich bin <b>regelbasiert</b>, keine freie KI: Ich rechne mit euren Daten und erkläre das Tool. Für freie Fragen gibt es „Analyse für KI kopieren“.'])}];
-const ZEX=['Wie lief es in den letzten 5 Wochen?','Was fällt dir auf?','Wie spielt Susi?','Wer hat die beste Winrate?','Wie läuft es mit Ahri?','Wie steht es gegen Poke?','Wie sind unsere Phasen?','Mit oder ohne Baron?','Was steht diese Woche an?','Zeig mir die letzten 5 Spiele','Was ist unser größter Hebel?','Wer hat die meiste Vision?','Wie läuft die Red Side?','Wie ändere ich das Team?'];
-function zHelp(){return{h:`<b>Das kann ich</b>${zList(['<b>Bilanz</b> eines Zeitraums, Trends und Serien','<b>Spieler</b>, <b>Champions</b>, <b>Matchups</b>, <b>Gegnerteams</b> und <b>Comps</b>','<b>Phasen</b>, <b>Objectives</b>, <b>Tags</b>, Seiten und Spieldauer','<b>Auffälligkeiten</b> mit Trainingsvorschlag','<b>Termine</b>, Team, Pool und Patch','<b>Erklären</b>, wie das Tool funktioniert'])}Den <b>Zeitraum</b> lege ich unten fest (Standard: 5 Wochen). Oder du schreibst ihn in die Frage, zum Beispiel „letzte 3 Wochen“, „diese Woche“ oder „letzte 8 Spiele“.<br><span class="mu">Ich rechne nur mit euren Daten und bin keine freie KI. Für Freitext-Analysen nutzt „Analyse für KI kopieren“.</span>${zChips(ZEX.slice(0,5).map(q=>zChip(q,q)))}`,mood:'happy'}}
-const ZJOKES=['Warum nehmen Supports so gern Vision mit? Weil sie sonst nur Gold sehen, wenn es der Jungler vergisst.','Ein Alien auf der Rift: „Ich bin vom anderen Stern.“ Der Top: „Ich bin ab Minute 3 auch in einer anderen Welt.“','Was ist der Unterschied zwischen eurem ADC und einem Taschenrechner? Der Taschenrechner steht nie im Gebüsch.','Warum ist mein Raumschiff so schnell? Es hat keinen Flash, aber Antrieb.'];
+ {re:/zorp|fliegen|ziehen|dich bewegen|ausschalt\w*|abschalt\w*|schalte? .*aus|sprechblase|drache|ruhig|leise/,i:null,h:'<b>Über mich</b>'+zList(['Ich bin Zorp. Klick auf mich zum Chatten.','Mit gedrückter linker Maustaste könnt ihr mich ziehen und loslassen, dann fliege ich weiter. Ich merke mir meinen Platz.','Ab und zu drehe ich eine Runde. Mit „Flüge: aus“ im Chat bin ich leise.','Ich bin <b>regelbasiert</b>, keine freie KI: Ich rechne mit euren Daten und erkläre das Tool. Für freie Fragen gibt es „Analyse für KI kopieren“.'])}];
+const ZEX=['Wer hat die beste Winrate auf Top?','Welche Champions spielt Chris am besten?','Was ist unser schlechtester Champion?','Wer sind unsere härtesten Gegner?','Wie laufen unsere Scrims?','Welche S-Tier Champions haben wir?','Wie lief es in den letzten 5 Wochen?','Was fällt dir auf?','Wie spielt Susi?','Wer hat die beste Winrate?','Wie läuft es mit Ahri?','Wie steht es gegen Poke?','Wie sind unsere Phasen?','Mit oder ohne Baron?','Was steht diese Woche an?','Zeig mir die letzten 5 Spiele','Was ist unser größter Hebel?','Wer hat die meiste Vision?','Wie läuft die Red Side?','Wie ändere ich das Team?'];
+function zHelp(){return{h:`<b>Das kann ich</b>${zList(['<b>Bilanz</b> eines Zeitraums, Trends und Serien','<b>Spieler</b>, <b>Champions</b>, <b>Matchups</b>, <b>Gegnerteams</b> und <b>Comps</b>','<b>Phasen</b>, <b>Objectives</b>, <b>Tags</b>, Seiten und Spieldauer','<b>Rangliste je Rolle</b> (z. B. „Wer hat die beste Winrate auf Top?“), beste und schlechteste Champions, härteste Gegner','<b>Spielarten</b> (Scrim, Prime League, Training) und Comp-Typen','<b>Auffälligkeiten</b> mit Trainingsvorschlag','<b>Termine</b>, Team, Pool und Patch','<b>Erklären</b>, wie das Tool funktioniert'])}Den <b>Zeitraum</b> lege ich unten fest (Standard: 5 Wochen). Oder du schreibst ihn in die Frage, zum Beispiel „letzte 3 Wochen“, „diese Woche“ oder „letzte 8 Spiele“.<br><span class="mu">Ich rechne nur mit euren Daten und bin keine freie KI. Für Freitext-Analysen nutzt „Analyse für KI kopieren“.</span>${zChips(ZEX.slice(0,5).map(q=>zChip(q,q)))}`,mood:'happy'}}
+const ZJOKES=['Warum nehmen Supports so gern Vision mit? Weil sie sonst nur Gold sehen, wenn es der Jungler vergisst.','Ein Drache auf der Rift: „Ich bin der Baron-Typ.“ Der Jungler: „Dann komm doch mal zum Drake.“','Was ist der Unterschied zwischen eurem ADC und einem Taschenrechner? Der Taschenrechner steht nie im Gebüsch.','Warum ist ein Drache so schnell? Er braucht keinen Flash, er hat Flügel.'];
 function zSmall(qn){
  const w=re=>re.test(qn);
  if(w(/^(hi|hallo|hey|moin|servus|huhu|yo|na|guten (tag|morgen|abend))\b/))return{h:`Hallo! ${(()=>{const e=nextEvent();return e&&dayDiff(today(),e.date)<=1?`Übrigens: <b>${esc(e.title||e.type)}</b> ${esc(relDay(e.date))}${e.time?' um '+esc(e.time):''}.`:'Was möchtest du wissen?'})()}${zChips([zChip('Wie lief es?','Wie lief es zuletzt?'),zChip('Was fällt dir auf?','Was fällt dir auf?'),zChip('Hilfe','Was kannst du?')])}`,mood:'wow',wave:1};
- if(w(/\b(danke|dankeschoen|thx|thanks|merci|super|cool|nice|klasse|toll|perfekt|genial)\b/)&&qn.split(' ').length<=4)return{h:zpick(['Gern geschehen!','Immer wieder gern. Frag ruhig weiter.','Ehrensache, Erdling!']),mood:'happy'};
- if(w(/(wer|was) bist du|stell dich vor|wie heisst du|wie heißt du/))return{h:`Ich bin <b>Zorp</b>, ein Alien-Coach aus einer fernen Galaxie, die nur aus Wards besteht. Ich lese eure Matches, rechne Muster aus und erkläre das Tool. Ich bin regelbasiert und keine freie KI, dafür kenne ich eure Daten.${zChips([zChip('Was kannst du?','Was kannst du?')])}`,mood:'happy'};
+ if(w(/\b(danke|dankeschoen|thx|thanks|merci|super|cool|nice|klasse|toll|perfekt|genial)\b/)&&qn.split(' ').length<=4)return{h:zpick(['Gern geschehen!','Immer wieder gern. Frag ruhig weiter.','Ehrensache!']),mood:'happy'};
+ if(w(/(wer|was) bist du|stell dich vor|wie heisst du|wie heißt du/))return{h:`Ich bin <b>Zorp</b>, ein kleiner Drachen-Welpe und euer Coach. Ich hüte euren Datenschatz. Ich lese eure Matches, rechne Muster aus und erkläre das Tool. Ich bin regelbasiert und keine freie KI, dafür kenne ich eure Daten.${zChips([zChip('Was kannst du?','Was kannst du?')])}`,mood:'happy'};
  if(w(/\b(witz|joke|lustig|lach)\b/))return{h:zpick(ZJOKES),mood:'wow'};
- if(w(/wie geht|alles gut bei dir|wie gehts/))return{h:'Mein Antrieb läuft rund, die Antenne ist frisch poliert. Und bei euch?',mood:'happy'};
+ if(w(/wie geht|alles gut bei dir|wie gehts/))return{h:'Mir geht es gut, die Flügel sind frisch geputzt. Und bei euch?',mood:'happy'};
  return null}
 /* Hauptweiche */
 function zBrain(q){
  const qn=zn(q),E=zEnts(q,qn),sc=zScope(qn),W=re=>re.test(qn);
  const sm=zSmall(qn);if(sm)return sm;
- const isHow=W(/\b(wie (trag\w*|leg\w*|aender\w*|bearbeit\w*|fueg\w*|kann|funktion\w*|geht|benutz\w*|nutz\w*|speicher\w*|import\w*|export\w*|wechsel\w*|erstell\w*|loesch\w*|sicher\w*|stell\w*|mach\w*|bekomm\w*|find\w*|seh\w*|oeffn\w*)|wo (finde|kann|sehe|ist|steht)|erklaer\w*|anleitung|was ist (der|die|das|ein|eine) (pool|kalender|patch|analyse|tab|fokus|comp|tag|team|wochen)|was bedeutet|was macht|was zeigt|wofuer|funktioniert|zeig mir wie)\b/);
+ const isHow=W(/\b(wie (trag\w*|schalt\w*|leg\w*|aender\w*|bearbeit\w*|fueg\w*|kann|funktion\w*|geht|benutz\w*|nutz\w*|speicher\w*|import\w*|export\w*|wechsel\w*|erstell\w*|loesch\w*|sicher\w*|stell\w*|mach\w*|bekomm\w*|find\w*|seh\w*|oeffn\w*)|wo (finde|kann|sehe|ist|steht)|erklaer\w*|anleitung|was ist (der|die|das|ein|eine) (pool|kalender|patch|analyse|tab|fokus|comp|tag|team|wochen)|was bedeut\w*|was macht|was zeigt|wofuer|funktioniert|zeig mir wie)\b/);
  if(!S.matches.length&&!W(/hilfe|kannst|erklaer|wie |wo |was ist|termin|kalender|team/)){return{h:`Ihr habt noch keine Matches eingetragen. Sobald es ein paar sind, kann ich Muster finden.${zChips([zGo('Match eintragen',0),zChip('Was kannst du?','Was kannst du?')])}`,mood:'think'}}
  /* Folgefrage: „und Susi?“ */
  const short=qn.split(' ').length<=5&&/^(und|was ist mit|wie sieht es (mit|bei)|und wie|dann|noch|auch)\b/.test(qn);
@@ -1836,7 +1894,11 @@ function zBrain(q){
  /* Termine */
  if(W(/\b(termin|termine|kalender|was steht (\w+ )?an|was ist geplant|geplant|wann (spielen|haben wir|ist|ist unser|steht)|naechste[rsn]? (scrim|prime|training|spiel|termin|match|besprechung)|wann naechste)/)&&!isHow&&!W(/eintragen/))return ZCTX.intent='cal',zCal(qn);
  /* Team */
- if(W(/\b(wer spielt|wer ist im team|aufstellung|kader|roster|ehemalig|fruehere|frueher dabei|wer sind wir|teammitglieder|mitglieder)\b/)&&!W(/aender|wechs|wie /))return ZCTX.intent='roster',zRoster();
+ if(W(/\b(wer ist im team|wer spielt (bei uns|alles|mit|im team|momentan|aktuell)|wer ist dabei|aufstellung|kader|roster|ehemalig\w*|fruehere\w*|frueher\w*|wer war\w*|wer sind wir|teammitglieder|mitglieder|(wer|welche[rn]?) (ist|sind) (unser|unsere|der|die)? ?(sub|subs|ersatz\w*|ersatzspieler)|ersatzspieler|unsere subs|unser sub)\b/)&&!W(/aender|wechs|wie /))return ZCTX.intent='roster',zRoster();
+ /* Tier-Frage */
+ if(W(/\b([sab])[ -]?tier\b|\btier[ -]?([sab])\b/)&&!isHow){const mt=qn.match(/\b([sab])[ -]?tier\b/)||qn.match(/\btier[ -]?([sab])\b/);const t=mt[1].toUpperCase();ZCTX.intent='pool';return zTier(t)}
+ /* Zeitraum */
+ if(W(/\b(welcher|was ist (der|mein|unser) ?|aktuelle[rn]?) zeitraum\b|\bzeitraum (ist|gerade|aktuell|eingestellt)|wie viele wochen/)&&!isHow)return zScopeInfo(sc);
  /* Pool-Daten */
  if(W(/\b(pool|tier|s-tier|a-tier|b-tier|kann gut|spielt gern|passt zu|passen zu|passende)\b/)&&ent&&!W(/\bwie (funktion|trage|fuege|lege)/)){const r=zPoolQ(E,qn);if(r)return ZCTX.intent='pool',r}
  /* Anleitungen */
@@ -1849,7 +1911,7 @@ function zBrain(q){
  }
  /* Daten */
  if(W(/letzte[sr]? (spiel|match|game|partie)\b|zuletzt gespielt|neuestes? (spiel|match)|vorhin gespielt/))return ZCTX.intent='last',zLast(sc,E);
- if(W(/(zeig|liste|auflist|welche|uebersicht).*(spiele|matches|games|partien)|was haben wir gespielt|alle (spiele|matches)\b/)&&!E.champs.length&&!W(/wer |wie lief/))return ZCTX.intent='list',zMatchList(sc);
+ if(W(/(zeig|liste|auflist|welche|uebersicht).*(spiele|matches|games|partien)\b|was haben wir gespielt|alle (spiele|matches)\b/)&&!E.champs.length&&!W(/wer |wie lief/))return ZCTX.intent='list',zMatchList(sc);
  return zDispatch(null,q,qn,E,sc)}
 function zDispatch(force,q,qn,E,sc){
  const W=re=>re.test(qn),I=(k,f)=>{ZCTX.intent=k;return f()};
@@ -1859,7 +1921,7 @@ function zDispatch(force,q,qn,E,sc){
   champ:()=>zChamp(E.champs[0],sc,E.players[0]||(E.roles.length?MAIN[E.roles[0]]:'')),
   opp:()=>zOpp(E.opp,sc),opps:()=>zOpps(sc),
   comp:()=>zComp(E.comp,sc),
-  rank:()=>zRank(sc,qn),
+  rank:()=>zRank(sc,qn,E),
   player:()=>zPlayer(E.players[0]||MAIN[E.roles[0]],sc),
   phase:()=>zPhase(sc),obj:()=>zObj(sc,qn),tags:()=>zTags(sc),side:()=>zSide(sc),time:()=>zTime(sc),
   over:()=>zOverview(sc),ins:()=>zInsights(sc),pool:()=>zPoolQ(E,qn)||zHelp(),
@@ -1876,17 +1938,21 @@ function zDispatch(force,q,qn,E,sc){
  if(W(/\b(gegen wen|gegnerteams?|gegner teams?|welche teams|wen haben wir gespielt)\b/))return I('opps',go.opps);
  if(E.comp)return I('comp',go.comp);
  if(W(/\bwer\b.*\b(beste[rn]?|schlechteste[rn]?|schwaechste[rn]?|meiste[rn]?|wenigste[rn]?|top|mehr|weniger|am (besten|meisten|wenigsten))\b|\b(rangliste|ranking|bester spieler|schlechtester spieler)\b|(beste|schlechteste|meiste|wenigste)[rn]? (vision|winrate|gold|spieler)/))return I('rank',go.rank);
+ if(W(/\b(haertest\w*|schwerste\w*|schlimmste\w*|staerkste\w*|gefaehrlichste\w*) (gegner|team|teams|champions?)/)||W(/gegen wen (verlieren|tun wir uns schwer)/))return I('hard',()=>zHard(sc));
+ if(!E.players.length&&!E.roles.length&&W(/\b(beste[rnms]?|schlechteste[rnms]?|schwaechste[rnms]?|staerkste[rnms]?|beliebteste[rnms]?) champions?\b|champions? (am besten|am schlechtesten|am meisten|am haeufigsten)|welche champions? (gewinnen|verlieren|laufen|funktionieren)/))return I('champrank',()=>zChampRank(sc,qn));
  if(E.players.length||E.roles.length)return I('player',go.player);
+ if(W(/\b(comp typ|comp typen|comptyp|comptypen|comp arten|comps? spielen wir|welche comps?)\b/))return I('comp',()=>zCompTypes(sc));
  if(W(/\b(comp|comps|composition)\b/))return I('comp',go.comp);
  if(W(/\b(phase|phasen|early|mid game|midgame|late|lategame|fruehphase|spaetphase|laning)\b/)&&!W(/\bmid\b.*lane/))return I('phase',go.phase);
  if(W(/\b(objective|objectives|objektiv|drake|drachen|drache|dragon|baron|nashor|herald|herold|grub|grubs|void|turm|tuerme|tower|inhib|soul|elder|first blood|first tower|first drake)\b/))return I('obj',go.obj);
  if(W(/\b(tag|tags|fehler|staerken|schwaechen)\b/)&&!W(/was faellt|auffaell/))return I('tags',go.tags);
  if(W(/\b(blue|red|seite|seiten)\b/))return I('side',go.side);
- if(W(/\b(dauer|wie lange|laenge|minuten|spieldauer)\b/))return I('time',go.time);
+ if(W(/\b(scrim|scrims|prime league|prime|training|trainings|spielart|spielarten)\b/)&&!W(/faellt|auffaell|woran|verbesser|tipp|was sollen|trainier|hebel/))return I('kind',()=>zKind(sc,qn));
+ if(W(/\b(dauer|wie lange|laenge|minuten|spieldauer|kurze|kurz|lange|lang)\b/)&&W(/spiel|dauer|game|partie|minute/))return I('time',go.time);
  if(W(/\b(vision|ward|gold|farm)\b/))return I('rank',go.rank);
  if(W(/\b(patch|patchnotes|nerf|nerfs|buff|buffs|geaendert)\b/))return I('patch',go.patch);
  if(W(/faellt|auffaell|muster|problem|schwaech|staerke|verbesser|trainier|training|tipp|rat |ratschlag|fokus|woran|was sollen|hebel|baustelle|analysier|coach|besser machen|was tun|kritik/))return I('ins',go.ins);
- if(W(/\b(wie lief|wie laeuft|lief|laeuft|bilanz|zusammenfassung|ueberblick|stand|winrate|form|status|trend|entwicklung|besser|schlechter|serie|siege|niederlagen|erfolg|ergebnis|ergebnisse|statistik|gewonnen|verloren|wie stehen wir|wie sind wir)\b/))return I('over',go.over);
+ if(W(/\b(wie lief|wie laeuft|lief|laeuft|bilanz|zusammenfassung|ueberblick|stand|winrate|form|status|trend|entwicklung|besser|schlechter|serie|siege|niederlagen|erfolg|ergebnis|ergebnisse|statistik|gewonnen|verloren|wie stehen wir|wie sind wir|teamleistung|leistung|teambewertung|sterne)\b/))return I('over',go.over);
  return zUnknown()}
 function zUnknown(){
  const ex=[...ZEX].sort(()=>Math.random()-.5).slice(0,4);
