@@ -225,9 +225,6 @@ body:not(.ro) button.pc:hover .x{display:flex}
 .pk-none{padding:30px;text-align:center;color:var(--mu)}
 
 /* Zorp */
-.fab{position:fixed;right:22px;bottom:22px;z-index:45;width:54px;height:54px;border-radius:50%;background:var(--s2);border:1px solid var(--line2);font-size:26px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:float 5s ease-in-out infinite}
-.fab:hover{background:var(--s3)}
-body:has(.actionbar) .fab{bottom:86px}
 .chat{position:fixed;right:22px;bottom:90px;width:370px;max-width:calc(100vw - 28px);height:480px;max-height:calc(100vh - 120px);z-index:45;display:none;flex-direction:column;background:var(--s1);border:1px solid var(--line2);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.65);overflow:hidden}
 .chat.on{display:flex;animation:pop .2s ease-out}
 .chat>header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:600}
@@ -294,25 +291,127 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(143,173,255,.2
 .toast{box-shadow:0 12px 40px rgba(0,0,0,.5),0 0 24px rgba(255,255,255,.2)}
 
 /* ===== Zorp, der fliegende Coach (eigene Figur) ===== */
-.fab{width:auto;height:auto;padding:0;border:0;background:none!important;box-shadow:none;animation:none;right:20px;bottom:18px;font-size:0}
-.zorp{width:92px;height:92px;display:block;overflow:visible;animation:cruise 8s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
-.zorp.mini{width:40px;height:40px;animation:none;filter:none}
-@keyframes cruise{0%,100%{transform:translate(0,0) rotate(-4deg)}20%{transform:translate(-16px,-8px) rotate(3deg)}45%{transform:translate(-6px,-20px) rotate(-3deg)}70%{transform:translate(12px,-10px) rotate(5deg)}}
-.fab:hover .zorp{animation-duration:2.6s}
-.zorp .flame{transform-box:fill-box;transform-origin:50% 0;animation:flame .16s ease-in-out infinite alternate}
-@keyframes flame{from{transform:scaleY(.7) scaleX(.9);opacity:.75}to{transform:scaleY(1.25);opacity:1}}
-.zorp .ant{animation:blink 1.3s ease-in-out infinite}
-@keyframes blink{50%{opacity:.3}}
-.zorp .eye{transform-box:fill-box;transform-origin:center;animation:lid 5s infinite}
-@keyframes lid{0%,92%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.08)}}
-.zorp .pupil{transform:translate(var(--px,0px),var(--py,0px));transition:transform .08s}
-.zorp .lt circle{animation:chase 1.2s linear infinite}
-.zorp .lt circle:nth-child(2){animation-delay:.24s}.zorp .lt circle:nth-child(3){animation-delay:.48s}.zorp .lt circle:nth-child(4){animation-delay:.72s}.zorp .lt circle:nth-child(5){animation-delay:.96s}
-@keyframes chase{0%,100%{opacity:.35}30%{opacity:1}}
-.zorp .spark{animation:spark 2.4s ease-in-out infinite}.zorp .spark.b{animation-delay:1.1s}
-@keyframes spark{0%,100%{opacity:0;transform:translateY(0)}40%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 .chat>header{background:linear-gradient(90deg,rgba(143,173,255,.12),transparent)}
 body:not(.ro) .ro-only{display:none}
+
+/* ===== Zorp v2: Figur, Flug, Sprechblase ===== */
+.dlg.md{width:min(560px,100%)}
+.zwrap{position:fixed;left:0;top:0;width:104px;height:104px;z-index:48;pointer-events:none;will-change:transform}
+.fab{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:grab;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;border-radius:50%}
+.zwrap.drag .fab{cursor:grabbing}
+.fab:focus-visible{outline:2px solid var(--ac);outline-offset:-8px}
+.zorp{width:100%;height:100%;display:block;overflow:visible;transform:rotate(var(--rot,0deg));transition:transform .12s linear;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5));pointer-events:none}
+.zorp .zin{animation:zbob 3.4s ease-in-out infinite;transform-origin:60px 80px}
+@keyframes zbob{0%,100%{transform:translateY(0) rotate(-1.6deg)}50%{transform:translateY(-5px) rotate(1.6deg)}}
+.zorp.fly .zin{animation-duration:.55s}
+.zorp .flv{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(var(--fl,1))}
+.zorp .flame,.zorp .jet{transform-box:fill-box;transform-origin:50% 0;animation:zfl .14s ease-in-out infinite alternate}
+@keyframes zfl{from{transform:scale(.88,.72);opacity:.8}to{transform:scale(1.08,1.22);opacity:1}}
+.zorp .jets{opacity:0;transition:opacity .25s}.zorp.fly .jets{opacity:1}
+.zorp .glow{animation:zgl 2.4s ease-in-out infinite}
+@keyframes zgl{50%{opacity:.4}}
+.zorp .antw{transform-box:fill-box;transform-origin:50% 100%;animation:zant 2.6s ease-in-out infinite}
+@keyframes zant{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.zorp .bulb{animation:zbulb 1.4s ease-in-out infinite;filter:drop-shadow(0 0 4px #FFC857)}
+@keyframes zbulb{50%{opacity:.35}}
+.zorp .eye{transform-box:fill-box;transform-origin:center;animation:zlid 5.2s infinite}
+@keyframes zlid{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.zorp .eyew{transform-box:fill-box;transform-origin:center;transition:transform .2s}
+.zorp .pupil{transform:translate(var(--px,0px),var(--py,0px));transition:transform .08s}
+.zorp .br{transform-box:fill-box;transform-origin:center;transition:transform .25s}
+.zorp .lt circle{animation:zlt 1.4s linear infinite}
+.zorp .lt circle:nth-child(2){animation-delay:.2s}.zorp .lt circle:nth-child(3){animation-delay:.4s}.zorp .lt circle:nth-child(4){animation-delay:.6s}.zorp .lt circle:nth-child(5){animation-delay:.8s}.zorp .lt circle:nth-child(6){animation-delay:1s}.zorp .lt circle:nth-child(7){animation-delay:1.2s}
+@keyframes zlt{0%,100%{opacity:.3}25%{opacity:1}}
+.zorp .mo,.zorp .thk,.zorp .zzz,.zorp .wow{display:none}
+.zorp.m-happy .mo-smile,.zorp.m-think .mo-flat,.zorp.m-wow .mo-o,.zorp.m-sad .mo-sad,.zorp.m-sleep .mo-z{display:block}
+.zorp.talk .mo{display:none!important}
+.zorp.talk .mo-open{display:block!important;transform-box:fill-box;transform-origin:50% 0;animation:zyap .24s ease-in-out infinite alternate}
+@keyframes zyap{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
+.zorp.m-think .thk{display:block}.zorp.m-think .thk circle{fill:#C9D6FF;animation:zth 1.2s ease-in-out infinite}
+.zorp.m-think .thk circle:nth-child(2){animation-delay:.2s}.zorp.m-think .thk circle:nth-child(3){animation-delay:.4s}
+@keyframes zth{0%,100%{opacity:.25}40%{opacity:1}}
+.zorp.m-sleep .zzz{display:block;fill:#C9D6FF}.zorp.m-sleep .zzz text{animation:zz 2.4s ease-in-out infinite}
+.zorp.m-sleep .zzz text:nth-child(2){animation-delay:.5s}.zorp.m-sleep .zzz text:nth-child(3){animation-delay:1s}
+@keyframes zz{0%,100%{opacity:.15}50%{opacity:1}}
+.zorp.m-wow .wow{display:block;fill:#FFC857;filter:drop-shadow(0 0 4px #FFC857)}
+.zorp.m-wow .wow path{transform-box:fill-box;transform-origin:center;animation:zsp .5s ease-in-out infinite alternate}
+@keyframes zsp{from{transform:scale(.6) rotate(0)}to{transform:scale(1.15) rotate(25deg)}}
+.zorp.m-wow .eyew{transform:scale(1.18)}
+.zorp.m-sleep .eye{animation:none;transform:scaleY(.1)}
+.zorp.m-think .brl{transform:translateY(-3px) rotate(-10deg)}
+.zorp.m-wow .br{transform:translateY(-3.5px)}
+.zorp.m-sad .brl{transform:translateY(1px) rotate(14deg)}.zorp.m-sad .brr{transform:translateY(1px) rotate(-14deg)}
+.zorp .hand{transform-box:fill-box;transform-origin:50% 100%}
+.zorp.wave .hr{animation:zwave .45s ease-in-out infinite alternate}
+@keyframes zwave{from{transform:rotate(-8deg) translateY(-6px)}to{transform:rotate(22deg) translateY(-10px)}}
+.zbub{position:absolute;right:8px;bottom:calc(100% - 4px);max-width:230px;width:max-content;padding:9px 13px;border-radius:14px 14px 4px 14px;background:var(--s2);border:1px solid var(--line2);box-shadow:0 12px 34px rgba(0,0,0,.5),0 0 22px rgba(143,173,255,.18);font-size:13px;line-height:1.45;opacity:0;transform:translateY(6px) scale(.96);transition:opacity .2s,transform .2s;pointer-events:none}
+.zbub.on{opacity:1;transform:none}
+.zbub.lft{right:auto;left:8px;border-radius:14px 14px 14px 4px}
+.zbub.below{bottom:auto;top:calc(100% - 4px)}
+#ztrail{position:fixed;inset:0;pointer-events:none;z-index:44;overflow:hidden}
+.zp{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--c,#FFC857);box-shadow:0 0 10px var(--c,#FFC857);animation:zp .7s ease-out forwards}
+@keyframes zp{from{opacity:.95;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
+/* Chat */
+.chat{z-index:47;bottom:22px;height:min(540px,calc(100vh - 160px));max-height:none}
+body:has(.actionbar) .chat{bottom:84px;height:min(540px,calc(100vh - 220px))}
+.chat>header b{font-size:15px}
+.bub{animation:rise .25s ease-out}.bub.a{max-width:96%}
+.bub b{font-weight:600}
+.bub .zsc{display:block;font-size:11.5px;color:var(--mu);margin:2px 0 6px}
+.zl{margin:6px 0 2px 16px;padding:0}.zl li{margin:3px 0}
+.zt{width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:12.5px}.zt th{color:var(--mu);font-weight:500;text-align:left;padding:3px 6px 3px 0;border-bottom:1px solid var(--line)}.zt td{padding:4px 6px 4px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.zk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.zk>div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 6px;text-align:center}.zk b{display:block;font-size:17px}.zk span{font-size:10.5px;color:var(--mu)}
+.zf{display:flex;gap:4px;margin:4px 0 8px;flex-wrap:wrap}.fd{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font:600 10px 'Geist Mono',monospace;font-style:normal}.fd.W{background:var(--wins);color:var(--win);box-shadow:0 0 10px rgba(52,245,162,.3)}.fd.L{background:var(--losss);color:var(--loss);box-shadow:0 0 10px rgba(255,84,112,.25)}
+.zh{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:10px 0 2px;font-weight:600}
+.zcs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chip.zc{font-size:12px;padding:4px 10px;margin:0}
+.zch{display:inline-block;vertical-align:middle;margin-right:6px}
+.zlu{display:flex;gap:8px;margin:8px 0}.zlu div{display:flex;flex-direction:column;align-items:center;font-size:10.5px;gap:2px;color:var(--mu)}
+.bub.typing{padding:11px 14px}.dots{display:inline-flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--mu);animation:zdot 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes zdot{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.zset{display:flex;gap:6px;align-items:center;padding:8px 12px 0;font-size:11.5px;color:var(--mu);flex-wrap:wrap}.zset .chip{font-size:11.5px;padding:3px 9px;margin:0}
+/* Nächster Termin in der Leiste */
+.nxt{margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:99px;background:rgba(143,173,255,.1);border:1px solid var(--line2);font-size:12.5px;color:var(--tx);white-space:nowrap;max-width:100%;min-width:0}
+.nxt i{width:8px;height:8px;border-radius:50%;background:var(--ec);box-shadow:0 0 10px var(--ec);flex:none}
+.nxt span{overflow:hidden;text-overflow:ellipsis}
+.nxt:hover{border-color:var(--ac)}
+/* Kalender */
+.calw{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.calw{grid-template-columns:minmax(0,1fr)}}
+.cal-h{display:flex;align-items:center;gap:8px;margin-bottom:14px}.cal-h h2{font-size:20px;min-width:150px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .dow{font-size:12px;color:var(--mu);text-align:center;padding:4px 0}
+.cd{min-height:98px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:7px;text-align:left;display:flex;flex-direction:column;gap:4px;position:relative;transition:border-color .15s,box-shadow .15s,transform .15s;min-width:0}
+.cd:hover{border-color:var(--line2);transform:translateY(-1px)}
+.cd.out{opacity:.38}
+.cd.sel{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 0 22px rgba(143,173,255,.35)}
+.dn{font:600 12px 'Geist Mono',monospace;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--mu)}
+.cd.today .dn{background:var(--ac);color:#0A0A0C;box-shadow:0 0 14px var(--ac)}
+.cev{font-size:11px;line-height:1.25;padding:2px 6px;border-radius:6px;background:var(--eb);color:var(--ec);border-left:2px solid var(--ec);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmore{font-size:11px}
+.cdots{display:none;gap:3px;flex-wrap:wrap}.cdots i{width:6px;height:6px;border-radius:50%;background:var(--ec);box-shadow:0 0 6px var(--ec)}
+.cmr{display:flex;gap:3px;position:absolute;right:7px;top:10px}.cmr i{width:8px;height:8px;border-radius:2px}.cmr i.W{background:var(--win);box-shadow:0 0 8px var(--win)}.cmr i.L{background:var(--loss);box-shadow:0 0 8px var(--loss)}
+@media(max-width:680px){.cd{min-height:58px;padding:5px}.cev,.cmore{display:none}.cdots{display:flex}.cal{gap:4px}}
+.cleg{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--mu)}.cleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}.cleg i.W{background:var(--win)}.cleg i.L{background:var(--loss)}
+.evr{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;padding:12px;border-radius:12px;background:var(--eb);border-left:3px solid var(--ec);margin-bottom:10px}
+.evr.past{opacity:.72}.evr .row{grid-column:1/-1}
+.evt{display:flex;flex-direction:column;gap:2px;min-width:70px}.evty{font-size:11px;color:var(--ec);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.evn{font-size:12.5px;margin-top:2px;white-space:pre-wrap}
+.upr{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:9px 10px;border-radius:10px}.upr:hover{background:var(--s2)}
+.upr i{width:4px;align-self:stretch;border-radius:2px;background:var(--ec);box-shadow:0 0 10px var(--ec)}
+.upr .uw{width:92px;font-weight:600;display:flex;flex-direction:column;font-size:13px}.upr .ut{display:flex;flex-direction:column;min-width:0}.upr small{font-size:11.5px}
+.evm{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.mrow{display:flex;gap:10px;align-items:center;padding:5px 0;font-size:13px;flex-wrap:wrap}
+/* Team */
+.tcard{position:relative;padding-top:18px;border-top:2px solid var(--lc);box-shadow:0 -10px 24px -16px var(--lc)}
+.trole{color:var(--lc);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;text-shadow:0 0 12px var(--lc)}
+.twho{display:flex;gap:12px;align-items:center}.twho b{font-size:18px}
+.tav{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:18px;background:var(--s2);color:var(--lc);box-shadow:0 0 0 1.5px var(--lc),0 0 18px -2px var(--lc)}
+.tsub{display:flex;gap:10px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.thist{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:13px}.thist>div{display:flex;justify-content:space-between;padding:2px 0;gap:10px}
+.pcard.old{opacity:.88;border-style:dashed}
+.rads{display:grid;gap:8px;margin-top:10px}
+.rad{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.rad:has(input:checked){border-color:var(--ac);background:var(--acs);box-shadow:0 0 16px rgba(143,173,255,.25)}
+.rad input{width:auto;padding:0;margin-top:3px;accent-color:#8FADFF}.rad small{display:block;color:var(--mu);font-size:12px;line-height:1.4;margin-top:2px}
 </style></head>
 <body class="ro">
 <header class="nav"><div class="nav-in">
@@ -336,14 +435,19 @@ body:not(.ro) .ro-only{display:none}
 <div class="focus"><div class="focus-in" id="focus"></div></div>
 <main class="wrap" id="view"></main>
 
-<button class="fab" id="fab" data-a="zorp" title="Zorp, euer Coach" aria-label="Coach öffnen"></button>
+<div class="zwrap" id="zw"><div class="zbub" id="zbub" aria-live="polite"></div><button class="fab" id="fab" aria-label="Zorp, euer Coach. Klicken zum Chatten, mit gedrückter Maustaste ziehen zum Fliegen"></button></div>
+<div id="ztrail" aria-hidden="true"></div>
 <section class="chat" id="chat">
-  <header><div class="row" style="gap:10px;flex-wrap:nowrap"><span id="zh"></span><div>Zorp<small>Euer Team-Coach</small></div></div><button class="icon-btn" data-a="zorp" aria-label="Schließen">✕</button></header>
+  <header><div><b>Zorp</b><small id="zstat">Euer Team-Coach</small></div><button class="icon-btn" data-a="zorp" aria-label="Schließen">✕</button></header>
   <div id="cl"></div>
+  <div class="zset"><span>Zeitraum</span>
+    <button class="chip" data-a="zscope" data-v="5w">5 Wochen</button><button class="chip" data-a="zscope" data-v="10g">10 Spiele</button><button class="chip" data-a="zscope" data-v="all">Alles</button>
+    <button class="chip sp" data-a="zquiet" id="zq" title="Flüge und Sprechblasen ein- oder ausschalten">Flüge: an</button></div>
   <div class="qs">
     <button class="chip" data-a="cq" data-q="Was fällt dir auf?">Was fällt dir auf?</button>
-    <button class="chip" data-a="cq" data-q="Wie trage ich ein Match ein?">Match eintragen</button>
-    <button class="chip" data-a="cq" data-q="Wie funktioniert der Pool?">Pool</button>
+    <button class="chip" data-a="cq" data-q="Wie lief es zuletzt?">Wie lief es?</button>
+    <button class="chip" data-a="cq" data-q="Was steht an?">Termine</button>
+    <button class="chip" data-a="cq" data-q="Was kannst du?">Hilfe</button>
     <button class="chip on" data-a="ccopy">Analyse für KI kopieren</button>
   </div>
   <div class="inp"><input id="cin" placeholder="Frag Zorp …" autocomplete="off"><button class="btn pri" data-a="csend">Senden</button></div>
@@ -365,11 +469,12 @@ body:not(.ro) .ro-only{display:none}
 'use strict';
 /* ============ Konstanten ============ */
 const ROLES=['Top','Jungle','Mid','ADC','Support'];
-const MAIN=['Tim','Chris','Susi','Guido','Severin'];
-const SUB={2:'Peter',4:'Gevo'};
-const PLAYERS=[...MAIN,'Peter','Gevo'];
+const DEFR=()=>({main:['Tim','Chris','Susi','Guido','Severin'],subs:{2:'Peter',4:'Gevo'}});
+let MAIN=DEFR().main,SUB=DEFR().subs,PLAYERS=[...MAIN,'Peter','Gevo'];
+function applyRoster(){const r=(S&&S.roster)||DEFR();MAIN=r.main;SUB=r.subs;PLAYERS=[...MAIN,...Object.keys(SUB).sort().map(k=>SUB[k])]}
+const cleanName=n=>String(n==null?'':n).replace(/[|\u0000-\u001f]/g,'').trim().slice(0,24);
 const RC=['#FF7A7A','#4FD98B','#B18CFF','#FFC857','#5FB3FF'];
-const TABS=['Match eintragen','Historie','Analyse','Pool & Comps','Patch'];
+const TABS=['Match eintragen','Historie','Analyse','Pool & Comps','Patch','Kalender','Team'];
 const FIT={'Front to Back':['Tank','Fighter','Marksman'],'Dive':['Assassin','Fighter','Tank'],'Poke':['Mage','Marksman'],'Pick':['Assassin','Mage','Support'],'Split Push':['Fighter','Assassin'],'Protect the Carry':['Marksman','Support','Mage'],'Engage':['Tank','Fighter','Support'],'Teamfight / AoE':['Mage','Tank'],'Scaling / Late Game':['Marksman','Mage','Support']};
 const LANE={W:{s:'▲',t:'Lane gewonnen'},D:{s:'●',t:'Lane ausgeglichen'},L:{s:'▼',t:'Lane verloren'}};
 const PHN={W:'Gewonnen',D:'Ausgeglichen',L:'Verloren'};
@@ -383,7 +488,8 @@ const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 const set=(o,p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const num=v=>(v===''||v==null||isNaN(+v))?null:+v;
-const today=()=>new Date().toISOString().slice(0,10);
+const ld=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ld();
 const riot=v=>{const[a,b]=String(v).split('.').map(Number);return(a+10)+'.'+b};
 const strs=a=>(Array.isArray(a)?a:(typeof a=='string'&&a?[a]:[])).filter(x=>typeof x=='string'&&x.trim()).map(x=>x.trim());
 function normPools(p){const r={};if(!p||typeof p!='object')return r;Object.keys(p).forEach(k=>{const v=(p[k]&&typeof p[k]=='object')?p[k]:{};r[k]={S:strs(v.S),A:strs(v.A),B:strs(v.B)}});return r}
@@ -391,7 +497,7 @@ function normPools(p){const r={};if(!p||typeof p!='object')return r;Object.keys(
 /* ============ Zustand ============ */
 const DEF=()=>({matches:[],pools:{},compTypes:Object.keys(FIT),
  posTagsList:['Gute Wave-Kontrolle','Starkes Early','Sauberes Engage','Gutes Vision-Setup'],
- negTagsList:['Schlechtes Objective-Setup','Ungeplanter Fight','Zu wenig Vision','Tilt/Flame'],focus:''});
+ negTagsList:['Schlechtes Objective-Setup','Ungeplanter Fight','Zu wenig Vision','Tilt/Flame'],focus:'',roster:DEFR(),events:[]});
 const emptyOwn=()=>({c:'',vs:'',gold:'',lane:'',p:''});
 const newF=()=>({date:today(),opp:'',result:'W',side:'blue',type:'Scrim',dur:'',own:ROLES.map(emptyOwn),enemy:['','','','',''],comp:'',phases:{early:'',mid:'',late:''},obj:normObj(),pos:[],neg:[],stars:0,executed:false,note:''});
 let S=DEF(),F=newF(),editId=null,tab=1,edit=false,manage=false,cmanage=false;
@@ -444,8 +550,22 @@ function normM(m){
   phases:{early:normPh(ph.early),mid:normPh(ph.mid),late:normPh(ph.late)},
   obj:normObj(m.objectives||m.obj),pos:strs(m.pos||m.posTags),neg:strs(m.neg||m.negTags),
   stars:Math.max(0,Math.min(5,+m.stars||0)),executed:!!m.executed,note:String(m.note||'')}}
+function normRoster(r){
+ const d=DEFR();if(!r||typeof r!='object')return d;
+ const main=d.main.map((x,i)=>cleanName(Array.isArray(r.main)?r.main[i]:'')||x);
+ const subs={};if(r.subs&&typeof r.subs=='object')Object.keys(r.subs).forEach(k=>{const i=+k,n=cleanName(r.subs[k]);if(i>=0&&i<5&&n)subs[i]=n});
+ return{main,subs}}
+const EV_TYPES=[['Scrim','#8FADFF'],['Prime League','#B18CFF'],['Training','#34F5A2'],['Besprechung','#FFC857'],['Sonstiges','#A5A9B8']];
+function normE(e){
+ if(!e||typeof e!='object')return null;
+ const date=String(e.date||'');if(!/^\d{4}-\d\d-\d\d$/.test(date))return null;
+ const time=/^\d{1,2}:\d\d$/.test(String(e.time||''))?String(e.time).padStart(5,'0'):'';
+ const type=EV_TYPES.some(t=>t[0]==e.type)?e.type:'Sonstiges';
+ return{id:String(e.id||uid()),date,time,type,title:String(e.title||'').slice(0,120),opp:String(e.opp||'').slice(0,80),note:String(e.note||'').slice(0,1000)}}
 function normS(d){
  const s=DEF();if(!d||typeof d!='object')return s;
+ s.roster=normRoster(d.roster);
+ {const seenE=new Set();s.events=(Array.isArray(d.events)?d.events:[]).map(normE).filter(e=>{if(!e||seenE.has(e.id))return false;seenE.add(e.id);return true})}
  const seen=new Set();
  s.matches=(Array.isArray(d.matches)?d.matches:[]).filter(x=>x&&typeof x=='object').map(normM).filter(m=>{if(seen.has(m.id))return false;seen.add(m.id);return true});
  s.pools=normPools(d.pools||d.champPools);
@@ -454,7 +574,7 @@ function normS(d){
  s.matches.forEach(m=>{
   m.pos.forEach(t=>s.posTagsList.includes(t)||s.posTagsList.push(t));
   m.neg.forEach(t=>s.negTagsList.includes(t)||s.negTagsList.push(t));
-  if(!Array.isArray(d.compTypes)&&m.comp&&!s.compTypes.includes(m.comp))s.compTypes.push(m.comp)});
+  if(m.comp&&!s.compTypes.includes(m.comp))s.compTypes.push(m.comp)});
  return s}
 
 /* ============ Champion-Daten & Bilder ============ */
@@ -486,7 +606,7 @@ async function loadChamps(){
 
 /* ============ Cloud (Supabase) ============ */
 const SB='https://dkipraseqkhpvtyyekua.supabase.co',KEY='sb_publishable_NEAzOXq31JZvN1egO6Bzwg_GVsavaOt';
-let SYNC={m:{},t:''},pend=null,busy=false,pt=null;
+let SYNC={m:{},e:{},t:''},pend=null,busy=false,pt=null;
 const hdr=()=>({apikey:KEY,Authorization:'Bearer '+(SES?SES.access_token:KEY),'Content-Type':'application/json'});
 function status(t,s){const e=$('#sync');e.dataset.s=s||'';e.querySelector('span').textContent=t}
 async function auth(body,grant){
@@ -501,23 +621,27 @@ async function api(path,opt={}){
  if(r.status==401)throw new Error('AUTH');
  if(!r.ok)throw new Error(await r.text());
  const t=await r.text();return t?JSON.parse(t):null}
-const teamJson=()=>JSON.stringify({pools:S.pools,compTypes:S.compTypes,posTagsList:S.posTagsList,negTagsList:S.negTagsList,focus:S.focus});
+const teamJson=()=>JSON.stringify({pools:S.pools,compTypes:S.compTypes,posTagsList:S.posTagsList,negTagsList:S.negTagsList,focus:S.focus,roster:S.roster});
 function fail(e){console.error(e);if(e.message=='AUTH'){localStorage.removeItem('lolSes');SES=null;showLogin()}else status('Fehler: '+String(e.message).slice(0,60),'err')}
 async function pull(){
  if(pend||busy||!SES)return;
  try{status('Lädt …','busy');
   const[ms,tm]=await Promise.all([api('matches?select=id,data'),api('team?select=data&id=eq.1')]);
-  const sig=()=>JSON.stringify(S.matches)+teamJson(),before=sig();
-  S=normS({matches:ms.map(x=>({...x.data,id:x.id})),...((tm&&tm[0]&&tm[0].data)||{})});
-  SYNC.m={};S.matches.forEach(m=>SYNC.m[m.id]=JSON.stringify(m));SYNC.t=teamJson();
+  const sig=()=>JSON.stringify(S.matches)+JSON.stringify(S.events)+teamJson(),before=sig();
+  const isE=x=>String(x.id).startsWith('ev_');
+  S=normS({matches:ms.filter(x=>!isE(x)).map(x=>({...x.data,id:x.id})),events:ms.filter(isE).map(x=>({...x.data,id:String(x.id).slice(3)})),...((tm&&tm[0]&&tm[0].data)||{})});
+  applyRoster();
+  SYNC.m={};S.matches.forEach(m=>SYNC.m[m.id]=JSON.stringify(m));SYNC.e={};S.events.forEach(e=>SYNC.e[e.id]=JSON.stringify(e));SYNC.t=teamJson();
   status('Synchron','ok');
   if(sig()!==before)softRender()}catch(e){fail(e)}}
 async function push(){
  pend=null;busy=true;
  try{status('Speichert …','busy');
-  const cur={};S.matches.forEach(m=>cur[m.id]=JSON.stringify(m));
-  const up=S.matches.filter(m=>SYNC.m[m.id]!==cur[m.id]).map(m=>({id:m.id,data:m,updated_at:new Date().toISOString()}));
-  const del=Object.keys(SYNC.m).filter(id=>!(id in cur));
+  const cur={},curE={};S.matches.forEach(m=>cur[m.id]=JSON.stringify(m));S.events.forEach(e=>curE[e.id]=JSON.stringify(e));
+  const now=new Date().toISOString();
+  const up=[...S.matches.filter(m=>SYNC.m[m.id]!==cur[m.id]).map(m=>({id:m.id,data:m,updated_at:now})),
+   ...S.events.filter(e=>SYNC.e[e.id]!==curE[e.id]).map(e=>({id:'ev_'+e.id,data:{...e,kind:'event'},updated_at:now}))];
+  const del=[...Object.keys(SYNC.m).filter(id=>!(id in cur)),...Object.keys(SYNC.e).filter(id=>!(id in curE)).map(id=>'ev_'+id)];
   for(let i=0;i<up.length;i+=100)await api('matches',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(up.slice(i,i+100))});
   for(const id of del)await api('matches?id=eq.'+encodeURIComponent(id),{method:'DELETE'});
   const tj=teamJson();
@@ -527,10 +651,10 @@ async function push(){
    const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),merged={...srv};
    Object.keys(mine).forEach(k=>{
     if(same(mine[k],base[k]))return;
-    if(k=='pools'){merged.pools={...(srv.pools||{})};Object.keys(mine.pools||{}).forEach(p=>{if(!same(mine.pools[p],(base.pools||{})[p]))merged.pools[p]=mine.pools[p]})}
+    if(k=='pools'){merged.pools={...(srv.pools||{})};Object.keys(mine.pools||{}).forEach(p=>{if(!same(mine.pools[p],(base.pools||{})[p]))merged.pools[p]=mine.pools[p]});Object.keys(base.pools||{}).forEach(p=>{if(!(p in (mine.pools||{})))delete merged.pools[p]})}
     else merged[k]=mine[k]});
    await api('team?id=eq.1',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({data:merged,updated_at:new Date().toISOString()})})}
-  SYNC.m=cur;SYNC.t=tj;status('Synchron','ok')}catch(e){fail(e)}
+  SYNC.m=cur;SYNC.e=curE;SYNC.t=tj;status('Synchron','ok')}catch(e){fail(e)}
  busy=false}
 function persist(){if(SES){clearTimeout(pend);pend=setTimeout(push,600)}}
 function showLogin(){$('#lg').classList.add('on');$('#lg_e').value=localStorage.getItem('lolMail')||''}
@@ -543,9 +667,11 @@ async function boot(){
 /* ============ Render-Grundgerüst ============ */
 function render(){
  const y=scrollY;
+ applyRoster();
  document.body.classList.toggle('ro',!edit);
  renderNav();renderFocus();
- $('#view').innerHTML=[vForm,vHist,vAna,vPool,vPatch][tab]();
+ $('#view').innerHTML=[vForm,vHist,vAna,vPool,vPatch,vCal,vTeam][tab]();
+ if(typeof zSettle=='function')zSettle();
  if(tab==4&&!P)loadPatch();
  scrollTo(0,y)}
 function softRender(){
@@ -559,9 +685,11 @@ function renderNav(){
  $('#lock').classList.toggle('on',edit);
  $('#lock').querySelector('span').textContent=edit?'Bearbeiten aktiv':'Nur Lesen'}
 function renderFocus(){
- $('#focus').innerHTML=edit
+ const ne=typeof nextEvent=='function'?nextEvent():null;
+ const nx=ne?`<button class="nxt" data-a="tab" data-i="5" title="Zum Kalender" style="--ec:${evColor(ne.type)}"><i></i><span>${esc(ne.title||ne.type)} · ${esc(relDay(ne.date))}${ne.time?' '+esc(ne.time):''}</span></button>`:'';
+ $('#focus').innerHTML=(edit
   ?`<span class="lbl">Wochen-Fokus</span><input id="fin" value="${esc(S.focus)}" placeholder="Woran arbeiten wir diese Woche?"><button class="btn sm pri" data-a="fset">Speichern</button><button class="btn sm" data-a="fneu">Neutral</button>`
-  :`<span class="lbl">Wochen-Fokus</span><span class="txt ${S.focus?'':'neutral'}">${S.focus?esc(S.focus):'Neutral · kein aktiver Fokus'}</span>`}
+  :`<span class="lbl">Wochen-Fokus</span><span class="txt ${S.focus?'':'neutral'}">${S.focus?esc(S.focus):'Neutral · kein aktiver Fokus'}</span>`)+nx}
 function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 function ask(text,yes,label='Löschen'){
  const m=$('#md');
@@ -580,7 +708,8 @@ const tgl=(k,l)=>`<button type="button" class="chip ${F.obj[k]?'on':''}" data-a=
 function slot(k,label){const n=get(F,k);return `<button type="button" class="slot ${n?'':'empty'}" data-a="pick" data-k="${k}" title="Champion wählen">${champ(n,72,1)}<span>${n?esc(find(n)?find(n).name:n):label}</span></button>`}
 function laneRow(i){
  const x=F.own[i],cur=pname(x,i);
- const who=SUB[i]?seg('pl',[[MAIN[i],MAIN[i]],[SUB[i],SUB[i]]],cur,`data-i="${i}"`):`<span class="mu">${MAIN[i]}</span>`;
+ const opts=[MAIN[i],...(SUB[i]?[SUB[i]]:[])];if(!opts.includes(cur))opts.push(cur);
+ const who=opts.length>1?seg('pl',opts.map(n=>[n,esc(n)+(n==cur&&n!=MAIN[i]&&n!=SUB[i]?' (ehem.)':'')]),cur,`data-i="${i}"`):`<span class="mu">${esc(MAIN[i])}</span>`;
  return `<div class="lane" style="--lc:${RC[i]}">
   <div class="lane-id"><b>${ROLES[i]}</b>${who}</div>
   <div class="lane-pick">${slot('own.'+i+'.c','Unser Pick')}<span class="vs">VS</span>${slot('enemy.'+i,'Gegner')}</div>
@@ -706,13 +835,14 @@ function playerStats(M){
  const R={};
  M.forEach(m=>m.own.forEach((x,i)=>{
   if(!x.c&&num(x.vs)==null&&num(x.gold)==null)return;
-  const nm=pname(x,i),p=R[nm]=R[nm]||{name:nm,role:i,m:[],vs:[],gold:[],vsSum:0,vsMin:0,gSum:0,gMin:0,ch:{},lane:{}};
-  p.m.push(m);p.role=i;
+  const nm=pname(x,i),p=R[nm]=R[nm]||{name:nm,role:i,rc:[0,0,0,0,0],m:[],vs:[],gold:[],vsSum:0,vsMin:0,gSum:0,gMin:0,ch:{},lane:{}};
+  p.m.push(m);p.rc[i]++;
   if(x.c)(p.ch[x.c]=p.ch[x.c]||[]).push(m);
   const v=num(x.vs),g=num(x.gold),d=num(m.dur);
   if(v!=null){p.vs.push(v);if(d){p.vsSum+=v;p.vsMin+=d}}
   if(g!=null){p.gold.push(g);if(d){p.gSum+=g;p.gMin+=d}}
   if(x.lane)(p.lane[x.lane]=p.lane[x.lane]||[]).push(m)}));
+ Object.values(R).forEach(p=>{p.role=p.rc.indexOf(Math.max(...p.rc))});
  return R}
 function matchups(M){
  const R={};
@@ -735,6 +865,12 @@ function wcView(){
   ${wc.c&&(ex.length||nex.length)?`<div class="cmp" style="margin-top:16px"><span class="h">Mit Umsetzung der Comp</span><span>${pctTxt(ex)}</span><span></span><span class="h">Ohne Umsetzung</span><span>${pctTxt(nex)}</span><span></span></div>`:''}
   <p class="hint" style="margin-top:12px">Die Chance wird mit wenigen Spielen vorsichtig Richtung 50 % geglättet. Je mehr Matches, desto verlässlicher.</p>`}
 
+function pCard(p,old){
+ const nm=p.name,i=p.role,vsm=p.vsMin?p.vsSum/p.vsMin:null,top=Object.entries(p.ch).sort((a,b)=>b[1].length-a[1].length).slice(0,5);
+ return `<div class="card pcard ${old?'old':''}"><div class="top"><div class="av" style="--lc:${RC[i]}">${esc(nm[0])}</div><div><b style="font-size:16px">${esc(nm)}</b><div class="mu" style="font-size:12.5px">${old?'Ehemalig · ':SUB[i]==nm?'Sub · ':''}${ROLES[i]}</div></div></div>
+  <div class="st"><div><b class="num">${p.m.length}</b><span>Spiele</span></div><div><b class="num ${wr(p.m)>=50?'W':'L'}">${wr(p.m)}%</b><span>Winrate</span></div><div><b class="num">${vsm!=null?vsm.toFixed(2):p.vs.length?avg(p.vs).toFixed(0):'–'}</b><span>${vsm!=null?'Vision/Min':'Ø Vision'}</span></div></div>
+  <div class="mu" style="font-size:12.5px;margin-bottom:12px">${p.gold.length?`Ø Gold ${fmtGold(Math.round(avg(p.gold)))}${p.gMin?` · ${Math.round(p.gSum/p.gMin)} Gold/Min`:''}`:'Kein Gold eingetragen'}</div>
+  <div class="minich">${top.map(([c,a])=>`<div>${champ(c,42)}<span class="nm">${esc(chName(c))}</span><span class="num ${wr(a)>=50?'W':'L'}">${wr(a)}% · ${a.length}</span></div>`).join('')}</div></div>`}
 function vAna(){
  const M=S.matches,head=`<div class="ph"><div><h1>Analyse</h1><p>Was uns gewinnen lässt und wo wir regelmäßig verlieren.</p></div></div>`;
  if(!M.length)return head+`<div class="empty"><h3>Noch keine Daten</h3><p>Trage Matches ein oder importiere euer Backup. Dann erscheinen hier die Auswertungen.</p></div>`;
@@ -743,7 +879,7 @@ function vAna(){
  const kpi=(l,v,s,c='')=>`<div class="card kpi"><div class="l">${l}</div><div class="v num ${c}">${v}</div><div class="s">${s}</div></div>`;
  const last=byDate(M).slice(-10);
  const PS=playerStats(M);
- const order=PLAYERS.filter(p=>PS[p]);
+ const order=PLAYERS.filter(p=>PS[p]),former=Object.keys(PS).filter(p=>!PLAYERS.includes(p)).sort((a,b)=>PS[b].m.length-PS[a].m.length);
  /* Phasen */
  const phRows=['early','mid','late'].map(p=>{
   const cells=['W','D','L'].map(s=>{const a=M.filter(m=>m.phases[p]==s);return a.length?`<span class="num ${wr(a)>=50?'W':'L'}" style="font-weight:600">${wr(a)}%</span> <span class="mu num" style="font-size:12px">(${a.length})</span>`:'<span class="mu">–</span>'});
@@ -783,15 +919,11 @@ function vAna(){
   ${card('Win-Chance-Rechner','Wie hoch ist die Siegchance mit dieser Comp?',`<div id="wcv">${wcView()}</div>`)}
  </div>
  ${sec('Spieler','Leistung und beliebteste Champions pro Spieler')}
- <div class="grid g3" style="align-items:start">${order.map(nm=>{
-  const p=PS[nm],i=p.role,vsm=p.vsMin?p.vsSum/p.vsMin:null,top=Object.entries(p.ch).sort((a,b)=>b[1].length-a[1].length).slice(0,5);
-  return `<div class="card pcard"><div class="top"><div class="av" style="--lc:${RC[i]}">${esc(nm[0])}</div><div><b style="font-size:16px">${nm}</b><div class="mu" style="font-size:12.5px">${SUB[i]==nm?'Sub · ':''}${ROLES[i]}</div></div></div>
-  <div class="st"><div><b class="num">${p.m.length}</b><span>Spiele</span></div><div><b class="num ${wr(p.m)>=50?'W':'L'}">${wr(p.m)}%</b><span>Winrate</span></div><div><b class="num">${vsm!=null?vsm.toFixed(2):p.vs.length?avg(p.vs).toFixed(0):'–'}</b><span>${vsm!=null?'Vision/Min':'Ø Vision'}</span></div></div>
-  <div class="mu" style="font-size:12.5px;margin-bottom:12px">${p.gold.length?`Ø Gold ${fmtGold(Math.round(avg(p.gold)))}${p.gMin?` · ${Math.round(p.gSum/p.gMin)} Gold/Min`:''}`:'Kein Gold eingetragen'}</div>
-  <div class="minich">${top.map(([c,a])=>`<div>${champ(c,42)}<span class="nm">${esc(chName(c))}</span><span class="num ${wr(a)>=50?'W':'L'}">${wr(a)}% · ${a.length}</span></div>`).join('')}</div></div>`}).join('')}</div>
+ <div class="grid g3" style="align-items:start">${order.map(nm=>pCard(PS[nm],false)).join('')}</div>
+ ${former.length?`<div class="sec" style="margin-top:34px"><h2>Ehemalige Spieler</h2><p>Ihre Statistik bleibt erhalten. Kommt jemand zurück, zählt sie wieder im aktuellen Team.</p></div><div class="grid g3" style="align-items:start">${former.map(nm=>pCard(PS[nm],true)).join('')}</div>`:''}
  ${sec('Champions & Matchups','Womit wir gewinnen und wo wir verlieren')}
  <div class="grid g2" style="align-items:start">
-  ${card('Unsere Champions','Die 10 meistgespielten',ownL.length?`<table class="tbl"><tr><th>Champion</th><th>Spieler</th><th class="r">Spiele</th><th class="r">Winrate</th></tr>${ownL.map(x=>`<tr><td><div class="row" style="gap:10px;flex-wrap:nowrap">${lblCh(x.c)}</div></td><td class="mu">${[...x.pl].join(', ')}</td><td class="r num">${x.a.length}</td><td class="r">${pctTxt(x.a)}</td></tr>`).join('')}</table>`:'<p class="hint">Noch keine Champions eingetragen.</p>')}
+  ${card('Unsere Champions','Die 10 meistgespielten',ownL.length?`<table class="tbl"><tr><th>Champion</th><th>Spieler</th><th class="r">Spiele</th><th class="r">Winrate</th></tr>${ownL.map(x=>`<tr><td><div class="row" style="gap:10px;flex-wrap:nowrap">${lblCh(x.c)}</div></td><td class="mu">${[...x.pl].map(esc).join(', ')}</td><td class="r num">${x.a.length}</td><td class="r">${pctTxt(x.a)}</td></tr>`).join('')}</table>`:'<p class="hint">Noch keine Champions eingetragen.</p>')}
   ${card('Matchups (Lane gegen Lane)','Sortiert nach den meisten Niederlagen',mu.length?`<table class="tbl"><tr><th>Lane</th><th>Matchup</th><th class="r">Bilanz</th></tr>${mu.map(x=>`<tr><td><span style="color:${RC[x.i]};font-weight:600">${ROLES[x.i]}</span></td><td><div class="row" style="gap:8px;flex-wrap:nowrap">${champ(x.c,28)}<span class="mu" style="font-size:12px">vs</span>${champ(x.e,28)}<span style="font-size:12.5px">${esc(chName(x.c))} – ${esc(chName(x.e))}</span></div></td><td class="r">${pctTxt(x.a)}</td></tr>`).join('')}</table>`:'<p class="hint">Trage eigene und gegnerische Picks pro Lane ein.</p>')}
   ${card('Härteste Gegner','Champions, gegen die wir mindestens zweimal gespielt und überwiegend verloren haben',bars(hard.map(x=>({l:`<div class="row" style="gap:8px;flex-wrap:nowrap">${lblCh(x.c,24)}</div>`,a:x.a}))).replace('Noch keine Daten.','Noch kein Gegner-Champion mit negativer Bilanz (mindestens 2 Spiele).'))}
   ${card('Am häufigsten gegen uns gespielt','Gegnerische Champions und unsere Winrate dagegen',bars(often.map(x=>({l:`<div class="row" style="gap:8px;flex-wrap:nowrap">${lblCh(x.c,24)}</div>`,a:x.a}))))}
@@ -817,21 +949,21 @@ function vAna(){
 const fits=(c,comp)=>{const ch=find(c),f=FIT[comp];return !!(ch&&f&&ch.tags.some(t=>f.includes(t)))};
 function poolTile(p,t,c){
  const cls=pf.comp&&FIT[pf.comp]?(fits(c,pf.comp)?'fit':'dim'):'';
- return `<button class="pc ${cls}" data-a="prm" data-p="${p}" data-t="${t}" data-v="${esc(c)}" title="${esc(chName(c))}${edit?' · klicken zum Entfernen':''}">${champ(c,48)}<span class="nm">${esc(chName(c))}</span><i class="x edit">×</i></button>`}
+ return `<button class="pc ${cls}" data-a="prm" data-p="${esc(p)}" data-t="${t}" data-v="${esc(c)}" title="${esc(chName(c))}${edit?' · klicken zum Entfernen':''}">${champ(c,48)}<span class="nm">${esc(chName(c))}</span><i class="x edit">×</i></button>`}
 function vPool(){
  const comp=pf.comp,f=FIT[comp];
  const sugg=comp&&f?`<div class="sugg" style="margin-top:16px">${ROLES.map((r,i)=>{
    const ps=[MAIN[i],...(SUB[i]?[SUB[i]]:[])];
    const items=ps.flatMap(p=>['S','A','B'].flatMap(t=>((S.pools[p]||{})[t]||[]).filter(c=>fits(c,comp)).map(c=>({p,t,c}))));
-   return `<div style="--lc:${RC[i]}"><h4>${r}</h4>${items.length?`<div class="list">${items.map(x=>`<div class="pc fit" title="${esc(x.p)} · ${x.t}-Tier">${champ(x.c,44)}<span class="nm">${esc(chName(x.c))}</span><span class="mu" style="font-size:10px">${x.p} · ${x.t}</span></div>`).join('')}</div>`:'<span class="hint">Kein passender Champion im Pool</span>'}</div>`}).join('')}</div>`:'';
+   return `<div style="--lc:${RC[i]}"><h4>${r}</h4>${items.length?`<div class="list">${items.map(x=>`<div class="pc fit" title="${esc(x.p)} · ${x.t}-Tier">${champ(x.c,44)}<span class="nm">${esc(chName(x.c))}</span><span class="mu" style="font-size:10px">${esc(x.p)} · ${x.t}</span></div>`).join('')}</div>`:'<span class="hint">Kein passender Champion im Pool</span>'}</div>`}).join('')}</div>`:'';
  return `<div class="ph"><div><h1>Pool & Comps</h1><p>Eure S-, A- und B-Tier-Champions und was in welche Comp passt.</p></div></div>
  <div class="card"><h3>Comp-Planer</h3><div class="sub">Wähle einen Comp-Typ. Passende Champions werden im Pool grün hervorgehoben.</div>
   <div>${S.compTypes.map(c=>`<button class="chip ${comp==c?'on':''}" data-a="pcomp" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
   ${comp?(f?`<p class="hint">Passende Klassen: <b style="color:var(--tx)">${f.join(', ')}</b></p>${sugg}`:'<p class="hint">Für eigene Comp-Typen gibt es keine automatische Zuordnung der Champion-Klassen.</p>'):''}</div>
  <div class="grid g2" style="margin-top:16px;align-items:start">${PLAYERS.map(p=>{
-  const pp=S.pools[p]||{},i=MAIN.indexOf(p),role=i>=0?ROLES[i]:(p=='Peter'?'Sub · Mid':'Sub · Support');
-  return `<div class="card"><div class="row" style="margin-bottom:8px"><div><h3 style="font-size:17px">${p}</h3><div class="mu" style="font-size:12.5px">${role}</div></div><button class="btn sm sp" data-a="pcode" data-p="${p}">Pool-Code</button></div>
-  ${['S','A','B'].map(t=>`<div class="trow"><span class="tier ${t}">${t}</span><div class="tchs">${(pp[t]||[]).map(c=>poolTile(p,t,c)).join('')}<button class="addc edit" data-a="pick" data-k="pool|${p}|${t}" title="Champion hinzufügen" aria-label="Champion hinzufügen">+</button>${!(pp[t]||[]).length?`<span class="hint ro-only">Leer</span>`:''}</div></div>`).join('')}</div>`}).join('')}</div>
+  const pp=S.pools[p]||{},i=MAIN.indexOf(p),si=Object.keys(SUB).find(k=>SUB[k]==p),role=i>=0?ROLES[i]:'Sub · '+ROLES[si];
+  return `<div class="card"><div class="row" style="margin-bottom:8px"><div><h3 style="font-size:17px">${esc(p)}</h3><div class="mu" style="font-size:12.5px">${role}</div></div><button class="btn sm sp" data-a="pcode" data-p="${esc(p)}">Pool-Code</button></div>
+  ${['S','A','B'].map(t=>`<div class="trow"><span class="tier ${t}">${t}</span><div class="tchs">${(pp[t]||[]).map(c=>poolTile(p,t,c)).join('')}<button class="addc edit" data-a="pick" data-k="pool|${esc(p)}|${t}" title="Champion hinzufügen" aria-label="Champion hinzufügen">+</button>${!(pp[t]||[]).length?`<span class="hint ro-only">Leer</span>`:''}</div></div>`).join('')}</div>`}).join('')}</div>
  <div class="card" style="margin-top:16px"><h3>Pool-Code teilen</h3><div class="sub">Mit „Pool-Code“ erzeugst du einen Text, den ihr im Discord kopieren könnt. Hier wieder einlesen:</div>
   <textarea id="pcode" rows="2" class="num" style="font-size:12px" placeholder="POOL_V1:…"></textarea><div class="row edit" style="margin-top:10px"><button class="btn sm" data-a="pimp">Pool-Code einlesen</button></div></div>`}
 
@@ -933,7 +1065,7 @@ const A={
  fset:()=>{S.focus=$('#fin').value.trim();persist();render();toast('Wochen-Fokus gespeichert')},
  fneu:()=>{S.focus='';persist();render()},
  res:d=>{F.result=d.v;render()},side:d=>{F.side=d.v;render()},type:d=>{F.type=d.v;render()},
- pl:d=>{const i=+d.i;F.own[i].p=d.v==MAIN[i]?'':d.v;render()},
+ pl:d=>{const i=+d.i;F.own[i].p=d.v;render()},
  lane:d=>{const x=F.own[+d.i];x.lane=x.lane==d.v?'':d.v;render()},
  ph:d=>{F.phases[d.p]=F.phases[d.p]==d.v?'':d.v;render()},
  fd:d=>{F.obj.firstDrake=d.v;render()},
@@ -959,7 +1091,7 @@ const A={
  savem:()=>{
   const any=F.own.some(x=>x.c)||F.enemy.some(x=>x)||F.opp;
   if(!any){toast('Trage mindestens Champions oder einen Gegner ein');return}
-  const m=normM(clone(F));m.id=editId||uid();
+  const m=normM(clone(F));m.id=editId||uid();m.own.forEach((x,i)=>{if(!x.p)x.p=MAIN[i]});
   if(editId)S.matches=S.matches.map(x=>x.id==editId?m:x);else S.matches.push(m);
   const was=editId;editId=null;F=newF();tab=1;persist();render();scrollTo(0,0);toast(was?'Änderungen gespeichert':'Match gespeichert')},
  editm:d=>{const m=S.matches.find(x=>x.id==d.id);if(!m)return;F=clone(m);editId=m.id;tab=0;edit=true;render();scrollTo(0,0)},
@@ -978,10 +1110,6 @@ const A={
  pimp:()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#pcode').value.trim().replace('POOL_V1:','')))));if(!o.p||!o.pool)throw 0;S.pools[o.p]=o.pool;persist();render();toast('Pool von '+o.p+' übernommen')}catch(e){toast('Ungültiger Pool-Code')}},
  pown:()=>{pf.own=!pf.own;render()},
  preload:()=>{P=null;render()},
- zorp:()=>{const c=$('#chat');c.classList.toggle('on');if(c.classList.contains('on')&&!$('#cl').children.length)say('a','Hi, ich bin <b>Zorp</b>, euer Coach. Ich erkläre dir das Tool und suche in euren Matches nach Mustern. Frag mich zum Beispiel: „Was fällt dir auf?“')},
- cq:d=>{say('u',esc(d.q));say('a',coach(d.q))},
- csend:()=>{const i=$('#cin'),q=i.value.trim();if(!q)return;i.value='';say('u',esc(q));say('a',coach(q))},
- ccopy:()=>{const t=kiText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>say('a','Kopiert! Füge den Text in Claude oder eine andere KI ein, dann bekommst du eine ausführliche Auswertung.'),()=>{dl('team-analyse-prompt.txt',t,'text/plain');say('a','Kopieren ging nicht, ich habe den Text als Datei heruntergeladen.')})}
 };
 document.addEventListener('click',e=>{
  if(!e.target.closest('.menu-w'))$('#menu').classList.remove('on');
@@ -1019,9 +1147,11 @@ function importFile(f){
    <div class="grid" style="gap:10px"><button class="btn pri" id="i_m">Nur neue Matches anhängen (Merge)</button><button class="btn danger" id="i_r">Alles komplett ersetzen</button></div></div><footer><button class="btn" data-a="mdx">Abbrechen</button></footer></div>`;
   m.classList.add('on');
   const fin=t=>{m.classList.remove('on');persist();render();toast(t)};
-  $('#i_r').onclick=()=>{S=n;fin('Daten ersetzt')};
+  $('#i_r').onclick=()=>{S=n;applyRoster();fin('Daten ersetzt')};
   $('#i_m').onclick=()=>{
    const key=x=>[x.date,x.opp,x.result,x.own.map(o=>o.c).join()].join('|'),have=new Set(S.matches.map(key)),ids=new Set(S.matches.map(x=>x.id));
+   n.matches.forEach(x=>x.own.forEach((o,i)=>{if(!o.p)o.p=n.roster.main[i]}));
+   n.events.forEach(e=>{if(!S.events.some(y=>y.id==e.id||(y.date==e.date&&y.time==e.time&&y.title==e.title&&y.opp==e.opp)))S.events.push(e)});
    let added=0;n.matches.forEach(x=>{if(!have.has(key(x))&&!ids.has(x.id)){S.matches.push(x);added++}});
    ['compTypes','posTagsList','negTagsList'].forEach(l=>n[l].forEach(t=>S[l].includes(t)||S[l].push(t)));
    Object.keys(n.pools).forEach(p=>{if(!S.pools[p])S.pools[p]=n.pools[p]});
@@ -1029,69 +1159,793 @@ function importFile(f){
    fin(added==1?'1 neues Match angehängt':added+' neue Matches angehängt')}};
  r.readAsText(f)}
 
-/* ============ Zorp (Coach) ============ */
-function say(w,h){const l=$('#cl'),d=document.createElement('div');d.className='bub '+w;d.innerHTML=h;l.appendChild(d);l.scrollTop=l.scrollHeight}
-function insights(){
- const M=S.matches,o=[];
- if(M.length<3)return['Ich brauche mindestens 3 eingetragene Matches, um Muster zu erkennen.'];
- o.push(`Gesamt: ${M.length} Spiele, ${wr(M)}% Winrate.`);
- const tg=l=>S[l+'TagsList'].map(t=>[t,M.filter(m=>m[l].includes(t))]).filter(x=>x[1].length>=2).sort((a,b)=>b[1].length-a[1].length)[0];
- const n=tg('neg');if(n)o.push(`Häufigster Fehler: „${esc(n[0])}“ in ${n[1].length} Spielen, dabei nur ${wr(n[1])}% Winrate. Das ist euer wichtigster Trainingspunkt.`);
- const p=tg('pos');if(p)o.push(`Stärkster Faktor: „${esc(p[0])}“ (${p[1].length}×) mit ${wr(p[1])}% Winrate.`);
- const ce=Object.entries(grp(M,m=>m.comp)).filter(x=>x[1].length>=3).sort((a,b)=>wr(b[1])-wr(a[1]));
- if(ce.length){o.push(`Beste Comp: ${esc(ce[0][0])} (${wr(ce[0][1])}%).`);if(ce.length>1)o.push(`Schwächste Comp: ${esc(ce[ce.length-1][0])} (${wr(ce[ce.length-1][1])}%).`)}
- const wc2=M.filter(m=>m.comp),a=wc2.filter(m=>m.executed),b=wc2.filter(m=>!m.executed);
- if(a.length>=2&&b.length>=2)o.push(`Setzt ihr eure Comp um: ${wr(a)}% Winrate, sonst ${wr(b)}%.`);
- const mu=matchups(M).map(x=>({...x,l:rec(x.a).l})).sort((x,y)=>y.l-x.l)[0];
- if(mu&&mu.l>=2)o.push(`Wiederkehrende Niederlage: ${ROLES[mu.i]}, ${esc(chName(mu.c))} gegen ${esc(chName(mu.e))} (${mu.l}× verloren).`);
- const g=['early','mid','late'].map(p=>[p,wr(M.filter(m=>m.phases[p]=='W')),wr(M.filter(m=>m.phases[p]=='L'))]).filter(x=>x[1]!=null&&x[2]!=null).sort((x,y)=>(y[1]-y[2])-(x[1]-x[2]))[0];
- if(g)o.push(`Phase mit dem größten Einfluss: ${g[0]}. Gewinnt ihr sie, liegt die Winrate bei ${g[1]}%, verliert ihr sie bei ${g[2]}%.`);
- const bl=wr(M.filter(m=>m.side=='blue')),rd=wr(M.filter(m=>m.side=='red'));
- if(bl!=null&&rd!=null&&Math.abs(bl-rd)>=15)o.push(`Seiten-Unterschied: Blue ${bl}%, Red ${rd}%.`);
- const b1=M.filter(m=>m.obj.barons>=1),b0=M.filter(m=>!m.obj.barons);
- if(b1.length>=2&&b0.length>=2)o.push(`Mit Baron: ${wr(b1)}% Winrate, ohne: ${wr(b0)}%.`);
- return o}
-function coach(q){
- q=q.toLowerCase();const has=(...k)=>k.some(x=>q.includes(x));
- if(has('eintrag','neues match','neu anleg','wie trage'))return '1) Oben rechts „Bearbeiten“ einschalten.<br>2) Tab „Match eintragen“: Ergebnis, Seite, dann pro Lane auf die Felder klicken und Champions wählen.<br>3) Comp, Phasen, Objectives, Tags und Sterne ergänzen und unten „Match speichern“ klicken.';
- if(has('bearbeit','ändern','korrig'))return 'In der „Historie“ hat jedes Match (bei aktivem Bearbeiten) einen Knopf „Bearbeiten“. Danach unten „Änderungen speichern“.';
- if(has('pool','planer'))return 'Tab „Pool & Comps“: Pro Spieler S/A/B-Champions über das + hinzufügen. Oben einen Comp-Typ wählen, dann werden passende Champions grün hervorgehoben.';
- if(has('patch'))return 'Der Tab „Patch“ zeigt die aktuelle Version und alle geänderten Champions. „Nur unser Team-Pool“ zeigt nur eure.';
- if(has('backup','import','discord','teilen','speicher'))return 'Im Menü (⋯) oben rechts: „JSON-Backup herunterladen“ sichert alle Daten. „Daten importieren“ liest .json oder .html ein, wahlweise als Merge oder komplett ersetzt.';
- if(has('tag','comp-typ','comp typ'))return 'Eigene Tags und Comp-Typen legst du im Formular über das Eingabefeld an. „Verwalten“ erlaubt Umbenennen und Löschen.';
- if(has('ki','gpt','claude','tiefer','ausführlich'))return 'Klick auf „Analyse für KI kopieren“. Das kopiert eure Matches samt Coach-Auftrag, den du in Claude oder eine andere KI einfügst.';
- return insights().map(x=>'• '+x).join('<br>')+'<br><br><span class="mu">Du kannst mich auch fragen, wie das Tool funktioniert.</span>'}
-function kiText(){
- const L=S.matches.slice(-40).map(m=>({datum:m.date,ergebnis:m.result,seite:m.side,comp:m.comp,umgesetzt:m.executed,sterne:m.stars,
-  wir:m.own.map((x,i)=>ROLES[i]+':'+x.c+' ('+pname(x,i)+(x.lane?', Lane '+x.lane:'')+')').join(' | '),gegner:m.enemy.join(', '),phasen:m.phases,objectives:m.obj,positiv:m.pos,fehler:m.neg,notiz:m.note}));
- return 'Du bist ein erfahrener League-of-Legends-Coach für ein deutsches 5er-Prime-League-Team (Top Tim, Jungle Chris, Mid Susi, ADC Guido, Support Severin). Analysiere die folgenden Matches: erkenne wiederkehrende Muster und Fehler, bewerte Comps und Matchups und gib uns die 3 wichtigsten konkreten Trainingsaufgaben für die nächste Woche. Antworte auf Deutsch.\n\n'+JSON.stringify(L)}
 
-/* ============ Zorp: animierte Figur ============ */
-function zorpSvg(id,mini){
- return `<svg class="zorp ${mini?'mini':''}" viewBox="0 0 100 100" role="img" aria-label="Zorp"><defs>
-  <linearGradient id="zb${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D3FF"/><stop offset="1" stop-color="#5D6A9E"/></linearGradient>
-  <linearGradient id="zf${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".55" stop-color="#FF8A4C"/><stop offset="1" stop-color="#FF5470" stop-opacity="0"/></linearGradient>
-  <radialGradient id="zd${id}" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#BFE8FF" stop-opacity=".55"/><stop offset="1" stop-color="#8FADFF" stop-opacity=".18"/></radialGradient></defs>
-  <path class="flame" d="M41 69 L50 98 L59 69 Z" fill="url(#zf${id})"/><path class="flame" d="M45 69 L50 86 L55 69 Z" fill="#FFF3C4" opacity=".9"/>
-  <circle class="spark" cx="28" cy="82" r="1.6" fill="#8FADFF"/><circle class="spark b" cx="73" cy="86" r="1.4" fill="#34F5A2"/>
-  <line x1="50" y1="20" x2="50" y2="11" stroke="#A5A9B8" stroke-width="2" stroke-linecap="round"/><circle class="ant" cx="50" cy="8.5" r="3.6" fill="#FFC857"/>
-  <ellipse cx="50" cy="37" rx="17" ry="14.5" fill="#34F5A2"/><ellipse cx="43.5" cy="29.5" rx="6" ry="3" fill="#fff" opacity=".3" transform="rotate(-25 43.5 29.5)"/>
-  <g class="eye"><ellipse cx="42.5" cy="37" rx="6" ry="4.8" fill="#0E1118" transform="rotate(-12 42.5 37)"/><circle class="pupil" cx="42.5" cy="37" r="2" fill="#fff"/></g>
-  <g class="eye"><ellipse cx="57.5" cy="37" rx="6" ry="4.8" fill="#0E1118" transform="rotate(12 57.5 37)"/><circle class="pupil" cx="57.5" cy="37" r="2" fill="#fff"/></g>
-  <path d="M45.5 45 Q50 48.5 54.5 45" fill="none" stroke="#0E1118" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M25 56 C25 8 75 8 75 56 Z" fill="url(#zd${id})" stroke="#BFD0FF" stroke-width="1.6"/>
-  <ellipse cx="50" cy="60" rx="40" ry="11" fill="url(#zb${id})" stroke="#E4EAFF" stroke-width="1.2"/>
-  <ellipse cx="50" cy="58" rx="31" ry="5.5" fill="#fff" opacity=".18"/>
-  <g class="lt" fill="#FFC857"><circle cx="21" cy="62" r="2.1"/><circle cx="35.5" cy="66" r="2.1"/><circle cx="50" cy="67.5" r="2.1"/><circle cx="64.5" cy="66" r="2.1"/><circle cx="79" cy="62" r="2.1"/></g></svg>`}
+/* ============ Bestätigungsdialog ============ */
+function confirmBox(text,label,yes){
+ const m=$('#md');
+ m.innerHTML=`<div class="dlg sm"><header><div><small>Bestätigung</small><h2>Sicher?</h2></div></header><div class="body" style="padding-bottom:18px"><p>${text}</p></div><footer><button class="btn" data-a="mdx">Abbrechen</button><button class="btn pri" id="mdy">${esc(label)}</button></footer></div>`;
+ m.classList.add('on');
+ $('#mdy').onclick=()=>{m.classList.remove('on');yes()}}
+
+/* ============ Team & Spieler ============ */
+function formerList(){
+ const PS=playerStats(S.matches),out={};
+ Object.keys(PS).forEach(n=>{if(!PLAYERS.includes(n))out[n]={name:n,m:PS[n].m,role:PS[n].role,ch:PS[n].ch}});
+ Object.keys(S.pools).forEach(n=>{if(!PLAYERS.includes(n)&&!out[n]&&['S','A','B'].some(t=>(S.pools[n][t]||[]).length))out[n]={name:n,m:[],role:-1,ch:{}}});
+ return Object.values(out).sort((a,b)=>b.m.length-a.m.length||a.name.localeCompare(b.name,'de'))}
+function roleStats(i){
+ const R={};
+ S.matches.forEach(m=>{const x=m.own[i];if(!x||(!x.c&&num(x.vs)==null&&num(x.gold)==null))return;const n=pname(x,i);(R[n]=R[n]||[]).push(m)});
+ return Object.entries(R).map(([n,a])=>({n,a})).sort((x,y)=>y.a.length-x.a.length)}
+const freezeRoster=()=>S.matches.forEach(m=>m.own.forEach((x,i)=>{if(!x.p)x.p=MAIN[i]}));
+const spTxt=a=>a.length?`${a.length} ${a.length==1?'Spiel':'Spiele'} · ${wr(a)}% Winrate`:'Noch keine Spiele';
+function setPlayer(kind,i,name,mode){
+ name=cleanName(name);if(!name&&kind=='main')return false;
+ const old=kind=='main'?MAIN[i]:(SUB[i]||'');
+ const known=[...PLAYERS,...formerList().map(f=>f.name),...Object.keys(S.pools)].find(n=>n.toLowerCase()==name.toLowerCase());
+ if(known&&known!=old)name=known;
+ if(name&&PLAYERS.some(p=>p==name&&p!=old)){toast('Den Namen gibt es schon im Team');return false}
+ if(name==old)return true;
+ freezeRoster();
+ const back=name&&formerList().find(f=>f.name==name);
+ if(mode=='fix'&&old&&name){
+  S.matches.forEach(m=>m.own.forEach(x=>{if(x.p==old)x.p=name}));
+  F.own.forEach(x=>{if(x.p==old)x.p=name});
+  if(S.pools[old]){
+   if(S.pools[name]){['S','A','B'].forEach(t=>{S.pools[name][t]=[...new Set([...(S.pools[name][t]||[]),...(S.pools[old][t]||[])])]})}
+   else S.pools[name]=S.pools[old];
+   delete S.pools[old]}}
+ if(kind=='main')S.roster.main[i]=name;else if(name)S.roster.subs[i]=name;else delete S.roster.subs[i];
+ applyRoster();persist();render();
+ toast(!name?'Sub entfernt':mode=='fix'?'Name korrigiert (auch in alten Matches)':back&&back.m.length?`${name} ist zurück: ${back.m.length} frühere Spiele zählen wieder`:'Gespeichert. Für '+name+' startet eine neue Statistik');
+ return true}
+function playerDlg(kind,i){
+ const old=kind=='main'?MAIN[i]:(SUB[i]||''),fl=formerList(),m=$('#md');
+ m.innerHTML=`<div class="dlg sm"><header><div><small>${ROLES[i]} · ${kind=='main'?'Stammspieler':'Sub'}</small><h2>${old?'Spieler ändern':'Sub hinzufügen'}</h2></div></header>
+ <div class="body"><label class="field"><span>Name</span><input id="pn" value="${esc(old)}" maxlength="24" autocomplete="off" list="pnl" placeholder="Name eingeben"></label>
+  <datalist id="pnl">${fl.map(f=>`<option value="${esc(f.name)}">`).join('')}</datalist>
+  <div id="pnh" class="hint" style="min-height:20px;margin:8px 0 4px"></div>
+  ${old?`<div id="pnm" class="rads"><label class="rad"><input type="radio" name="pmode" value="new" checked><span><b>Neuer Spieler</b><small>Es startet eine neue Statistik. Die von ${esc(old)} bleibt gespeichert und kommt zurück, wenn ${esc(old)} wieder spielt.</small></span></label>
+   <label class="rad"><input type="radio" name="pmode" value="fix"><span><b>Nur den Namen korrigieren</b><small>Zum Beispiel bei einem Tippfehler. Der neue Name gilt rückwirkend in allen alten Matches.</small></span></label></div>`:''}
+ </div><footer>${kind=='sub'&&old?`<button class="btn danger" id="pnd">Sub entfernen</button>`:''}<button class="btn" data-a="mdx">Abbrechen</button><button class="btn pri" id="pny">Speichern</button></footer></div>`;
+ m.classList.add('on');
+ const inp=$('#pn'),hint=()=>{
+  const v=cleanName(inp.value),f=fl.find(x=>x.name.toLowerCase()==v.toLowerCase());
+  $('#pnh').innerHTML=!v||v==old?'':f?`<span class="W">${esc(f.name)}</span> war schon im Team${f.m.length?`: ${f.m.length} ${f.m.length==1?'Spiel':'Spiele'}, ${wr(f.m)}% Winrate. Diese Statistik wird wieder angezeigt.`:'. Der Champion-Pool wird wieder angezeigt.'}`:`<span class="mu">Neuer Name. Die Statistik fängt bei 0 an.</span>`;
+  const mm=$('#pnm');if(mm)mm.style.display=v==old?'none':''};
+ inp.oninput=hint;hint();
+ const go=()=>{const mode=(document.querySelector('input[name=pmode]:checked')||{}).value||'new',v=cleanName(inp.value);
+  if(!v&&kind=='main'){toast('Bitte einen Namen eingeben');return}
+  if(!v&&kind=='sub'){toast('Zum Entfernen den Knopf „Sub entfernen“ nutzen');return}
+  if(setPlayer(kind,i,v,mode))m.classList.remove('on')};
+ $('#pny').onclick=go;inp.onkeydown=e=>{if(e.key=='Enter')go()};
+ const d=$('#pnd');if(d)d.onclick=()=>{m.classList.remove('on');confirmBox(`<b>${esc(old)}</b> als Sub bei ${ROLES[i]} entfernen? Die Statistik bleibt gespeichert.`,'Entfernen',()=>setPlayer('sub',i,'','new'))};
+ setTimeout(()=>{inp.focus();inp.select()},30)}
+function vTeam(){
+ const fl=formerList();
+ const cards=ROLES.map((r,i)=>{
+  const rs=roleStats(i),mine=rs.find(x=>x.n==MAIN[i]),sub=SUB[i],subS=sub&&rs.find(x=>x.n==sub),hist=rs.filter(x=>x.n!=MAIN[i]&&x.n!=sub);
+  return `<div class="card tcard" style="--lc:${RC[i]}"><div class="trole">${r}</div>
+   <div class="twho"><span class="tav">${esc(MAIN[i][0]||'?')}</span><div><b>${esc(MAIN[i])}</b><div class="mu">${spTxt(mine?mine.a:[])}</div></div></div>
+   <div class="row edit" style="margin:10px 0 2px"><button class="btn sm" data-a="pedit" data-k="main" data-i="${i}">Spieler wechseln</button></div>
+   <div class="tsub"><span class="lbl2">Sub</span>${sub?`<div><b>${esc(sub)}</b><div class="mu">${spTxt(subS?subS.a:[])}</div></div>`:'<span class="mu">Kein Sub eingetragen</span>'}<button class="btn sm sp edit" data-a="pedit" data-k="sub" data-i="${i}">${sub?'Ändern':'Sub hinzufügen'}</button></div>
+   ${hist.length?`<div class="thist"><span class="lbl2">Früher auf ${r}</span>${hist.map(x=>`<div><span>${esc(x.n)}</span><span class="mu num">${x.a.length} Sp. · ${wr(x.a)}%</span></div>`).join('')}</div>`:''}</div>`}).join('');
+ const former=fl.map(f=>{
+  const top=Object.entries(f.ch).sort((a,b)=>b[1].length-a[1].length).slice(0,4),pp=S.pools[f.name]||{},pc=['S','A','B'].reduce((s,t)=>s+(pp[t]||[]).length,0),i=f.role;
+  return `<div class="card pcard old"><div class="top"><div class="av" style="--lc:${i>=0?RC[i]:'#737889'}">${esc(f.name[0]||'?')}</div><div><b style="font-size:16px">${esc(f.name)}</b><div class="mu" style="font-size:12.5px">Ehemalig${i>=0?' · '+ROLES[i]:''}</div></div></div>
+   <div class="st"><div><b class="num">${f.m.length}</b><span>Spiele</span></div><div><b class="num ${f.m.length&&wr(f.m)>=50?'W':f.m.length?'L':''}">${f.m.length?wr(f.m)+'%':'–'}</b><span>Winrate</span></div><div><b class="num">${pc}</b><span>Pool-Champs</span></div></div>
+   ${top.length?`<div class="minich" style="margin-bottom:12px">${top.map(([c,a])=>`<div>${champ(c,38)}<span class="nm">${esc(chName(c))}</span><span class="num ${wr(a)>=50?'W':'L'}">${wr(a)}% · ${a.length}</span></div>`).join('')}</div>`:''}
+   ${i>=0?`<div class="row edit"><button class="btn sm" data-a="pback" data-n="${esc(f.name)}" data-i="${i}" data-k="main">Zurück als ${ROLES[i]}</button><button class="btn sm" data-a="pback" data-n="${esc(f.name)}" data-i="${i}" data-k="sub">Als Sub</button></div>`:''}</div>`}).join('');
+ return `<div class="ph"><div><h1>Team</h1><p>Wer aktuell spielt und wer früher dabei war. Jede Person hat ihre eigene Statistik.</p></div></div>
+ <div class="grid g3" style="align-items:start">${cards}
+  <div class="card" style="--lc:var(--ac)"><h3>So funktioniert das Team</h3><div class="sub">Kein Verlust bei einem Wechsel</div>
+   <ul class="zl" style="margin-top:6px"><li>Bei <b>Spieler wechseln</b> startet die neue Person bei 0. Alte Matches behalten den alten Namen.</li><li>Die Statistik der alten Person bleibt gespeichert und steht unten bei den Ehemaligen.</li><li>Kommt jemand zurück, einfach den Namen eingeben oder bei den Ehemaligen auf <b>Zurück</b> klicken. Die alte Statistik und der Pool zählen dann wieder mit.</li><li>Für Tippfehler gibt es <b>Nur den Namen korrigieren</b>.</li></ul>
+   <p class="hint ro-only" style="margin-top:10px">Zum Ändern oben auf „Bearbeiten“ schalten.</p></div></div>
+ ${fl.length?`<div class="sec" style="margin-top:34px"><h2>Ehemalige Spieler</h2><p>Statistik und Pool bleiben erhalten.</p></div><div class="grid g3" style="align-items:start">${former}</div>`:''}`}
+
+/* ============ Kalender ============ */
+const evColor=t=>(EV_TYPES.find(x=>x[0]==t)||EV_TYPES[4])[1];
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`};
+const WD=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const isoD=iso=>new Date(iso+'T12:00:00');
+const dayDiff=(a,b)=>Math.round((isoD(b)-isoD(a))/864e5);
+const addDays=(iso,n)=>{const d=isoD(iso);d.setDate(d.getDate()+n);return ld(d)};
+function relDay(d){const n=dayDiff(today(),d);return n==0?'heute':n==1?'morgen':n==2?'übermorgen':n==-1?'gestern':n>0&&n<7?WD[isoD(d).getDay()]:n>0?`in ${n} Tagen`:`vor ${-n} Tagen`}
+const evSort=(a,b)=>a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99');
+function nextEvent(){
+ const t=today(),now=new Date().toTimeString().slice(0,5);
+ return S.events.filter(e=>e.date>t||(e.date==t&&(!e.time||e.time>=now))).sort(evSort)[0]||null}
+let cal={y:null,m:null,sel:null};
+function calInit(){if(cal.y==null){const t=new Date();cal.y=t.getFullYear();cal.m=t.getMonth();cal.sel=today()}}
+const evOn=d=>S.events.filter(e=>e.date==d).sort(evSort);
+function evRow(e){
+ const past=e.date<today(),c=evColor(e.type);
+ return `<div class="evr ${past?'past':''}" style="--ec:${c};--eb:${hexA(c,.16)}"><div class="evt"><span class="evty">${esc(e.type)}</span>${e.time?`<b class="num">${esc(e.time)}</b>`:''}</div>
+  <div class="evb"><b>${esc(e.title||e.type)}</b>${e.opp&&e.title.indexOf(e.opp)<0?`<span class="mu"> · gegen ${esc(e.opp)}</span>`:''}${e.note?`<div class="mu evn">${esc(e.note)}</div>`:''}</div>
+  <div class="row edit" style="gap:6px;flex-wrap:wrap">${e.date<=today()&&['Scrim','Prime League','Training'].includes(e.type)?`<button class="btn sm" data-a="evmatch" data-id="${esc(e.id)}">Match eintragen</button>`:''}<button class="btn sm" data-a="evedit" data-id="${esc(e.id)}">Bearbeiten</button><button class="btn sm danger" data-a="evdel" data-id="${esc(e.id)}">Löschen</button></div></div>`}
+function vCal(){
+ calInit();
+ const {y,m}=cal,first=new Date(y,m,1),off=(first.getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),rows=Math.ceil((off+dim)/7),t=today();
+ let cells='';
+ for(let k=0;k<rows*7;k++){
+  const dt=new Date(y,m,1-off+k),iso=ld(dt),out=dt.getMonth()!=m,ev=evOn(iso),ms=S.matches.filter(x=>x.date==iso);
+  cells+=`<button type="button" class="cd ${out?'out':''} ${iso==t?'today':''} ${iso==cal.sel?'sel':''}" data-a="cday" data-d="${iso}" aria-label="${dt.getDate()}. ${MON[dt.getMonth()]}${ev.length?', '+ev.length+' Termin(e)':''}">
+   <span class="dn">${dt.getDate()}</span>
+   ${ev.slice(0,3).map(e=>`<span class="cev" style="--ec:${evColor(e.type)};--eb:${hexA(evColor(e.type),.18)}">${e.time?esc(e.time)+' ':''}${esc(e.title||e.type)}</span>`).join('')}${ev.length>3?`<span class="cmore mu">+${ev.length-3} weitere</span>`:''}
+   <span class="cdots">${ev.map(e=>`<i style="--ec:${evColor(e.type)}"></i>`).join('')}</span>
+   ${ms.length?`<span class="cmr">${ms.map(x=>`<i class="${x.result}" title="${x.result=='W'?'Sieg':'Niederlage'}${x.opp?' gegen '+esc(x.opp):''}"></i>`).join('')}</span>`:''}</button>`}
+ const sel=cal.sel||t,evs=evOn(sel),selMs=S.matches.filter(x=>x.date==sel);
+ const up=S.events.filter(e=>e.date>=t).sort(evSort).slice(0,8);
+ const sd=isoD(sel);
+ return `<div class="ph"><div><h1>Kalender</h1><p>Scrims, Prime-League-Spiele, Trainings und Besprechungen. Alle im Team sehen dieselben Termine.</p></div><div class="row edit"><button class="btn pri" data-a="evnew" data-d="${sel}">Termin eintragen</button></div></div>
+ <div class="calw"><div class="card">
+  <div class="cal-h"><button class="icon-btn" data-a="cnav" data-d="-1" aria-label="Vorheriger Monat">‹</button><h2>${MON[m]} ${y}</h2><button class="icon-btn" data-a="cnav" data-d="1" aria-label="Nächster Monat">›</button><button class="btn sm sp" data-a="ctoday">Heute</button></div>
+  <div class="cal">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div>
+  <div class="cleg">${EV_TYPES.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}<span><i class="W"></i>Sieg</span><span><i class="L"></i>Niederlage</span></div></div>
+ <div class="grid" style="gap:16px;align-content:start">
+  <div class="card"><h3>${WD[sd.getDay()]}, ${sd.getDate()}. ${MON[sd.getMonth()]}</h3><div class="sub">${sel==t?'Heute':relDay(sel)}</div>
+   ${evs.length?evs.map(evRow).join(''):'<p class="hint">Kein Termin an diesem Tag.</p>'}
+   ${selMs.length?`<div class="evm"><span class="lbl2">Gespielt</span>${selMs.map(x=>`<div class="mrow"><span class="res ${x.result}" style="font-size:12px">${x.result=='W'?'Sieg':'Niederlage'}</span><span>${esc(x.opp?'vs '+x.opp:'Gegner unbekannt')}</span><span class="mu">${esc(x.type)}</span></div>`).join('')}<button class="btn sm" data-a="tab" data-i="1" style="margin-top:8px">In der Historie ansehen</button></div>`:''}
+   <div class="row edit" style="margin-top:12px"><button class="btn sm" data-a="evnew" data-d="${sel}">Termin an diesem Tag</button></div></div>
+  <div class="card"><h3>Nächste Termine</h3><div class="sub">Die kommenden Wochen im Blick</div>
+   ${up.length?up.map(e=>`<button type="button" class="upr" data-a="cday" data-d="${e.date}" style="--ec:${evColor(e.type)}"><i></i><span class="uw">${esc(relDay(e.date))}<small class="mu">${esc(fmtDate(e.date))}</small></span><span class="ut"><b>${esc(e.title||e.type)}</b><small class="mu">${e.time?esc(e.time)+' · ':''}${esc(e.type)}</small></span></button>`).join(''):'<p class="hint">Noch keine kommenden Termine eingetragen.</p>'}</div></div></div>`}
+function evDlg(id,date){
+ const e=id?S.events.find(x=>x.id==id):null,d=e||{date:date||today(),time:'',title:'',type:'Scrim',opp:'',note:''},m=$('#md');
+ m.innerHTML=`<div class="dlg md"><header><div><small>${e?'Termin bearbeiten':'Neuer Termin'}</small><h2>${e?esc(e.title||e.type):'Termin eintragen'}</h2></div></header>
+ <div class="body"><div class="grid g2" style="gap:12px">
+  <label class="field"><span>Art</span><select id="ev_ty">${EV_TYPES.map(([t])=>`<option ${d.type==t?'selected':''}>${t}</option>`).join('')}</select></label>
+  <label class="field"><span>Titel (optional)</span><input id="ev_t" value="${esc(d.title)}" placeholder="z. B. Scrim-Block" maxlength="120"></label>
+  <label class="field"><span>Datum</span><input id="ev_d" type="date" value="${esc(d.date)}"></label>
+  <label class="field"><span>Uhrzeit</span><input id="ev_h" type="time" value="${esc(d.time)}"></label>
+  <label class="field"><span>Gegner (optional)</span><input id="ev_o" value="${esc(d.opp)}" placeholder="Teamname" maxlength="80"></label>
+  ${e?'':`<label class="field"><span>Wiederholen</span><select id="ev_r"><option value="1">Einmalig</option><option value="4">Wöchentlich, 4×</option><option value="8">Wöchentlich, 8×</option><option value="12">Wöchentlich, 12×</option></select></label>`}
+ </div><label class="field" style="margin-top:12px"><span>Notiz (optional)</span><textarea id="ev_n" rows="3" maxlength="1000" placeholder="z. B. Draft-Plan, Treffpunkt im Discord">${esc(d.note)}</textarea></label></div>
+ <footer><button class="btn" data-a="mdx">Abbrechen</button><button class="btn pri" data-a="evsave" data-id="${e?esc(e.id):''}">Speichern</button></footer></div>`;
+ m.classList.add('on');setTimeout(()=>{const i=$('#ev_t');if(i)i.focus()},30)}
+
+Object.assign(A,{
+ pedit:d=>{if(edit)playerDlg(d.k,+d.i)},
+ pback:d=>{if(!edit)return;const i=+d.i,cur=d.k=='main'?MAIN[i]:SUB[i];
+  confirmBox(`<b>${esc(d.n)}</b> wieder als ${d.k=='main'?'Stammspieler':'Sub'} bei <b>${ROLES[i]}</b> eintragen?${cur&&cur!=d.n?` ${esc(cur)} wird dann zum ehemaligen Spieler, die Statistik bleibt erhalten.`:''}`,'Eintragen',()=>setPlayer(d.k,i,d.n,'new'))},
+ cnav:d=>{calInit();const n=new Date(cal.y,cal.m+ +d.d,1);cal.y=n.getFullYear();cal.m=n.getMonth();render()},
+ ctoday:()=>{cal.y=null;calInit();render()},
+ cday:d=>{calInit();cal.sel=d.d;const n=isoD(d.d);cal.y=n.getFullYear();cal.m=n.getMonth();if(tab!=5)tab=5;render()},
+ evnew:d=>{if(edit)evDlg(null,d.d);else toast('Zum Eintragen oben auf „Bearbeiten“ schalten')},
+ evedit:d=>{if(edit)evDlg(d.id)},
+ evdel:d=>{const e=S.events.find(x=>x.id==d.id);if(e)ask(`den Termin „${e.title||e.type}“`,()=>{S.events=S.events.filter(x=>x.id!=d.id)})},
+ evmatch:d=>{if(!edit){toast('Zum Eintragen oben auf „Bearbeiten“ schalten');return}
+  const e=S.events.find(x=>x.id==d.id);if(!e)return;
+  F=newF();F.date=e.date;F.opp=e.opp||'';F.type=['Scrim','Prime League','Training'].includes(e.type)?e.type:'Scrim';editId=null;tab=0;render();scrollTo(0,0);toast('Match zum Termin vorbereitet')},
+ evsave:d=>{
+  const g=i=>{const e=$('#'+i);return e?e.value.trim():''},date=g('ev_d');
+  if(!/^\d{4}-\d\d-\d\d$/.test(date)){toast('Bitte ein Datum wählen');return}
+  const type=g('ev_ty'),opp=g('ev_o').slice(0,80);let title=g('ev_t').slice(0,120);
+  if(!title)title=opp?`${type} vs. ${opp}`:type;
+  const base={time:g('ev_h'),type,title,opp,note:g('ev_n').slice(0,1000)};
+  if(d.id){const e=S.events.find(x=>x.id==d.id);if(e)Object.assign(e,normE({...e,...base,date}))}
+  else{const n=Math.max(1,Math.min(12,+g('ev_r')||1));for(let k=0;k<n;k++)S.events.push(normE({id:uid(),...base,date:addDays(date,7*k)}))}
+  $('#md').classList.remove('on');calInit();cal.sel=date;const n=isoD(date);cal.y=n.getFullYear();cal.m=n.getMonth();
+  persist();render();toast(d.id?'Termin gespeichert':'Termin eingetragen')}
+});
+
+/* ================================================================
+   Zorp: Figur, Flug, Gespräch
+   ================================================================ */
+function zorpSvg(id){
+ const lights=[22,45,68,90,112,135,158].map(a=>{const r=a*Math.PI/180;return `<circle cx="${(60+46*Math.cos(r)).toFixed(1)}" cy="${(78+10.5*Math.sin(r)).toFixed(1)}" r="2.1"/>`}).join('');
+ return `<svg class="zorp m-happy" viewBox="0 0 120 120" role="img" aria-label="Zorp, der Coach"><defs>
+  <linearGradient id="zb${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6ECFF"/><stop offset=".5" stop-color="#97A4D6"/><stop offset="1" stop-color="#4C5788"/></linearGradient>
+  <linearGradient id="zu${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A6699"/><stop offset="1" stop-color="#262C52"/></linearGradient>
+  <linearGradient id="zf${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".4" stop-color="#FFA24C"/><stop offset="1" stop-color="#FF5470" stop-opacity="0"/></linearGradient>
+  <radialGradient id="zd${id}" cx=".38" cy=".22" r=".95"><stop offset="0" stop-color="#EAF8FF" stop-opacity=".62"/><stop offset=".55" stop-color="#A9C0FF" stop-opacity=".2"/><stop offset="1" stop-color="#8FADFF" stop-opacity=".12"/></radialGradient>
+  <radialGradient id="zs${id}" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#A6FFD9"/><stop offset=".6" stop-color="#34F5A2"/><stop offset="1" stop-color="#14B876"/></radialGradient>
+  <radialGradient id="zg${id}"><stop offset="0" stop-color="#8FADFF" stop-opacity=".55"/><stop offset="1" stop-color="#8FADFF" stop-opacity="0"/></radialGradient></defs>
+  <g class="zin">
+   <g class="jets"><path class="jet" d="M17 84 L21 104 L25 84Z" fill="url(#zf${id})"/><path class="jet" d="M95 84 L99 104 L103 84Z" fill="url(#zf${id})"/></g>
+   <g class="flv"><g class="flame"><path d="M53 96 Q60 126 67 96Z" fill="url(#zf${id})"/><path d="M56.5 96 Q60 112 63.5 96Z" fill="#FFF6D2" opacity=".95"/></g></g>
+   <ellipse class="glow" cx="60" cy="96" rx="34" ry="7" fill="url(#zg${id})"/>
+   <g class="antw"><line x1="60" y1="40" x2="60" y2="8" stroke="#B6C0E6" stroke-width="2" stroke-linecap="round"/><circle class="bulb" cx="60" cy="6" r="4" fill="#FFC857"/><circle cx="58.7" cy="4.8" r="1.2" fill="#fff" opacity=".8"/></g>
+   <g class="head">
+    <path d="M38.5 50 Q31 52 32 60 Q38 58 40 55Z" fill="#14B876"/><path d="M81.5 50 Q89 52 88 60 Q82 58 80 55Z" fill="#14B876"/>
+    <ellipse cx="60" cy="55" rx="22" ry="19" fill="url(#zs${id})"/>
+    <ellipse cx="52" cy="44" rx="8" ry="3.6" fill="#fff" opacity=".28" transform="rotate(-22 52 44)"/>
+    <g class="eyew"><g class="eye"><ellipse cx="50.5" cy="55" rx="7.4" ry="6.3" fill="#0B1020" transform="rotate(-14 50.5 55)"/><g class="pupil"><circle cx="50.5" cy="55" r="3.5" fill="#8DF2FF"/><circle cx="50.5" cy="55" r="1.7" fill="#0B1020"/></g><circle cx="48.2" cy="52.4" r="1.6" fill="#fff"/></g></g>
+    <g class="eyew"><g class="eye"><ellipse cx="69.5" cy="55" rx="7.4" ry="6.3" fill="#0B1020" transform="rotate(14 69.5 55)"/><g class="pupil"><circle cx="69.5" cy="55" r="3.5" fill="#8DF2FF"/><circle cx="69.5" cy="55" r="1.7" fill="#0B1020"/></g><circle cx="67.2" cy="52.4" r="1.6" fill="#fff"/></g></g>
+    <path class="br brl" d="M43.5 46 Q50.5 42.2 57 46" fill="none" stroke="#0B6B45" stroke-width="1.9" stroke-linecap="round"/>
+    <path class="br brr" d="M63 46 Q69.5 42.2 76.5 46" fill="none" stroke="#0B6B45" stroke-width="1.9" stroke-linecap="round"/>
+    <ellipse cx="42.5" cy="63.5" rx="4" ry="2.4" fill="#FF7AA8" opacity=".38"/><ellipse cx="77.5" cy="63.5" rx="4" ry="2.4" fill="#FF7AA8" opacity=".38"/>
+    <path class="mo mo-smile" d="M53 64.5 Q60 70.5 67 64.5" fill="none" stroke="#0B1020" stroke-width="1.9" stroke-linecap="round"/>
+    <g class="mo mo-open"><path d="M53.5 63.5 Q60 74 66.5 63.5Z" fill="#0B1020"/><ellipse cx="60" cy="68.6" rx="2.8" ry="1.5" fill="#FF7AA8"/></g>
+    <ellipse class="mo mo-o" cx="60" cy="66.5" rx="3" ry="3.7" fill="#0B1020"/>
+    <path class="mo mo-flat" d="M54.5 66.5 L65.5 66.5" stroke="#0B1020" stroke-width="1.9" stroke-linecap="round"/>
+    <path class="mo mo-sad" d="M54 69 Q60 63.5 66 69" fill="none" stroke="#0B1020" stroke-width="1.9" stroke-linecap="round"/>
+    <path class="mo mo-z" d="M55 65.5 Q60 67.5 65 65.5" fill="none" stroke="#0B1020" stroke-width="1.7" stroke-linecap="round"/>
+   </g>
+   <g class="thk"><circle cx="90" cy="30" r="1.8"/><circle cx="96" cy="23" r="2.4"/><circle cx="104" cy="14" r="3.2"/></g>
+   <g class="zzz"><text x="86" y="30" font-size="11" font-weight="700">z</text><text x="94" y="21" font-size="9" font-weight="700">z</text><text x="100" y="13" font-size="7" font-weight="700">z</text></g>
+   <g class="wow"><path d="M20 28 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/><path d="M98 22 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z"/><path d="M100 50 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z"/></g>
+   <path d="M24 76 C24 -2 96 -2 96 76Z" fill="url(#zd${id})" stroke="#CFE0FF" stroke-width="1.6"/>
+   <path d="M33 58 C35 38 46 26 60 23" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>
+   <path d="M86 40 C88 46 88 52 87 57" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>
+   <ellipse cx="60" cy="79" rx="52" ry="14.5" fill="url(#zb${id})" stroke="#EAF0FF" stroke-width="1.2"/>
+   <ellipse cx="60" cy="74.5" rx="42" ry="6.5" fill="#fff" opacity=".17"/>
+   <path d="M10 81 Q60 100 110 81" fill="none" stroke="#38417A" stroke-width="1.3" opacity=".7"/>
+   <path d="M30 89 Q60 106 90 89 Q60 95 30 89Z" fill="url(#zu${id})"/>
+   <rect x="52.5" y="92" width="15" height="5.5" rx="2.7" fill="#232949"/>
+   <g class="lt" fill="#FFC857">${lights}</g>
+   <g class="hand hl"><ellipse cx="22" cy="73" rx="5.4" ry="4.2" fill="#22D68F"/><circle cx="18.2" cy="71.4" r="1.8" fill="#22D68F"/><circle cx="19.6" cy="68.6" r="1.7" fill="#22D68F"/><circle cx="23" cy="67.6" r="1.6" fill="#22D68F"/></g>
+   <g class="hand hr"><ellipse cx="98" cy="73" rx="5.4" ry="4.2" fill="#22D68F"/><circle cx="101.8" cy="71.4" r="1.8" fill="#22D68F"/><circle cx="100.4" cy="68.6" r="1.7" fill="#22D68F"/><circle cx="97" cy="67.6" r="1.6" fill="#22D68F"/></g>
+  </g></svg>`}
+
+const ZS=104;
+const Z={x:0,y:0,vx:0,vy:0,rot:0,fl:1,mode:'idle',path:[],speed:7,done:null,raf:0,last:0,drag:null,custom:false,prev:null,docked:false,sleep:false,tm:0,placed:false,act:Date.now(),tc:0};
+let ZSC=(()=>{try{return localStorage.getItem('lolZsc')||'5w'}catch(e){return'5w'}})(),ZQ=(()=>{try{return localStorage.getItem('lolZq')=='1'}catch(e){return false}})(),ZCTX={};
+const zsvg=()=>$$('svg.zorp'),zmax=()=>({x:Math.max(0,innerWidth-ZS),y:Math.max(0,innerHeight-ZS)});
+const zclamp=(x,y)=>{const m=zmax();return[Math.max(0,Math.min(m.x,x)),Math.max(0,Math.min(m.y,y))]};
+const zrm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function zHomePos(){
+ let s=null;try{s=JSON.parse(localStorage.getItem('lolZpos')||'null')}catch(e){}
+ const m=zmax();
+ if(s&&typeof s.x=='number'&&typeof s.y=='number'){Z.custom=true;return zclamp(s.x*m.x,s.y*m.y)}
+ Z.custom=false;return zclamp(innerWidth-ZS-12,innerHeight-ZS-12-(document.querySelector('.actionbar')?66:0))}
+function zApply(){
+ const w=$('#zw');if(!w)return;
+ w.style.transform=`translate3d(${Z.x.toFixed(1)}px,${Z.y.toFixed(1)}px,0)`;
+ zsvg().forEach(e=>{e.style.setProperty('--rot',Z.rot.toFixed(1)+'deg');e.style.setProperty('--fl',Z.fl.toFixed(2))});
+ if($('#zbub').classList.contains('on'))zBubPos()}
+function zBubPos(){const b=$('#zbub');b.classList.toggle('below',Z.y<120);b.classList.toggle('lft',Z.x<190);b.classList.toggle('rgt',Z.x>innerWidth-ZS-190&&Z.x>=190)}
+function zStart(){if(!Z.raf){Z.last=0;Z.raf=requestAnimationFrame(zLoop)}}
+function zTrail(){
+ const t=$('#ztrail');if(!t||t.childElementCount>36)return;
+ const s=Math.hypot(Z.vx,Z.vy)||1,i=document.createElement('i');
+ i.className='zp';
+ i.style.left=(Z.x+ZS/2+(Math.random()-.5)*26-Z.vx*2).toFixed(0)+'px';
+ i.style.top=(Z.y+ZS*.78+(Math.random()-.5)*14-Z.vy*2).toFixed(0)+'px';
+ i.style.setProperty('--dx',(-Z.vx/s*(14+Math.random()*26)).toFixed(0)+'px');i.style.setProperty('--dy',(-Z.vy/s*(14+Math.random()*26)+8).toFixed(0)+'px');
+ i.style.setProperty('--c',['#FFC857','#8FADFF','#34F5A2','#FF8A4C'][Math.floor(Math.random()*4)]);
+ i.onanimationend=()=>i.remove();t.appendChild(i)}
+function zLoop(ts){
+ Z.raf=0;
+ const dt=Math.min(3,(ts-(Z.last||ts))/16.67||1);Z.last=ts;
+ const px=Z.x,py=Z.y,m=zmax();
+ if(Z.mode=='drag'){
+  const d=Z.drag,k=1-Math.pow(.7,dt),c=zclamp(d.px-d.ox,d.py-d.oy);
+  Z.x+=(c[0]-Z.x)*k;Z.y+=(c[1]-Z.y)*k;
+  Z.vx=Z.vx*.6+((Z.x-px)/dt)*.4;Z.vy=Z.vy*.6+((Z.y-py)/dt)*.4}
+ else if(Z.mode=='glide'){
+  Z.x+=Z.vx*dt;Z.y+=Z.vy*dt;const f=Math.pow(.955,dt);Z.vx*=f;Z.vy*=f;
+  if(Z.x<0){Z.x=0;Z.vx=Math.abs(Z.vx)*.55}else if(Z.x>m.x){Z.x=m.x;Z.vx=-Math.abs(Z.vx)*.55}
+  if(Z.y<0){Z.y=0;Z.vy=Math.abs(Z.vy)*.55}else if(Z.y>m.y){Z.y=m.y;Z.vy=-Math.abs(Z.vy)*.55}
+  if(Math.hypot(Z.vx,Z.vy)<.45){Z.vx=Z.vy=0;zFinish()}}
+ else if(Z.mode=='fly'){
+  const t=Z.path[0];
+  if(!t)zFinish();
+  else{
+   const dx=t.x-Z.x,dy=t.y-Z.y,d=Math.hypot(dx,dy)||1,last=Z.path.length==1;
+   let ms=Z.speed;if(last&&d<150)ms=Math.max(.7,Z.speed*d/150);
+   const k=1-Math.pow(.93,dt);
+   Z.vx+=(dx/d*ms-Z.vx)*k;Z.vy+=(dy/d*ms-Z.vy)*k;Z.x+=Z.vx*dt;Z.y+=Z.vy*dt;
+   if(d<(last?2.5:(t.r||60))){
+    if(last){Z.x=t.x;Z.y=t.y;Z.vx=Z.vy=0;zFinish()}
+    else{if(t.warp){Z.x=t.warp.x;Z.y=t.warp.y}Z.path.shift()}}}}
+ else{Z.vx*=.8;Z.vy*=.8}
+ const sp=Math.hypot(Z.vx,Z.vy);
+ Z.rot+=(Math.max(-28,Math.min(28,Z.vx*3.2))-Z.rot)*Math.min(1,.2*dt);
+ Z.fl+=((1+Math.min(1.7,sp*.15))-Z.fl)*Math.min(1,.2*dt);
+ zsvg().forEach(s=>s.classList.toggle('fly',sp>2.6||Z.mode=='drag'));
+ if(sp>3.2&&(Z.tc=(Z.tc+1)%2)==0)zTrail();
+ zApply();
+ if(Z.mode!='idle'||Math.abs(Z.rot)>.25||Z.fl>1.02||sp>.2)Z.raf=requestAnimationFrame(zLoop);
+ else{Z.rot=0;Z.fl=1;zApply();zsvg().forEach(s=>s.classList.remove('fly'))}}
+function zFinish(){
+ const f=Z.done;Z.done=null;Z.mode='idle';Z.path=[];Z.vx=Z.vy=0;
+ $('#zw').classList.remove('drag');
+ const m=zmax();if(Z.x<0||Z.y<0||Z.x>m.x||Z.y>m.y){[Z.x,Z.y]=zclamp(Z.x,Z.y)}
+ if(f)f()}
+function zFly(path,speed,done){
+ if(zrm()){const l=path[path.length-1];[Z.x,Z.y]=zclamp(l.x,l.y);Z.mode='idle';zApply();if(done)done();return}
+ Z.mode='fly';Z.path=path;Z.speed=speed;Z.done=done||null;zStart()}
+const zGoto=(x,y,speed,done)=>{const c=zclamp(x,y);zFly([{x:c[0],y:c[1]}],speed,done)};
+function zSave(){const m=zmax();try{localStorage.setItem('lolZpos',JSON.stringify({x:m.x?Z.x/m.x:1,y:m.y?Z.y/m.y:1}))}catch(e){}Z.custom=true}
+function zSettle(){
+ if(Z.mode!='idle'||Z.docked||Z.drag)return;
+ const h=zHomePos();
+ if(!Z.placed){Z.placed=true;Z.x=h[0];Z.y=h[1];zApply();return}
+ if(Math.hypot(h[0]-Z.x,h[1]-Z.y)>4)zGoto(h[0],h[1],5)}
+/* Stimmung und Sprechblase */
+let zmt=0,ztt=0,zbt=0;
+function zMood(m,ms){
+ zsvg().forEach(s=>{[...s.classList].filter(c=>c.startsWith('m-')).forEach(c=>s.classList.remove(c));s.classList.add('m-'+m)});
+ clearTimeout(zmt);if(ms)zmt=setTimeout(()=>zMood(Z.sleep?'sleep':'happy'),ms)}
+function zTalk(ms){zsvg().forEach(s=>s.classList.add('talk'));clearTimeout(ztt);ztt=setTimeout(()=>zsvg().forEach(s=>s.classList.remove('talk')),ms)}
+function zSay(t,ms=4600){const b=$('#zbub');b.textContent=t;b.classList.add('on');zBubPos();clearTimeout(zbt);zbt=setTimeout(()=>b.classList.remove('on'),ms);zTalk(Math.min(ms,1600))}
+const zpick=a=>a[Math.floor(Math.random()*a.length)];
+/* Ziehen mit der linken Maustaste */
+{const fab=$('#fab');
+ fab.addEventListener('pointerdown',e=>{
+  if(e.pointerType=='mouse'&&e.button!==0)return;
+  try{fab.setPointerCapture(e.pointerId)}catch(x){}
+  Z.drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,px:e.clientX,py:e.clientY,ox:e.clientX-Z.x,oy:e.clientY-Z.y,moved:false}});
+ fab.addEventListener('pointermove',e=>{
+  const d=Z.drag;if(!d||d.id!=e.pointerId)return;
+  d.px=e.clientX;d.py=e.clientY;
+  if(!d.moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>6){
+   d.moved=true;Z.mode='drag';Z.path=[];Z.done=null;Z.docked=false;Z.prev=null;
+   d.ox=e.clientX-Z.x;d.oy=e.clientY-Z.y;
+   $('#zw').classList.add('drag');$('#zbub').classList.remove('on');
+   zMood('wow',650);zStart()}});
+ const up=e=>{
+  const d=Z.drag;if(!d||d.id!=e.pointerId)return;Z.drag=null;
+  try{fab.releasePointerCapture(e.pointerId)}catch(x){}
+  if(!d.moved){if(e.type=='pointerup')zToggleChat();return}
+  const s=Math.hypot(Z.vx,Z.vy);if(s>40){Z.vx*=40/s;Z.vy*=40/s}
+  Z.mode='glide';Z.done=()=>{zSave();zMood('happy');if(!zHint()){}};
+  zMood('happy');zStart()};
+ fab.addEventListener('pointerup',up);fab.addEventListener('pointercancel',up);
+ fab.addEventListener('click',e=>{if(e.detail===0)zToggleChat()});
+ fab.addEventListener('dragstart',e=>e.preventDefault());
+ fab.addEventListener('keydown',e=>{
+  const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(k&&e.shiftKey){e.preventDefault();zGoto(Z.x+k[0]*90,Z.y+k[1]*90,6,zSave)}})}
+function zHint(){try{if(localStorage.getItem('lolZh'))return true;localStorage.setItem('lolZh','1')}catch(e){}zSay('Wheee! Du kannst mich überall hinfliegen lassen.',3800);return false}
+/* Chat an- und abdocken */
+function zToggleChat(){
+ const c=$('#chat'),open=!c.classList.contains('on');
+ c.classList.toggle('on',open);
+ if(open){
+  if(!Z.docked)Z.prev=[Z.x,Z.y];
+  $('#zbub').classList.remove('on');zIntro();zDock();zMood('happy');setTimeout(()=>{const i=$('#cin');if(i)i.focus()},60)}
+ else{Z.docked=false;const p=Z.prev;Z.prev=null;if(p)zGoto(p[0],p[1],7);else zSettle()}}
+function zDock(){
+ const r=$('#chat').getBoundingClientRect();
+ Z.docked=true;zGoto(Math.min(zmax().x,r.right-ZS-60),Math.max(2,r.top-ZS+10),9)}
+/* Zufällige Rundflüge */
+const ZFLY=['Wuuusch!','Kurze Runde drehen!','Ich kontrolliere nur schnell den Luftraum.','Achtung, Alien im Anflug!','Beinahe wäre ich in eure Drake-Grube gefallen.','Mein Antrieb braucht Auslauf.'];
+function zCanFly(){
+ const a=document.activeElement;
+ return !ZQ&&!zrm()&&document.visibilityState=='visible'&&Z.mode=='idle'&&!Z.sleep&&!Z.docked&&!Z.drag&&!$('#chat').classList.contains('on')&&!$('#lg').classList.contains('on')&&!$('#pk').classList.contains('on')&&!$('#md').classList.contains('on')&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
+function zTour(){
+ const W=innerWidth,m=zmax(),rnd=(a,b)=>a+Math.random()*(b-a),home={x:Z.x,y:Z.y},k=Math.floor(Math.random()*3);
+ let path;
+ if(k==0)path=[{x:rnd(0,m.x),y:rnd(0,m.y*.6),r:70},{x:rnd(0,m.x),y:rnd(m.y*.2,m.y*.8),r:70},{x:rnd(0,m.x),y:rnd(0,m.y*.7),r:70},home];
+ else if(k==1){const left=Z.x<W/2,y1=rnd(40,m.y*.7),y2=rnd(40,m.y*.7);
+  path=[{x:left?-ZS-30:W+30,y:y1,r:20,warp:{x:left?W+30:-ZS-30,y:y2}},{x:rnd(W*.2,Math.max(W*.3,m.x*.7)),y:rnd(60,Math.max(80,m.y*.6)),r:60},home]}
+ else path=[{x:rnd(0,m.x),y:m.y,r:60},{x:rnd(0,m.x),y:rnd(0,m.y*.3),r:70},home];
+ zMood('happy');
+ if(Math.random()<.45)zSay(zpick(ZFLY),2600);
+ zFly(path,rnd(6.5,9.5),()=>zMood('happy'))}
+function zSchedule(first){clearTimeout(Z.tm);Z.tm=setTimeout(()=>{if(zCanFly()){zTour();if(Math.random()<.35)setTimeout(()=>{if(zCanFly()&&Z.mode=='idle'){const t=zTip();if(t)zSay(t,5200)}},9000)}zSchedule()},(first?28000:60000)+Math.random()*60000)}
+/* Schlaf */
+function zActivity(){
+ Z.act=Date.now();
+ if(Z.sleep){Z.sleep=false;zMood('wow',900)}}
+['pointermove','keydown','pointerdown','wheel','touchstart'].forEach(ev=>addEventListener(ev,zActivity,{passive:true}));
+setInterval(()=>{if(!Z.sleep&&Date.now()-Z.act>150000&&Z.mode=='idle'&&!$('#chat').classList.contains('on')){Z.sleep=true;zMood('sleep')}},10000);
+/* Augen folgen der Maus */
 document.addEventListener('mousemove',e=>{
- $$('svg.zorp').forEach(s=>{
-  const r=s.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/200)*1.9;
+ zsvg().forEach(s=>{
+  const r=s.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/220)*2.3;
   s.style.setProperty('--px',(dx/d*k).toFixed(2)+'px');s.style.setProperty('--py',(dy/d*k).toFixed(2)+'px')})});
+addEventListener('resize',()=>{if(Z.mode=='idle'&&!Z.docked){const h=zHomePos();Z.x=h[0];Z.y=h[1];zApply()}else if(Z.mode=='idle'){zDock()}});
+
+/* ================================================================
+   Gehirn: versteht Fragen, rechnet mit den Teamdaten
+   ================================================================ */
+const zn=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 .:\/-]+/g,' ').replace(/\s+/g,' ').trim();
+const monday=iso=>addDays(iso,-((isoD(iso).getDay()+6)%7));
+const zvd=x=>/^\d{4}-\d\d-\d\d$/.test(x.date||'');
+function zScope(qn){
+ const t=today();let m;
+ const win=(label,from,to)=>{const len=dayDiff(from,to)+1,pf=addDays(from,-len),pt=addDays(from,-1);
+  const f=(a,x,y)=>a.filter(z=>zvd(z)&&z.date>=x&&z.date<=y);
+  return{label,pick:a=>f(a,from,to),prevPick:a=>f(a,pf,pt)}};
+ if(/\b(alles|alle spiele|alle matches|allen spielen|allen matches|allen partien|insgesamt|gesamt|seit anfang|komplett|allzeit|all time|jemals)\b/.test(qn))return{label:'alle Spiele',pick:a=>a.slice(),all:true};
+ if(m=qn.match(/letzte[nrms]? (\d+) (spiele|matches|games|partien|runden)/)){const n=Math.max(1,+m[1]);return{label:`letzte ${n} Spiele`,pick:a=>byDate(a).slice(-n),prevPick:a=>byDate(a).slice(-2*n,-n)}}
+ if(m=qn.match(/(?:letzte[nrms]?|vergangene[nrms]?|vorigen?|seit)\s*(\d+)\s*(woche|wochen|tag|tage|tagen|monat|monate|monaten)/)){
+  const n=Math.max(1,+m[1]),u=m[2].startsWith('w')?7:m[2].startsWith('t')?1:30,days=n*u;
+  return win(`letzte ${n} ${m[2].startsWith('w')?(n==1?'Woche':'Wochen'):m[2].startsWith('t')?(n==1?'Tag':'Tage'):(n==1?'Monat':'Monate')}`,addDays(t,-days+1),t)}
+ if(/\bheute\b/.test(qn))return win('heute',t,t);
+ if(/\bgestern\b/.test(qn))return win('gestern',addDays(t,-1),addDays(t,-1));
+ if(/(diese[rn]?|aktuelle[rn]?) woche/.test(qn))return win('diese Woche',monday(t),t);
+ if(/(letzte[rn]?|vergangene[rn]?|vorige[rn]?) woche/.test(qn)){const mo=monday(t);return win('letzte Woche',addDays(mo,-7),addDays(mo,-1))}
+ if(/(diese[nm]?|aktuelle[nm]?) monat/.test(qn))return win('diesen Monat',t.slice(0,8)+'01',t);
+ if(/(letzte[nm]?|vergangene[nm]?) monat/.test(qn)){const d=isoD(t.slice(0,8)+'01');d.setDate(0);const e=ld(d);return win('letzten Monat',e.slice(0,8)+'01',e)}
+ if(m=qn.match(/seit (\d{1,2})\.(\d{1,2})\.?(\d{4})?/)){const y=m[3]||t.slice(0,4),f=`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;if(/^\d{4}-\d\d-\d\d$/.test(f)&&f<=t)return win('seit '+fmtDate(f),f,t)}
+ if(ZSC=='all')return{label:'alle Spiele',pick:a=>a.slice(),all:true,def:true};
+ if(ZSC=='10g')return{label:'letzte 10 Spiele',pick:a=>byDate(a).slice(-10),prevPick:a=>byDate(a).slice(-20,-10),def:true};
+ return Object.assign(win('letzte 5 Wochen',addDays(t,-34),t),{def:true})}
+function zEnts(q,qn){
+ const toks=qn.split(' ').filter(Boolean),tk=toks.map(t=>t.replace(/[^a-z0-9]/g,''));
+ const names=[...new Set([...PLAYERS,...formerList().map(f=>f.name),...Object.keys(S.pools)])];
+ const players=[];
+ names.forEach(n=>{const k=zn(n).replace(/[^a-z0-9]/g,'');if(k&&tk.some(t=>t==k||t==k+'s')&&!players.includes(n))players.push(n)});
+ const R=[[0,/\b(top|toplaner|toplane)\b/],[1,/\b(jungle|jungler|jgl|dschungel)\b/],[2,/\b(mid|midlane|midlaner|mitte)\b/],[3,/\b(adc|bot|botlane|botlaner)\b/],[4,/\b(supp|support|supporter|sup)\b/]];
+ const roles=R.filter(r=>r[1].test(qn)).map(r=>r[0]);
+ const champs=[];
+ const dataNames=new Map();S.matches.forEach(m=>{m.own.forEach(x=>x.c&&dataNames.set(nk(x.c),x.c));m.enemy.forEach(e=>e&&dataNames.set(nk(e),e))});
+ for(let i=0;i<tk.length;i++){
+  for(let l=3;l>=1;l--){
+   if(i+l>tk.length)continue;
+   const k=tk.slice(i,i+l).join('');if(!k||(k.length<3&&!(k=='vi'&&/\bVi\b/.test(q))))continue;
+   const c=IDX.get(k),nm=c?c.name:dataNames.get(k);
+   if(nm){if(!champs.includes(nm))champs.push(nm);i+=l-1;break}}}
+ const opps=[...new Set(S.matches.map(m=>m.opp).filter(o=>o&&zn(o).length>=3))].filter(o=>qn.includes(zn(o))).sort((a,b)=>b.length-a.length);
+ let comp=S.compTypes.filter(c=>qn.includes(zn(c))).sort((a,b)=>b.length-a.length)[0]||'';
+ if(!comp&&/\bcomp/.test(qn)){comp=S.compTypes.find(c=>zn(c).split(' ').some(w=>w.length>=4&&toks.includes(w)))||''}
+ return{players,roles,champs,opp:opps[0]||'',comp}}
+/* Formatierer */
+const zRec=a=>{const r=rec(a),w=wr(a);return r.n?`<b class="${w>=50?'W':'L'}">${w}%</b> <span class="mu">(${r.w}–${r.l})</span>`:'–'};
+const zList=items=>`<ul class="zl">${items.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const zTab=(head,rows)=>`<table class="zt"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const zChip=(l,q)=>`<button class="chip zc" data-a="cq" data-q="${esc(q)}">${esc(l)}</button>`;
+const zGo=(l,i)=>`<button class="chip zc go" data-a="go" data-i="${i}">${esc(l)} ›</button>`;
+const zChips=a=>`<div class="zcs">${a.join('')}</div>`;
+const zK=a=>`<div class="zk">${a.map(([v,l,c])=>`<div><b class="num ${c||''}">${v}</b><span>${l}</span></div>`).join('')}</div>`;
+const zForm=a=>`<div class="zf">${byDate(a).slice(-10).map(m=>`<i class="fd ${m.result}" title="${esc(fmtDate(m.date))}">${m.result}</i>`).join('')}</div>`;
+const zN=(n,s,p)=>`${n} ${n==1?s:p}`;
+const zSc=(sc,a)=>`<span class="zsc">Zeitraum: ${esc(sc.label)} · ${zN(a.length,'Spiel','Spiele')}</span>`;
+const zNm=n=>esc(chName(n));
+function zEmpty(sc,what){
+ const all=byDate(S.matches),last=all[all.length-1];
+ return {h:`${what||'Für'} <b>${esc(sc.label)}</b> habe ich kein Match gefunden.${last?` Das letzte Match ist vom <b>${esc(fmtDate(last.date))}</b>.`:' Es sind noch keine Matches eingetragen.'}${!sc.all&&S.matches.length?' Soll ich auf alle Spiele schauen?':''}`+(S.matches.length?zChips([zChip('Alle Spiele','Wie lief es insgesamt?'),zGo('Historie',1)]):zChips([zGo('Match eintragen',0)])),mood:'think'}}
+/* Teilauswertungen */
+function zOverview(sc){
+ const a=sc.pick(S.matches),R=rec(a);
+ if(!R.n)return zEmpty(sc);
+ const sk=streaks(a),L=[];
+ const pv=sc.prevPick?sc.prevPick(S.matches):[];
+ if(pv.length>=2){const d=wr(a)-wr(pv);L.push(`Davor (${zN(pv.length,'Spiel','Spiele')}): ${wr(pv)}% Winrate, ${Math.abs(d)<3?'ungefähr gleich':d>0?`ihr seid <b class="W">+${d} Punkte</b> besser`:`ihr seid <b class="L">${Math.abs(d)} Punkte</b> schlechter`}.`)}
+ if(sk.cur>=2)L.push(`Aktuelle Serie: <b class="${sk.curR}">${zN(sk.cur,sk.curR=='W'?'Sieg':'Niederlage',sk.curR=='W'?'Siege':'Niederlagen')} in Folge</b>.`);
+ const bl=a.filter(m=>m.side=='blue'),rd=a.filter(m=>m.side=='red');
+ if(bl.length&&rd.length)L.push(`Blue Side ${wr(bl)}% (${bl.length}), Red Side ${wr(rd)}% (${rd.length}).`);
+ const ty=Object.entries(grp(a,m=>m.type));if(ty.length>1)L.push(ty.map(([k,x])=>`${esc(k)} ${wr(x)}% (${x.length})`).join(' · '));
+ const st=a.filter(m=>m.stars);if(st.length)L.push(`Ø Teamwertung ${avg(st.map(m=>m.stars)).toFixed(1)} von 5 Sternen.`);
+ const wc=a.filter(m=>m.comp),ex=wc.filter(m=>m.executed),ne=wc.filter(m=>!m.executed);
+ if(ex.length>=2&&ne.length>=2)L.push(`Comp umgesetzt: ${wr(ex)}% Winrate, nicht umgesetzt: ${wr(ne)}%.`);
+ if(R.n<5)L.push('<span class="mu">Das sind noch wenige Spiele, nehmt die Prozente mit Vorsicht.</span>');
+ const w=wr(a);
+ return{h:`<b>Bilanz</b> ${zSc(sc,a)}${zK([[R.n,'Spiele'],[w+'%','Winrate',w>=50?'W':'L'],[`${R.w}–${R.l}`,'Siege–Niederlagen']])}${zForm(a)}${zList(L)}${zChips([zChip('Was fällt dir auf?','Was fällt dir auf?'),zGo('Analyse öffnen',2)])}`,mood:w>=60?'happy':w<40?'sad':'happy'}}
+function zFindings(a){
+ const base=wr(a),n=a.length,bad=[],chance=[],good=[];
+ tagStats(a,'neg').forEach(x=>{if(x.n>=2&&x.d<=-10)bad.push({s:x.n*Math.abs(x.d),t:`Fehler „${esc(x.t)}“ in ${zN(x.n,'Spiel','Spielen')}, dabei nur <b class="L">${x.w}%</b> Winrate (${x.d} Punkte).`,f:`Fehler vermeiden: ${x.t}`})});
+ tagStats(a,'pos').forEach(x=>{if(x.n>=2&&x.d>=10)good.push({s:x.n*x.d,t:`„${esc(x.t)}“ (${x.n}×) bringt <b class="W">${x.w}%</b> Winrate (+${x.d} Punkte).`})});
+ ['early','mid','late'].forEach(p=>{
+  const P=p[0].toUpperCase()+p.slice(1),l=a.filter(m=>m.phases[p]=='L'),w=a.filter(m=>m.phases[p]=='W');
+  if(l.length>=3&&wr(l)<=35)bad.push({s:l.length*(base-wr(l))/2,t:`${P} verloren: ${zN(l.length,'mal','mal')}, dann gewinnt ihr nur <b class="L">${wr(l)}%</b>.`,f:`${P}-Phase stabilisieren`});
+  if(w.length>=3&&wr(w)>=70)good.push({s:w.length*(wr(w)-base)/2,t:`Gewinnt ihr ${P}, liegt die Winrate bei <b class="W">${wr(w)}%</b>.`})});
+ [['First Blood',m=>m.obj.fb],['First Tower',m=>m.obj.ft],['First Drake',m=>m.obj.firstDrake=='us'],['Herald',m=>m.obj.herald>=1],['Baron',m=>m.obj.barons>=1],['3+ Voidgrubs',m=>m.obj.grubs>=3],['Drachen-Soul',m=>m.obj.drakes>=4]].forEach(([l,f])=>{
+  const y=a.filter(f),o=a.filter(m=>!f(m));
+  if(y.length>=3&&o.length>=3&&wr(y)-wr(o)>=25)chance.push({s:(wr(y)-wr(o))*Math.min(y.length,o.length)/3,t:`<b>${l}</b> ist euer Hebel: mit ${wr(y)}% Winrate, ohne nur ${wr(o)}%.`,f:`${l} priorisieren`})});
+ Object.entries(grp(a,m=>m.comp)).forEach(([c,x])=>{
+  if(x.length>=3&&wr(x)<=35)bad.push({s:x.length*(base-wr(x))/2,t:`Comp „${esc(c)}“: nur <b class="L">${wr(x)}%</b> in ${zN(x.length,'Spiel','Spielen')}.`,f:`Comp „${c}“ überdenken oder sauberer ansetzen`});
+  if(x.length>=3&&wr(x)>=70)good.push({s:x.length*(wr(x)-base)/2,t:`Comp „${esc(c)}“ läuft: <b class="W">${wr(x)}%</b> in ${zN(x.length,'Spiel','Spielen')}.`})});
+ const wc=a.filter(m=>m.comp),ex=wc.filter(m=>m.executed),ne=wc.filter(m=>!m.executed);
+ if(ex.length>=3&&ne.length>=3&&wr(ex)-wr(ne)>=20)chance.push({s:(wr(ex)-wr(ne))*2,t:`Wenn ihr die Comp <b>umsetzt</b>, gewinnt ihr ${wr(ex)}%, sonst ${wr(ne)}%.`,f:'Die geplante Comp konsequent umsetzen'});
+ const bl=a.filter(m=>m.side=='blue'),rd=a.filter(m=>m.side=='red');
+ if(bl.length>=3&&rd.length>=3&&Math.abs(wr(bl)-wr(rd))>=25){const bw=wr(bl)>wr(rd);bad.push({s:Math.abs(wr(bl)-wr(rd))/2,t:`Seitenunterschied: ${bw?'Red':'Blue'} Side nur <b class="L">${bw?wr(rd):wr(bl)}%</b>, ${bw?'Blue':'Red'} ${bw?wr(bl):wr(rd)}%.`,f:`Draft auf ${bw?'Red':'Blue'} Side überarbeiten`})}
+ const en={};a.forEach(m=>m.enemy.forEach(e=>{if(e){const f=find(e),k=f?f.id:e;(en[k]=en[k]||{c:e,a:[]}).a.push(m)}}));
+ Object.values(en).filter(x=>x.a.length>=2&&wr(x.a)<=25).sort((x,y)=>y.a.length-x.a.length).slice(0,2).forEach(x=>bad.push({s:x.a.length*(base-wr(x.a))/2,t:`Gegen <b>${zNm(x.c)}</b> habt ihr nur ${wr(x.a)}% (${zN(x.a.length,'Spiel','Spiele')}).`,f:`Plan gegen ${chName(x.c)} erarbeiten`}));
+ matchups(a).filter(x=>rec(x.a).l>=2&&rec(x.a).w==0).slice(0,2).forEach(x=>bad.push({s:rec(x.a).l*12,t:`${ROLES[x.i]}: ${zNm(x.c)} gegen ${zNm(x.e)} ging ${rec(x.a).l}× verloren, nie gewonnen.`,f:`${ROLES[x.i]}-Matchup ${chName(x.c)} gegen ${chName(x.e)} besprechen`}));
+ ROLES.forEach((r,i)=>{const d=a.filter(m=>m.own[i].lane),l=d.filter(m=>m.own[i].lane=='L');if(d.length>=4&&l.length/d.length>=.5)bad.push({s:l.length*10,t:`<b>${r}</b>: in ${Math.round(100*l.length/d.length)}% der Spiele verliert ihr die Lane (▼).`,f:`${r}-Lanephase verbessern`})});
+ const PS=playerStats(a),vm=Object.values(PS).filter(p=>p.vsMin&&p.m.length>=3),tv=avg(vm.map(p=>p.vsSum/p.vsMin));
+ if(tv)vm.forEach(p=>{const v=p.vsSum/p.vsMin;if(v<tv*.7&&PLAYERS.includes(p.name))bad.push({s:20,t:`<b>${esc(p.name)}</b> hat deutlich weniger Vision: ${v.toFixed(2)}/Min, Team Ø ${tv.toFixed(2)}.`,f:`Mehr Vision: ${p.name}`})});
+ const sk=streaks(a);
+ if(sk.curR=='L'&&sk.cur>=3)bad.push({s:30,t:`Ihr habt gerade <b class="L">${sk.cur} Niederlagen</b> in Folge.`,f:'Reset: gemeinsame Auswertung der letzten Niederlagen'});
+ if(sk.curR=='W'&&sk.cur>=3)good.push({s:30,t:`Aktuelle Serie: <b class="W">${sk.cur} Siege</b> in Folge.`});
+ const so=l=>l.sort((x,y)=>y.s-x.s);
+ return{bad:so(bad),chance:so(chance),good:so(good),n}}
+function zInsights(sc){
+ let a=sc.pick(S.matches),note='';
+ if(a.length<4&&!sc.all){const all=S.matches;if(all.length>a.length&&all.length>=4){note=`<span class="mu">Im Zeitraum „${esc(sc.label)}“ gibt es nur ${zN(a.length,'Spiel','Spiele')}, deshalb schaue ich auf alle ${all.length}.</span>`;a=all;sc={label:'alle Spiele',all:true}}}
+ if(a.length<4)return{h:`Dafür brauche ich mindestens <b>4 Matches</b>. Ihr habt ${zN(a.length,'Spiel','Spiele')} im Zeitraum. Je mehr Details ihr eintragt (Phasen, Tags, Objectives), desto genauer werde ich.${zChips([zGo('Match eintragen',0)])}`,mood:'think'};
+ const f=zFindings(a),L=[];
+ let h=`<b>Das fällt mir auf</b> ${zSc(sc,a)}${note?'<br>'+note:''}`;
+ if(f.bad.length)h+=`<div class="zh">Baustellen</div>`+zList(f.bad.slice(0,3).map(x=>x.t));
+ if(f.chance.length)h+=`<div class="zh">Hebel</div>`+zList(f.chance.slice(0,2).map(x=>x.t));
+ if(f.good.length)h+=`<div class="zh">Stärken</div>`+zList(f.good.slice(0,2).map(x=>x.t));
+ if(!f.bad.length&&!f.chance.length&&!f.good.length)h+=`<p>Noch nichts Auffälliges. Entweder läuft es ausgeglichen, oder es fehlen Details wie Tags, Spielphasen und Objectives.</p>`;
+ const foc=(f.bad[0]||f.chance[0]||{}).f;
+ h+=zChips([...(foc?[`<button class="chip zc on" data-a="zfocus" data-f="${esc(foc)}">Als Wochen-Fokus: ${esc(foc.length>34?foc.slice(0,32)+'…':foc)}</button>`]:[]),zGo('Analyse öffnen',2)]);
+ return{h,mood:f.bad.length>f.good.length+f.chance.length?'think':'happy'}}
+function zPlayer(name,sc){
+ const a=sc.pick(S.matches),PS=playerStats(a),p=PS[name],cur=PLAYERS.includes(name);
+ if(!p){
+  const all=playerStats(S.matches)[name];
+  return{h:`Von <b>${esc(name)}</b> habe ich in <b>${esc(sc.label)}</b> keine Spiele.${all?` Insgesamt sind es ${zN(all.m.length,'Spiel','Spiele')} mit ${wr(all.m)}% Winrate.`:''}${cur?'':' Die Person ist nicht mehr im aktuellen Team, die Statistik bleibt aber gespeichert.'}${zChips([zChip('Alle Spiele von '+name,`Wie spielt ${name} insgesamt?`),zGo('Team',6)])}`,mood:'think'}}
+ const i=p.role,vsm=p.vsMin?p.vsSum/p.vsMin:null,top=Object.entries(p.ch).sort((x,y)=>y[1].length-x[1].length||wr(y[1])-wr(x[1])).slice(0,4);
+ const tv=avg(Object.values(PS).filter(q=>q.vsMin).map(q=>q.vsSum/q.vsMin)),L=[];
+ if(top.length)L.push(`Meistgespielt: ${top.map(([c,x])=>`${zNm(c)} ${zRec(x)}`).join(', ')}.`);
+ if(vsm!=null&&tv)L.push(`Vision: <b>${vsm.toFixed(2)}</b> pro Minute (Team Ø ${tv.toFixed(2)}).`);else if(p.vs.length)L.push(`Ø Vision Score: <b>${avg(p.vs).toFixed(0)}</b>.`);
+ if(p.gold.length)L.push(`Ø Gold: <b>${fmtGold(Math.round(avg(p.gold)))}</b>${p.gMin?` (${Math.round(p.gSum/p.gMin)} Gold/Min)`:''}.`);
+ const lw=(p.lane.W||[]).length,ld=(p.lane.D||[]).length,ll=(p.lane.L||[]).length;
+ if(lw+ld+ll>=2)L.push(`Lane-Gefühl: ▲ ${lw} · ● ${ld} · ▼ ${ll}.`);
+ const pv=sc.prevPick?playerStats(sc.prevPick(S.matches))[name]:null;
+ if(pv&&pv.m.length>=2)L.push(`Davor: ${wr(pv.m)}% in ${zN(pv.m.length,'Spiel','Spielen')}.`);
+ const pool=S.pools[name]||{},ps=['S','A','B'].map(t=>(pool[t]||[]).length?`${t}: ${pool[t].map(zNm).join(', ')}`:'').filter(Boolean);
+ if(ps.length)L.push(`Pool: ${ps.join(' · ')}.`);
+ if(!cur)L.push('<span class="mu">Ehemaliger Spieler, die Statistik bleibt gespeichert.</span>');
+ return{h:`<b>${esc(name)}</b> · ${ROLES[i]}${SUB[i]==name?' (Sub)':''} ${zSc(sc,a)}${zK([[p.m.length,'Spiele'],[wr(p.m)+'%','Winrate',wr(p.m)>=50?'W':'L'],[vsm!=null?vsm.toFixed(2):p.vs.length?avg(p.vs).toFixed(0):'–',vsm!=null?'Vision/Min':'Ø Vision']])}${zList(L)}${zChips([zGo('Analyse',2),zGo('Pool',3)])}`,mood:wr(p.m)>=50?'happy':'think'}}
+function zRank(sc,qn){
+ const a=sc.pick(S.matches),PS=playerStats(a),cur=PLAYERS.filter(n=>PS[n]&&PS[n].m.length>=1);
+ if(!cur.length)return zEmpty(sc);
+ let key='wr',lab='Winrate';
+ if(/vision|ward|sicht/.test(qn)){key='vis';lab='Vision pro Minute'}else if(/gold|farm|cs/.test(qn)){key='gold';lab='Gold pro Minute'}else if(/meiste|spiele|aktiv|oft/.test(qn)&&!/gewinn|winrate/.test(qn)){key='n';lab='Spiele'}
+ const val=n=>{const p=PS[n];return key=='vis'?(p.vsMin?p.vsSum/p.vsMin:null):key=='gold'?(p.gMin?p.gSum/p.gMin:null):key=='n'?p.m.length:wr(p.m)};
+ let rows=cur.map(n=>({n,v:val(n),g:PS[n].m.length})).filter(x=>x.v!=null);
+ if(key=='wr')rows=rows.filter(x=>x.g>=2);
+ if(!rows.length)return{h:`Dafür fehlen mir Daten in <b>${esc(sc.label)}</b>.${key=='vis'?' Trage den Vision Score und die Spieldauer ein.':key=='gold'?' Trage Gold und die Spieldauer ein.':' Ein Spieler braucht mindestens 2 Spiele.'}`,mood:'think'};
+ const worst=/schlecht|schwach|wenigste|letzte|niedrig|nachhol|verbesser/.test(qn);
+ rows.sort((x,y)=>worst?x.v-y.v:y.v-x.v);
+ const fv=v=>key=='vis'?v.toFixed(2):key=='gold'?Math.round(v)+'':key=='n'?v+'':v+'%';
+ return{h:`<b>${worst?'Schwächste':'Beste'} ${lab}</b> ${zSc(sc,a)}${zTab(['Platz','Spieler',lab,'Spiele'],rows.map((x,i)=>[i+1,esc(x.n),`<b class="num">${fv(x.v)}</b>`,x.g]))}<span class="mu">Rangliste ohne Wertung der Person. Nur ein Hinweis, wo etwas zu besprechen ist.</span>`,mood:'happy'}}
+function zChamp(c,sc,player){
+ const a=sc.pick(S.matches),ours=[],enemy=[],pl={};
+ a.forEach(m=>{m.own.forEach((x,i)=>{if(x.c&&nk(x.c)==nk(c)&&(!player||pname(x,i)==player)){ours.push(m);(pl[pname(x,i)]=pl[pname(x,i)]||[]).push(m)}});if(!player&&m.enemy.some(e=>e&&nk(e)==nk(c)))enemy.push(m)});
+ if(!ours.length&&!enemy.length){
+  const all=S.matches.filter(m=>m.own.some(x=>x.c&&nk(x.c)==nk(c))||m.enemy.some(e=>e&&nk(e)==nk(c)));
+  return{h:`<b>${zNm(c)}</b> kommt in <b>${esc(sc.label)}</b> nicht vor.${all.length?` Insgesamt gibt es ${zN(all.length,'Spiel','Spiele')} mit ihm.`:' In euren Matches habe ich ihn noch nie gesehen.'}${(()=>{const o=Object.keys(S.pools).filter(p=>['S','A','B'].some(t=>(S.pools[p][t]||[]).some(x=>nk(x)==nk(c))));return o.length?` Im Pool von ${o.map(esc).join(', ')}.`:''})()}`,mood:'think'}}
+ const L=[];
+ if(ours.length){
+  const pls=Object.entries(pl).sort((x,y)=>y[1].length-x[1].length);
+  if(!player&&pls.length)L.push(`Gespielt von ${pls.map(([n,x])=>`${esc(n)} (${x.length}×, ${wr(x)}%)`).join(', ')}.`);
+  const vs={};ours.forEach(m=>m.own.forEach((x,i)=>{if(nk(x.c)==nk(c)&&m.enemy[i])(vs[m.enemy[i]]=vs[m.enemy[i]]||[]).push(m)}));
+  const ve=Object.entries(vs).sort((x,y)=>y[1].length-x[1].length).slice(0,4);
+  if(ve.length)L.push(`Gegen: ${ve.map(([e,x])=>`${zNm(e)} ${zRec(x)}`).join(', ')}.`);
+  const cs=Object.entries(grp(ours,m=>m.comp)).sort((x,y)=>y[1].length-x[1].length)[0];if(cs&&cs[1].length>=2)L.push(`Meist in „${esc(cs[0])}“ (${zRec(cs[1])}).`)}
+ if(enemy.length)L.push(`Gegnerisch ${zN(enemy.length,'mal','mal')} gesehen, eure Bilanz dagegen ${zRec(enemy)}.`);
+ return{h:`${champ_(c)} <b>${zNm(c)}</b>${player?' · '+esc(player):''} ${zSc(sc,a)}${ours.length?zK([[ours.length,'Spiele mit uns'],[wr(ours)+'%','Winrate',wr(ours)>=50?'W':'L']]):''}${zList(L)}`,mood:ours.length&&wr(ours)>=50?'happy':'think'}}
+const champ_=c=>`<span class="zch">${champ(c,34)}</span>`;
+function zMatchup(c1,c2,sc){
+ const a=sc.pick(S.matches),hit=[];
+ [[c1,c2],[c2,c1]].forEach(([o,e])=>a.forEach(m=>m.own.forEach((x,i)=>{if(x.c&&nk(x.c)==nk(o)&&m.enemy[i]&&nk(m.enemy[i])==nk(e))hit.push({m,i,o,e})})));
+ if(!hit.length)return{h:`${zNm(c1)} gegen ${zNm(c2)} hatten wir in <b>${esc(sc.label)}</b> nie in derselben Lane.`,mood:'think'};
+ const x=hit[0];
+ return{h:`<b>${zNm(x.o)} gegen ${zNm(x.e)}</b> ${zSc(sc,hit.map(h=>h.m))}<p>Bilanz: ${zRec(hit.map(h=>h.m))}</p>${zList(byDate(hit.map(h=>h.m)).slice(-4).reverse().map(m=>`${esc(fmtDate(m.date))}: <b class="${m.result}">${m.result=='W'?'Sieg':'Niederlage'}</b>${m.opp?' gegen '+esc(m.opp):''}`))}`,mood:'happy'}}
+function zOpp(o,sc){
+ const a=(sc.def||sc.all?S.matches:sc.pick(S.matches)).filter(m=>zn(m.opp)==zn(o));
+ if(!a.length)return{h:`Gegen <b>${esc(o)}</b> habe ich keine Spiele gefunden.`,mood:'think'};
+ return{h:`<b>Gegen ${esc(o)}</b> · alle Spiele${zK([[a.length,'Spiele'],[wr(a)+'%','Winrate',wr(a)>=50?'W':'L']])}${zList(byDate(a).slice(-5).reverse().map(m=>`${esc(fmtDate(m.date))}: <b class="${m.result}">${m.result=='W'?'Sieg':'Niederlage'}</b> (${esc(m.type)}${m.comp?', '+esc(m.comp):''})`))}`,mood:'happy'}}
+function zOpps(sc){
+ const a=sc.pick(S.matches).filter(m=>m.opp),g=Object.entries(grp(a,m=>m.opp)).sort((x,y)=>y[1].length-x[1].length).slice(0,8);
+ if(!g.length)return zEmpty(sc,'Gegnerteams in');
+ return{h:`<b>Gegnerteams</b> ${zSc(sc,a)}${zTab(['Team','Spiele','Bilanz'],g.map(([k,x])=>[esc(k),x.length,zRec(x)]))}`,mood:'happy'}}
+function zComp(comp,sc){
+ const a=sc.pick(S.matches);
+ if(comp){
+  const x=a.filter(m=>m.comp==comp);
+  if(!x.length)return{h:`„${esc(comp)}“ habt ihr in <b>${esc(sc.label)}</b> nicht gespielt.`,mood:'think'};
+  const ex=x.filter(m=>m.executed),ne=x.filter(m=>!m.executed),L=[];
+  if(ex.length&&ne.length)L.push(`Umgesetzt: ${zRec(ex)}, nicht umgesetzt: ${zRec(ne)}.`);
+  const ch={};x.forEach(m=>m.own.forEach(o=>{if(o.c)(ch[o.c]=ch[o.c]||[]).push(m)}));
+  const tc=Object.entries(ch).sort((p,q)=>q[1].length-p[1].length).slice(0,4);
+  if(tc.length)L.push(`Häufige Champions: ${tc.map(([c,y])=>`${zNm(c)} (${y.length}×)`).join(', ')}.`);
+  return{h:`<b>${esc(comp)}</b> ${zSc(sc,x)}${zK([[x.length,'Spiele'],[wr(x)+'%','Winrate',wr(x)>=50?'W':'L']])}${zList(L)}`,mood:'happy'}}
+ const g=Object.entries(grp(a,m=>m.comp)).sort((p,q)=>q[1].length-p[1].length);
+ if(!g.length)return zEmpty(sc,'Comp-Daten in');
+ return{h:`<b>Comps</b> ${zSc(sc,a)}${zTab(['Comp','Spiele','Bilanz'],g.map(([k,x])=>[esc(k),x.length,zRec(x)]))}${zChips([zGo('Analyse',2)])}`,mood:'happy'}}
+function zPhase(sc){
+ const a=sc.pick(S.matches);if(!a.length)return zEmpty(sc);
+ const rows=['early','mid','late'].map(p=>{const c=s=>a.filter(m=>m.phases[p]==s);return[p[0].toUpperCase()+p.slice(1),...['W','D','L'].map(s=>c(s).length?`${wr(c(s))}% <span class="mu">(${c(s).length})</span>`:'–')]});
+ const f=zFindings(a),ph=f.bad.find(x=>/verloren: /.test(x.t));
+ return{h:`<b>Spielphasen</b> ${zSc(sc,a)}<p>Eure Winrate, wenn die Phase …</p>${zTab(['Phase','gewonnen','ausgeglichen','verloren'],rows)}${ph?`<p>${ph.t}</p>`:'<p class="mu">Wenn ihr bei mehr Matches die Phasen einträgt, zeige ich euch hier die schwächste.</p>'}`,mood:'happy'}}
+const ZOBJ=[['First Blood',m=>m.obj.fb,/first ?blood|fb\b|blut/],['First Tower',m=>m.obj.ft,/first ?tower|erster turm/],['First Drake',m=>m.obj.firstDrake=='us',/first ?drake|erster dra/],['Herald',m=>m.obj.herald>=1,/herald|herold/],['Baron',m=>m.obj.barons>=1,/baron|nashor/],['3+ Voidgrubs',m=>m.obj.grubs>=3,/grub|void|made|larve/],['Soul (4+ Drakes)',m=>m.obj.drakes>=4,/soul|seele|drake|drache|dragon/],['Elder Dragon',m=>m.obj.elder,/elder/]];
+function zObj(sc,qn){
+ const a=sc.pick(S.matches);if(!a.length)return zEmpty(sc);
+ let sel=ZOBJ.filter(o=>o[2].test(qn));if(!sel.length)sel=ZOBJ;
+ const rows=sel.map(([l,f])=>{const y=a.filter(f),n=a.filter(m=>!f(m));return[l,y.length?zRec(y)+` <span class="mu">${y.length}×</span>`:'–',n.length?zRec(n):'–']});
+ const best=sel.map(([l,f])=>{const y=a.filter(f),n=a.filter(m=>!f(m));return{l,d:y.length>=2&&n.length>=2?wr(y)-wr(n):null}}).filter(x=>x.d!=null).sort((p,q)=>q.d-p.d)[0];
+ return{h:`<b>Objectives</b> ${zSc(sc,a)}${zTab(['Objective','Mit','Ohne'],rows)}${best&&best.d>=10?`<p>Größter Unterschied: <b>${best.l}</b> (${best.d} Punkte).</p>`:''}`,mood:'happy'}}
+function zTags(sc){
+ const a=sc.pick(S.matches);if(!a.length)return zEmpty(sc);
+ const n=tagStats(a,'neg').slice(0,4),p=tagStats(a,'pos').slice(0,4);
+ if(!n.length&&!p.length)return{h:`In <b>${esc(sc.label)}</b> wurden keine Tags vergeben. Tags machen die Analyse deutlich besser.${zChips([zGo('Match eintragen',0)])}`,mood:'think'};
+ const row=x=>[esc(x.t),x.n,`${x.w}%`,`<b class="${x.d>=0?'W':'L'}">${x.d>=0?'+':''}${x.d}</b>`];
+ return{h:`<b>Tags</b> ${zSc(sc,a)}${p.length?`<div class="zh">Stärken</div>${zTab(['Tag','Spiele','Winrate','Wirkung'],p.map(row))}`:''}${n.length?`<div class="zh">Fehler</div>${zTab(['Tag','Spiele','Winrate','Wirkung'],n.map(row))}`:''}`,mood:'happy'}}
+function zSide(sc){
+ const a=sc.pick(S.matches);if(!a.length)return zEmpty(sc);
+ const bl=a.filter(m=>m.side=='blue'),rd=a.filter(m=>m.side=='red');
+ return{h:`<b>Seiten</b> ${zSc(sc,a)}${zTab(['Seite','Spiele','Bilanz'],[['Blue Side',bl.length,zRec(bl)],['Red Side',rd.length,zRec(rd)]])}`,mood:'happy'}}
+function zTime(sc){
+ const a=sc.pick(S.matches).filter(m=>num(m.dur));if(!a.length)return{h:`Zur Spieldauer habe ich in <b>${esc(sc.label)}</b> keine Daten. Trage die Minuten beim Match ein.`,mood:'think'};
+ const w=a.filter(m=>m.result=='W'),l=a.filter(m=>m.result=='L'),f=x=>x.length?Math.round(avg(x.map(m=>+m.dur)))+' Min':'–';
+ return{h:`<b>Spieldauer</b> ${zSc(sc,a)}${zTab(['','Ø Dauer'],[['Alle',f(a)],['Siege',f(w)],['Niederlagen',f(l)]])}`,mood:'happy'}}
+function zLast(sc,e){
+ let a=byDate(S.matches);if(e&&e.opp)a=a.filter(m=>zn(m.opp)==zn(e.opp));
+ const m=a[a.length-1];
+ if(!m)return{h:'Ich habe noch kein Match gefunden.',mood:'think'};
+ const ph=['early','mid','late'].filter(p=>m.phases[p]).map(p=>`${p[0].toUpperCase()+p.slice(1)} ${PHN[m.phases[p]].toLowerCase()}`).join(', ');
+ return{h:`<b>Letztes Match</b>: <b class="${m.result}">${m.result=='W'?'Sieg':'Niederlage'}</b>${m.opp?' gegen '+esc(m.opp):''} am ${esc(fmtDate(m.date))} (${esc(m.type)}, ${m.side=='blue'?'Blue':'Red'} Side${m.dur?', '+m.dur+' Min':''})
+  <div class="zlu">${m.own.map((x,i)=>`<div title="${ROLES[i]}: ${esc(pname(x,i))}">${champ(x.c,34)}<span>${esc(pname(x,i))}</span></div>`).join('')}</div>
+  ${zList([m.comp?`Comp: ${esc(m.comp)}${m.executed?' (umgesetzt)':''}`:'',ph?`Phasen: ${ph}.`:'',m.stars?`Teamwertung: ${m.stars} von 5 Sternen.`:'',m.neg.length?`Fehler: ${m.neg.map(esc).join(', ')}.`:'',m.pos.length?`Gut: ${m.pos.map(esc).join(', ')}.`:'',m.note?`Notiz: ${esc(m.note)}`:''].filter(Boolean))}`,mood:m.result=='W'?'happy':'sad'}}
+function zMatchList(sc){
+ const a=byDate(sc.pick(S.matches)).reverse();if(!a.length)return zEmpty(sc);
+ return{h:`<b>Matches</b> ${zSc(sc,a)}${zTab(['Datum','Ergebnis','Gegner'],a.slice(0,8).map(m=>[esc(fmtDate(m.date)),`<b class="${m.result}">${m.result=='W'?'Sieg':'Niederl.'}</b>`,esc(m.opp||'–')+(m.comp?` <span class="mu">${esc(m.comp)}</span>`:'')]))}${a.length>8?`<span class="mu">… und ${a.length-8} weitere.</span>`:''}${zChips([zGo('Historie öffnen',1)])}`,mood:'happy'}}
+function zCal(qn){
+ const t=today();let from=t,to=null,label='Nächste Termine',ty=null;
+ if(/\bheute\b/.test(qn)){to=t;label='Heute'}
+ else if(/uebermorgen/.test(qn)){from=to=addDays(t,2);label='Übermorgen'}
+ else if(/\bmorgen\b/.test(qn)){from=to=addDays(t,1);label='Morgen'}
+ else if(/diese woche|woche/.test(qn)){to=addDays(monday(t),6);label='Diese Woche'}
+ else if(/monat/.test(qn)){to=ld(new Date(new Date().getFullYear(),new Date().getMonth()+1,0));label='Diesen Monat'}
+ if(/scrim/.test(qn))ty='Scrim';else if(/prime/.test(qn))ty='Prime League';else if(/training/.test(qn))ty='Training';else if(/besprech/.test(qn))ty='Besprechung';
+ const L=S.events.filter(e=>e.date>=from&&(!to||e.date<=to)&&(!ty||e.type==ty)).sort(evSort).slice(0,6);
+ if(!L.length)return{h:`<b>${label}${ty?' · '+ty:''}</b>: kein Termin eingetragen.${zChips([zGo('Kalender öffnen',5)])}${edit?'':'<span class="mu">Zum Eintragen oben auf „Bearbeiten“ schalten.</span>'}`,mood:'think'};
+ return{h:`<b>${label}${ty?' · '+ty:''}</b>${zList(L.map(e=>`<b>${esc(relDay(e.date))}</b>${e.time?' um '+esc(e.time):''}: ${esc(e.title||e.type)} <span class="mu">${esc(e.type)}${e.opp&&(e.title||'').indexOf(e.opp)<0?' · '+esc(e.opp):''}</span>${e.note?`<br><span class="mu">${esc(e.note)}</span>`:''}`))}${zChips([zGo('Kalender öffnen',5)])}`,mood:'happy'}}
+function zRoster(){
+ const fl=formerList(),PS=playerStats(S.matches);
+ const L=ROLES.map((r,i)=>`<b>${r}</b>: ${esc(MAIN[i])}${SUB[i]?` <span class="mu">· Sub ${esc(SUB[i])}</span>`:''}`);
+ return{h:`<b>Aktuelles Team</b>${zList(L)}${fl.length?`<div class="zh">Ehemalig</div>${zList(fl.slice(0,6).map(f=>`${esc(f.name)}${f.role>=0?' ('+ROLES[f.role]+')':''}: ${f.m.length?zN(f.m.length,'Spiel','Spiele')+', '+wr(f.m)+'%':'nur Pool gespeichert'}`))}`:''}${zChips([zGo('Team öffnen',6)])}`,mood:'happy'}}
+function zPoolQ(e,qn){
+ const L=[];
+ if(e.comp&&FIT[e.comp]){
+  ROLES.forEach((r,i)=>{const items=[MAIN[i],...(SUB[i]?[SUB[i]]:[])].flatMap(p=>['S','A','B'].flatMap(t=>((S.pools[p]||{})[t]||[]).filter(c=>fits(c,e.comp)).map(c=>`${zNm(c)} (${esc(p)}, ${t})`)));L.push(`<b>${r}</b>: ${items.length?items.join(', '):'<span class="mu">nichts im Pool</span>'}`)});
+  return{h:`<b>Pool für ${esc(e.comp)}</b>${zList(L)}<span class="mu">Passende Klassen: ${FIT[e.comp].join(', ')}.</span>${zChips([zGo('Pool öffnen',3)])}`,mood:'happy'}}
+ if(e.players.length||e.roles.length){
+  const names=e.players.length?e.players:e.roles.map(i=>MAIN[i]);
+  names.forEach(n=>{const p=S.pools[n]||{},t=['S','A','B'].map(k=>(p[k]||[]).length?`<b>${k}</b>: ${p[k].map(zNm).join(', ')}`:'').filter(Boolean);L.push(`<b>${esc(n)}</b>: ${t.length?t.join(' · '):'<span class="mu">noch kein Pool eingetragen</span>'}`)});
+  return{h:`<b>Champion-Pool</b>${zList(L)}${zChips([zGo('Pool öffnen',3)])}`,mood:'happy'}}
+ if(e.champs.length){
+  const c=e.champs[0],own=Object.keys(S.pools).filter(p=>['S','A','B'].some(t=>(S.pools[p][t]||[]).some(x=>nk(x)==nk(c))));
+  return{h:`<b>${zNm(c)}</b> ${own.length?`ist im Pool von ${own.map(p=>{const t=['S','A','B'].find(t=>(S.pools[p][t]||[]).some(x=>nk(x)==nk(c)));return `${esc(p)} (${t})`}).join(', ')}.`:'ist in keinem Pool eingetragen.'}`,mood:'happy'}}
+ return null}
+function zPatchQ(){
+ if(!P)loadPatch();
+ if(!P||P.loading&&!P.changes.length)return{h:'Ich lade gerade die Patchdaten. Frag in ein paar Sekunden noch einmal.',mood:'think'};
+ if(P.err)return{h:`Die Patchdaten konnten nicht geladen werden (offline oder blockiert).${zChips([zGo('Patch-Tab',4)])}`,mood:'sad'};
+ const ids=new Set();Object.values(S.pools).forEach(p=>['S','A','B'].forEach(t=>(p[t]||[]).forEach(c=>{const h=find(c);if(h)ids.add(h.id)})));
+ const mine=P.changes.filter(c=>ids.has(c.id));
+ return{h:`<b>Patch ${esc(P.riot)}</b>: ${mine.length?`${zN(mine.length,'Champion','Champions')} aus eurem Pool ${mine.length==1?'wurde':'wurden'} geändert.${zList(mine.slice(0,6).map(c=>`<b>${esc(c.name)}</b>: ${esc(c.diff.slice(0,2).join(', '))}`))}`:'Keiner eurer Pool-Champions wurde geändert.'}${zChips([zGo('Patch-Tab',4)])}`,mood:'happy'}}
+/* Wissen über das Tool */
+const ZHOW=[
+ {re:/(team|spieler|toplaner|jungler|midlaner|adc|supporter|kader|roster|\bsub\b|\bsubs\b).*(aender|wechsel|tausch|ersetz|neu|hinzu|entfern|ehemalig)|(aender|wechsel|tausch|ersetz|neuer|neue|neues).*(team|spieler|toplaner|jungler|midlaner|adc|supporter|kader|\bsub\b)|ehemalig|namen aender|name aender|ersatzspieler/,i:6,h:'<b>Team ändern</b>'+zList(['Tab <b>Team</b>, Bearbeiten einschalten, dann <b>Spieler wechseln</b> bei der Rolle.','Mit <b>Neuer Spieler</b> startet die Person bei 0. Die Statistik der alten Person bleibt gespeichert und steht bei den Ehemaligen.','Kommt jemand zurück, gebt einfach den Namen ein, dann zählt die alte Statistik wieder.','<b>Nur den Namen korrigieren</b> ändert den Namen rückwirkend, zum Beispiel bei Tippfehlern.'])},
+ {re:/(eintrag|anleg|erfass|speicher|erstell|hinzufueg).*(match|spiel|partie)|(match|spiel|partie).*(eintrag|anleg|erfass|speicher|erstell)|trage ich|neues match/,i:0,h:'<b>Match eintragen</b>'+zList(['Oben rechts <b>Bearbeiten</b> einschalten.','Tab <b>Match eintragen</b>: Ergebnis, Seite, Spielart und Gegner.','Pro Lane auf das Feld klicken und den Champion aus dem Bild auswählen, links euer Pick, rechts der Gegner. Dazu Vision Score, Gold und das Lane-Gefühl (▲ ● ▼).','Comp-Typ, Spielphasen, Objectives, Tags, Sterne und Notiz ergänzen.','Unten <b>Match speichern</b>. Alle im Team sehen es sofort.'])},
+ {re:/bearbeit|editier|freischalt|nur lesen|gesperrt|schreibschutz|korrigier|loesch|entfern|aender/,i:1,h:'<b>Bearbeiten und Löschen</b>'+zList(['Standardmäßig ist alles gesperrt („Nur Lesen“), damit nichts aus Versehen kaputtgeht.','Oben rechts auf den Schalter klicken, dann sind alle Eingaben frei.','In der <b>Historie</b> hat jedes Match die Knöpfe <b>Bearbeiten</b> und <b>Löschen</b>.','Vor jedem Löschen fragt das Tool noch einmal nach.'])},
+ {re:/historie|alte matches|matches suchen|filter|suchen/,i:1,h:'<b>Historie</b>'+zList(['Jedes Match mit den fünf Lanes, euren Champions und dem Gegner darunter.','Oben könnt ihr nach Gegner, Champion, Spieler oder Notiz suchen und nach Siegen, Niederlagen oder Seite filtern.','Mit „Mehr anzeigen“ lädt ihr ältere Matches nach.'])},
+ {re:/analyse|auswert|siegchance|win ?chance|rechner|statistik/,i:2,h:'<b>Analyse</b>'+zList(['<b>Entwicklung</b>: Winrate-Verlauf, Form und Serien.','<b>Comps</b>: Winrate je Comp-Typ und der Siegchance-Rechner, der nur eure eigenen Spiele nutzt.','<b>Spieler</b>: Winrate, Vision, Gold und Lieblings-Champions, auch für Subs und Ehemalige.','<b>Champions & Matchups</b>: Womit ihr gewinnt, welche Gegner schwer sind.','<b>Objectives</b>: Winrate mit und ohne Drake, Baron, Herald usw.','<b>Tags & Lane-Gefühl</b>: Welche Stärken und Fehler wirklich Spiele entscheiden.'])},
+ {re:/\bpool\b|planer|\btier\b|champion pool/,i:3,h:'<b>Pool & Comps</b>'+zList(['Pro Spieler S-, A- und B-Tier-Champions, mit dem <b>+</b> hinzufügen (im Bearbeiten-Modus).','Oben im <b>Comp-Planer</b> einen Comp-Typ wählen: passende Champions leuchten grün, den Rest blende ich aus.','Der <b>Pool-Code</b> ist ein Text, den ihr im Discord teilen und bei anderen wieder einlesen könnt.'])},
+ {re:/\btags?\b|comp.?typ|eigene comp/,i:0,h:'<b>Tags und Comp-Typen</b>'+zList(['Im Match-Formular legt ihr unter <b>Tags</b> eigene positive und negative Tags an.','Mit <b>Verwalten</b> könnt ihr sie umbenennen oder löschen, auch rückwirkend in alten Matches.','Eigene Comp-Typen fügt ihr beim Comp-Typ hinzu. Für eigene gibt es keine automatische Champion-Zuordnung im Planer.'])},
+ {re:/\bpatch|nerf|\bbuff/,i:4,h:'<b>Patch</b>'+zList(['Zeigt die aktuelle Version und alle geänderten Champions im Vergleich zum Vorpatch.','„Nur unser Team-Pool“ filtert auf eure Champions.','Die offiziellen Texte erreicht ihr über den Link oben.'])},
+ {re:/kalender|termin|erinnerung/,i:5,h:'<b>Kalender</b>'+zList(['Monatsansicht mit euren Terminen. Spiele, die ihr eingetragen habt, erscheinen als grüne und rote Punkte.','Im Bearbeiten-Modus: <b>Termin eintragen</b> (Scrim, Prime League, Training, Besprechung). Mit „Wiederholen“ legt ihr z. B. 8 Wochen Training auf einmal an.','Bei vergangenen Spielterminen gibt es <b>Match eintragen</b>, das übernimmt Datum, Gegner und Spielart.','Der nächste Termin steht oben in der Leiste neben dem Wochen-Fokus.'])},
+ {re:/backup|import|export|sicher|herunterladen|json|datensicherung/,i:null,h:'<b>Backup und Import</b>'+zList(['Im Menü <b>⋯</b> oben rechts: <b>JSON-Backup herunterladen</b> sichert alles (Matches, Pools, Tags, Termine, Team).','<b>Daten importieren</b> liest .json oder .html. Mit „Merge“ werden nur neue Matches angehängt, mit „Ersetzen“ wird alles überschrieben.','Macht regelmäßig ein Backup, die kostenlose Datenbank hat keine automatische Sicherung.'])},
+ {re:/\bsync|cloud|login|passwort|offline|synchron|einlogg|ausigg|ausloggen|server|datenbank|supabase/,i:null,h:'<b>Gemeinsame Daten</b>'+zList(['Alle im Team melden sich mit demselben Team-Zugang an und sehen dieselben Daten.','Änderungen werden nach kurzer Zeit gespeichert, alle 30 Sekunden holt das Tool Neues von den anderen.','Oben rechts zeigt der Punkt den Status. Über das Menü ⋯ geht „Jetzt aktualisieren“.','Die kostenlose Datenbank pausiert nach 7 Tagen ohne Nutzung, bei der ersten Anmeldung danach müsst ihr sie im Supabase-Dashboard wieder aktivieren.'])},
+ {re:/fokus/,i:null,h:'<b>Wochen-Fokus</b>'+zList(['Der Balken oben zeigt, woran das Team diese Woche arbeitet.','Im Bearbeiten-Modus tragt ihr den Text ein und speichert. „Neutral“ setzt ihn zurück.','Wenn du mich fragst „Was fällt dir auf?“, schlage ich dir einen passenden Fokus vor, den du mit einem Klick übernimmst.'])},
+ {re:/lane.?gefuehl|symbol|dreieck|sterne|teamleistung|bewertung|vision score/,i:0,h:'<b>Lane-Gefühl, Sterne und Werte</b>'+zList(['<b>▲ ● ▼</b>: Habt ihr die Lane gewonnen, ausgeglichen oder verloren? Das Gefühl zählt, auch wenn das Spiel anders ausging.','<b>Sterne</b>: Eure Gesamtbewertung der Teamleistung, 1 bis 5.','<b>Vision und Gold</b> werden pro Spieler ausgewertet, mit Spieldauer sogar pro Minute.'])},
+ {re:/zorp|fliegen|ziehen|dich bewegen|ausschalten|sprechblase/,i:null,h:'<b>Über mich</b>'+zList(['Ich bin Zorp. Klick auf mich zum Chatten.','Mit gedrückter linker Maustaste könnt ihr mich ziehen und loslassen, dann fliege ich weiter. Ich merke mir meinen Platz.','Ab und zu drehe ich eine Runde. Mit „Flüge: aus“ im Chat bin ich leise.','Ich bin <b>regelbasiert</b>, keine freie KI: Ich rechne mit euren Daten und erkläre das Tool. Für freie Fragen gibt es „Analyse für KI kopieren“.'])}];
+const ZEX=['Wie lief es in den letzten 5 Wochen?','Was fällt dir auf?','Wie spielt Susi?','Wer hat die beste Winrate?','Wie läuft es mit Ahri?','Wie steht es gegen Poke?','Wie sind unsere Phasen?','Mit oder ohne Baron?','Was steht diese Woche an?','Zeig mir die letzten 5 Spiele','Was ist unser größter Hebel?','Wer hat die meiste Vision?','Wie läuft die Red Side?','Wie ändere ich das Team?'];
+function zHelp(){return{h:`<b>Das kann ich</b>${zList(['<b>Bilanz</b> eines Zeitraums, Trends und Serien','<b>Spieler</b>, <b>Champions</b>, <b>Matchups</b>, <b>Gegnerteams</b> und <b>Comps</b>','<b>Phasen</b>, <b>Objectives</b>, <b>Tags</b>, Seiten und Spieldauer','<b>Auffälligkeiten</b> mit Trainingsvorschlag','<b>Termine</b>, Team, Pool und Patch','<b>Erklären</b>, wie das Tool funktioniert'])}Den <b>Zeitraum</b> lege ich unten fest (Standard: 5 Wochen). Oder du schreibst ihn in die Frage, zum Beispiel „letzte 3 Wochen“, „diese Woche“ oder „letzte 8 Spiele“.<br><span class="mu">Ich rechne nur mit euren Daten und bin keine freie KI. Für Freitext-Analysen nutzt „Analyse für KI kopieren“.</span>${zChips(ZEX.slice(0,5).map(q=>zChip(q,q)))}`,mood:'happy'}}
+const ZJOKES=['Warum nehmen Supports so gern Vision mit? Weil sie sonst nur Gold sehen, wenn es der Jungler vergisst.','Ein Alien auf der Rift: „Ich bin vom anderen Stern.“ Der Top: „Ich bin ab Minute 3 auch in einer anderen Welt.“','Was ist der Unterschied zwischen eurem ADC und einem Taschenrechner? Der Taschenrechner steht nie im Gebüsch.','Warum ist mein Raumschiff so schnell? Es hat keinen Flash, aber Antrieb.'];
+function zSmall(qn){
+ const w=re=>re.test(qn);
+ if(w(/^(hi|hallo|hey|moin|servus|huhu|yo|na|guten (tag|morgen|abend))\b/))return{h:`Hallo! ${(()=>{const e=nextEvent();return e&&dayDiff(today(),e.date)<=1?`Übrigens: <b>${esc(e.title||e.type)}</b> ${esc(relDay(e.date))}${e.time?' um '+esc(e.time):''}.`:'Was möchtest du wissen?'})()}${zChips([zChip('Wie lief es?','Wie lief es zuletzt?'),zChip('Was fällt dir auf?','Was fällt dir auf?'),zChip('Hilfe','Was kannst du?')])}`,mood:'wow',wave:1};
+ if(w(/\b(danke|dankeschoen|thx|thanks|merci|super|cool|nice|klasse|toll|perfekt|genial)\b/)&&qn.split(' ').length<=4)return{h:zpick(['Gern geschehen!','Immer wieder gern. Frag ruhig weiter.','Ehrensache, Erdling!']),mood:'happy'};
+ if(w(/(wer|was) bist du|stell dich vor|wie heisst du|wie heißt du/))return{h:`Ich bin <b>Zorp</b>, ein Alien-Coach aus einer fernen Galaxie, die nur aus Wards besteht. Ich lese eure Matches, rechne Muster aus und erkläre das Tool. Ich bin regelbasiert und keine freie KI, dafür kenne ich eure Daten.${zChips([zChip('Was kannst du?','Was kannst du?')])}`,mood:'happy'};
+ if(w(/\b(witz|joke|lustig|lach)\b/))return{h:zpick(ZJOKES),mood:'wow'};
+ if(w(/wie geht|alles gut bei dir|wie gehts/))return{h:'Mein Antrieb läuft rund, die Antenne ist frisch poliert. Und bei euch?',mood:'happy'};
+ return null}
+/* Hauptweiche */
+function zBrain(q){
+ const qn=zn(q),E=zEnts(q,qn),sc=zScope(qn),W=re=>re.test(qn);
+ const sm=zSmall(qn);if(sm)return sm;
+ const isHow=W(/\b(wie (trag\w*|leg\w*|aender\w*|bearbeit\w*|fueg\w*|kann|funktion\w*|geht|benutz\w*|nutz\w*|speicher\w*|import\w*|export\w*|wechsel\w*|erstell\w*|loesch\w*|sicher\w*|stell\w*|mach\w*|bekomm\w*|find\w*|seh\w*|oeffn\w*)|wo (finde|kann|sehe|ist|steht)|erklaer\w*|anleitung|was ist (der|die|das|ein|eine) (pool|kalender|patch|analyse|tab|fokus|comp|tag|team|wochen)|was bedeutet|was macht|was zeigt|wofuer|funktioniert|zeig mir wie)\b/);
+ if(!S.matches.length&&!W(/hilfe|kannst|erklaer|wie |wo |was ist|termin|kalender|team/)){return{h:`Ihr habt noch keine Matches eingetragen. Sobald es ein paar sind, kann ich Muster finden.${zChips([zGo('Match eintragen',0),zChip('Was kannst du?','Was kannst du?')])}`,mood:'think'}}
+ /* Folgefrage: „und Susi?“ */
+ const short=qn.split(' ').length<=5&&/^(und|was ist mit|wie sieht es (mit|bei)|und wie|dann|noch|auch)\b/.test(qn);
+ const ent=E.players.length||E.roles.length||E.champs.length||E.opp||E.comp;
+ if(short&&ent&&ZCTX.intent){const r=zDispatch(ZCTX.intent,q,qn,E,sc);if(r)return r}
+ if(W(/\b(was kannst du|hilfe|help|befehle|was kann ich fragen|was weisst du|funktionen)\b/))return zHelp();
+ /* Termine */
+ if(W(/\b(termin|termine|kalender|was steht (\w+ )?an|was ist geplant|geplant|wann (spielen|haben wir|ist|ist unser|steht)|naechste[rsn]? (scrim|prime|training|spiel|termin|match|besprechung)|wann naechste)/)&&!isHow&&!W(/eintragen/))return ZCTX.intent='cal',zCal(qn);
+ /* Team */
+ if(W(/\b(wer spielt|wer ist im team|aufstellung|kader|roster|ehemalig|fruehere|frueher dabei|wer sind wir|teammitglieder|mitglieder)\b/)&&!W(/aender|wechs|wie /))return ZCTX.intent='roster',zRoster();
+ /* Pool-Daten */
+ if(W(/\b(pool|tier|s-tier|a-tier|b-tier|kann gut|spielt gern|passt zu|passen zu|passende)\b/)&&ent&&!W(/\bwie (funktion|trage|fuege|lege)/)){const r=zPoolQ(E,qn);if(r)return ZCTX.intent='pool',r}
+ /* Anleitungen */
+ 
+ const only=qn.split(' ').length<=3;
+ if(isHow||only){
+  const top=ZHOW.find(t=>t.re.test(qn));
+  const dataQ=W(/\b(wie (lief|laeuft|spielt|spielen|war|waren|sind|ist unsere|ist die|ist der|steht es)|wer ist|wer hat)\b/)&&!W(/wie (funktion|trage|aender|lege|kann|ist das tool|geht)/);
+  if(top&&!(dataQ&&ent))return ZCTX.intent='how',{h:top.h+(top.i!=null?zChips([zGo('Zum Tab',top.i)]):''),mood:'happy'};
+ }
+ /* Daten */
+ if(W(/letzte[sr]? (spiel|match|game|partie)\b|zuletzt gespielt|neuestes? (spiel|match)|vorhin gespielt/))return ZCTX.intent='last',zLast(sc,E);
+ if(W(/(zeig|liste|auflist|welche|uebersicht).*(spiele|matches|games|partien)|was haben wir gespielt|alle (spiele|matches)\b/)&&!E.champs.length&&!W(/wer |wie lief/))return ZCTX.intent='list',zMatchList(sc);
+ return zDispatch(null,q,qn,E,sc)}
+function zDispatch(force,q,qn,E,sc){
+ const W=re=>re.test(qn),I=(k,f)=>{ZCTX.intent=k;return f()};
+ const go={
+  last:()=>zLast(sc,E),list:()=>zMatchList(sc),
+  matchup:()=>zMatchup(E.champs[0],E.champs[1],sc),
+  champ:()=>zChamp(E.champs[0],sc,E.players[0]||(E.roles.length?MAIN[E.roles[0]]:'')),
+  opp:()=>zOpp(E.opp,sc),opps:()=>zOpps(sc),
+  comp:()=>zComp(E.comp,sc),
+  rank:()=>zRank(sc,qn),
+  player:()=>zPlayer(E.players[0]||MAIN[E.roles[0]],sc),
+  phase:()=>zPhase(sc),obj:()=>zObj(sc,qn),tags:()=>zTags(sc),side:()=>zSide(sc),time:()=>zTime(sc),
+  over:()=>zOverview(sc),ins:()=>zInsights(sc),pool:()=>zPoolQ(E,qn)||zHelp(),
+  patch:()=>zPatchQ(),how:()=>zHelp()};
+ if(force&&go[force]){
+  if(force=='champ'&&!E.champs.length)return null;
+  if((force=='player')&&!(E.players.length||E.roles.length))return null;
+  if(force=='opp'&&!E.opp)return null;if(force=='comp'&&!E.comp)return null;
+  if(force=='pool'||force=='cal'||force=='roster'||force=='how')return null;
+  return I(force,go[force])}
+ if(E.champs.length>=2)return I('matchup',go.matchup);
+ if(E.champs.length==1)return I('champ',go.champ);
+ if(E.opp)return I('opp',go.opp);
+ if(W(/\b(gegen wen|gegnerteams?|gegner teams?|welche teams|wen haben wir gespielt)\b/))return I('opps',go.opps);
+ if(E.comp)return I('comp',go.comp);
+ if(W(/\bwer\b.*\b(beste[rn]?|schlechteste[rn]?|schwaechste[rn]?|meiste[rn]?|wenigste[rn]?|top|mehr|weniger|am (besten|meisten|wenigsten))\b|\b(rangliste|ranking|bester spieler|schlechtester spieler)\b|(beste|schlechteste|meiste|wenigste)[rn]? (vision|winrate|gold|spieler)/))return I('rank',go.rank);
+ if(E.players.length||E.roles.length)return I('player',go.player);
+ if(W(/\b(comp|comps|composition)\b/))return I('comp',go.comp);
+ if(W(/\b(phase|phasen|early|mid game|midgame|late|lategame|fruehphase|spaetphase|laning)\b/)&&!W(/\bmid\b.*lane/))return I('phase',go.phase);
+ if(W(/\b(objective|objectives|objektiv|drake|drachen|drache|dragon|baron|nashor|herald|herold|grub|grubs|void|turm|tuerme|tower|inhib|soul|elder|first blood|first tower|first drake)\b/))return I('obj',go.obj);
+ if(W(/\b(tag|tags|fehler|staerken|schwaechen)\b/)&&!W(/was faellt|auffaell/))return I('tags',go.tags);
+ if(W(/\b(blue|red|seite|seiten)\b/))return I('side',go.side);
+ if(W(/\b(dauer|wie lange|laenge|minuten|spieldauer)\b/))return I('time',go.time);
+ if(W(/\b(vision|ward|gold|farm)\b/))return I('rank',go.rank);
+ if(W(/\b(patch|patchnotes|nerf|nerfs|buff|buffs|geaendert)\b/))return I('patch',go.patch);
+ if(W(/faellt|auffaell|muster|problem|schwaech|staerke|verbesser|trainier|training|tipp|rat |ratschlag|fokus|woran|was sollen|hebel|baustelle|analysier|coach|besser machen|was tun|kritik/))return I('ins',go.ins);
+ if(W(/\b(wie lief|wie laeuft|lief|laeuft|bilanz|zusammenfassung|ueberblick|stand|winrate|form|status|trend|entwicklung|besser|schlechter|serie|siege|niederlagen|erfolg|ergebnis|ergebnisse|statistik|gewonnen|verloren|wie stehen wir|wie sind wir)\b/))return I('over',go.over);
+ return zUnknown()}
+function zUnknown(){
+ const ex=[...ZEX].sort(()=>Math.random()-.5).slice(0,4);
+ return{h:`Das habe ich nicht verstanden. Ich bin kein freier Chat, sondern rechne mit euren Daten. Frag mich zum Beispiel:${zChips(ex.map(q=>zChip(q,q)))}<span class="mu">Für alles andere hilft „Analyse für KI kopieren“.</span>`,mood:'think'}}
+function zTip(){
+ const o=[],ne=nextEvent();
+ if(ne&&dayDiff(today(),ne.date)<=1)o.push(`${ne.title||ne.type} ${relDay(ne.date)}${ne.time?' um '+ne.time:''}!`);
+ const a=zScope('').pick(S.matches);
+ if(a.length>=3){const sk=streaks(a);if(sk.curR=='W'&&sk.cur>=3)o.push(`${sk.cur} Siege in Folge. Weiter so!`);if(sk.curR=='L'&&sk.cur>=3)o.push(`${sk.cur} Niederlagen in Folge. Fragt mich nach Auffälligkeiten.`)}
+ const last=byDate(S.matches).slice(-1)[0];if(last&&zvd(last)&&dayDiff(last.date,today())>=10)o.push('Lange kein Match eingetragen. Läuft das Training noch?');
+ if(!S.focus)o.push('Habt ihr schon einen Wochen-Fokus gesetzt?');
+ o.push('Klick auf mich und frag mich etwas.','Zieh mich mit der Maus und lass los, dann fliege ich.','Im Kalender stehen alle Termine des Teams.','Tipp: Tags machen die Analyse viel genauer.','Im Pool-Tab zeigt der Comp-Planer passende Champions.');
+ return zpick(o)}
+/* Chat-Oberfläche */
+function say(w,h){const l=$('#cl'),d=document.createElement('div');d.className='bub '+w;d.innerHTML=h;l.appendChild(d);
+ if(w=='a'&&d.offsetHeight>l.clientHeight*.6)l.scrollTop=d.offsetTop-12;else l.scrollTop=l.scrollHeight;return d}
+function zUI(){
+ $$('.zset [data-a=zscope]').forEach(c=>c.classList.toggle('on',c.dataset.v==ZSC));
+ const q=$('#zq');if(q){q.textContent=ZQ?'Flüge: aus':'Flüge: an';q.classList.toggle('on',!ZQ)}}
+let zbusy=false;
+function zAsk(q){
+ q=String(q||'').trim().slice(0,300);if(!q)return;
+ say('u',esc(q));
+ const t=say('a','<span class="dots"><i></i><i></i><i></i></span>');t.classList.add('typing');
+ $('#zstat').textContent='denkt nach …';zMood('think');
+ setTimeout(()=>{
+  let r;try{r=zBrain(q)}catch(e){console.error(e);r={h:'Da ist bei mir etwas schiefgelaufen. Probier die Frage bitte noch einmal anders.',mood:'sad'}}
+  t.classList.remove('typing');t.innerHTML=r.h;
+  const l=$('#cl');if(t.offsetHeight>l.clientHeight*.6)l.scrollTop=t.offsetTop-12;else l.scrollTop=l.scrollHeight;
+  $('#zstat').textContent='Euer Team-Coach';zMood(r.mood||'happy',3500);zTalk(Math.min(2600,300+r.h.length*6));
+  if(r.wave){zsvg().forEach(s=>{s.classList.add('wave');setTimeout(()=>s.classList.remove('wave'),2200)})}
+ },380+Math.random()*260)}
+function zIntro(){
+ if($('#cl').children.length)return;
+ const a=zScope('').pick(S.matches),ne=nextEvent(),L=[];
+ if(a.length){const R=rec(a);L.push(`In den letzten ${ZSC=='5w'?'5 Wochen':ZSC=='10g'?'10 Spielen':'Spielen'}: <b>${R.w}–${R.l}</b> (${wr(a)}%).`)}
+ if(ne)L.push(`Nächster Termin: <b>${esc(ne.title||ne.type)}</b>, ${esc(relDay(ne.date))}${ne.time?' um '+esc(ne.time):''}.`);
+ say('a',`Hi, ich bin <b>Zorp</b>, euer Coach. ${L.length?L.join(' '):'Ich erkläre dir das Tool und suche in euren Matches nach Mustern.'}<br>Frag mich etwas oder tippe auf „Hilfe“.${zChips([zChip('Was fällt dir auf?','Was fällt dir auf?'),zChip('Hilfe','Was kannst du?')])}`);
+ zsvg().forEach(s=>{s.classList.add('wave');setTimeout(()=>s.classList.remove('wave'),2200)})}
+function kiText(){
+ const L=S.matches.slice(-40).map(m=>({datum:m.date,ergebnis:m.result,seite:m.side,gegner:m.opp,comp:m.comp,umgesetzt:m.executed,sterne:m.stars,
+  wir:m.own.map((x,i)=>ROLES[i]+':'+x.c+' ('+pname(x,i)+(x.lane?', Lane '+x.lane:'')+')').join(' | '),gegnerpicks:m.enemy.join(', '),phasen:m.phases,objectives:m.obj,positiv:m.pos,fehler:m.neg,notiz:m.note}));
+ return `Du bist ein erfahrener League-of-Legends-Coach für ein deutsches 5er-Prime-League-Team (${ROLES.map((r,i)=>r+' '+MAIN[i]).join(', ')}${Object.keys(SUB).length?'; Subs: '+Object.keys(SUB).map(k=>SUB[k]+' ('+ROLES[k]+')').join(', '):''}). Analysiere die folgenden Matches: erkenne wiederkehrende Muster und Fehler, bewerte Comps und Matchups und gib uns die 3 wichtigsten konkreten Trainingsaufgaben für die nächste Woche. Antworte auf Deutsch.\n\n`+JSON.stringify(L)}
+Object.assign(A,{
+ zorp:()=>zToggleChat(),
+ cq:d=>zAsk(d.q),
+ csend:()=>{const i=$('#cin'),q=i.value.trim();if(!q)return;i.value='';zAsk(q)},
+ ccopy:()=>{const t=kiText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>say('a','Kopiert! Füge den Text in Claude oder eine andere KI ein, dann bekommst du eine ausführliche Auswertung.'),()=>{dl('team-analyse-prompt.txt',t,'text/plain');say('a','Kopieren ging nicht, ich habe den Text als Datei heruntergeladen.')})},
+ go:d=>{tab=+d.i;render();scrollTo(0,0);if(innerWidth<700&&$('#chat').classList.contains('on'))zToggleChat()},
+ zscope:d=>{ZSC=d.v;try{localStorage.setItem('lolZsc',ZSC)}catch(e){}zUI();say('a',`Standard-Zeitraum: <b>${ZSC=='5w'?'letzte 5 Wochen':ZSC=='10g'?'letzte 10 Spiele':'alle Spiele'}</b>. In einer Frage kannst du ihn überschreiben, z. B. „letzte 2 Wochen“.`)},
+ zquiet:()=>{ZQ=!ZQ;try{localStorage.setItem('lolZq',ZQ?'1':'0')}catch(e){}zUI();say('a',ZQ?'Okay, ich bleibe ruhig und fliege nicht mehr von allein. Ziehen kannst du mich weiterhin.':'Flüge und Sprechblasen sind wieder an.')},
+ zfocus:d=>{if(!edit){toast('Zum Übernehmen oben auf „Bearbeiten“ schalten');return}S.focus=d.f;persist();render();toast('Wochen-Fokus gesetzt');say('a',`Wochen-Fokus gesetzt: <b>${esc(d.f)}</b>`)}
+});
+function zInit(){
+ zUI();zSchedule(true);
+ setTimeout(()=>{if(!Z.drag&&Z.mode=='idle'&&!ZQ&&!$('#lg').classList.contains('on')&&!zrm()){try{if(!localStorage.getItem('lolZg')){localStorage.setItem('lolZg','1');zSay('Hi! Klick auf mich, oder zieh mich mit der Maus durch die Gegend.',6000)}}catch(e){}}},4000)}
 
 /* ============ Start ============ */
-$('#fab').innerHTML=zorpSvg('f');$('#zh').innerHTML=zorpSvg('h',1);
+$('#fab').innerHTML=zorpSvg('f');
 status('Nicht verbunden','');
-render();loadChamps();boot();
-
-</script>
-</body></html>
+render();zInit();loadChamps();boot();
+</script></body></html>
