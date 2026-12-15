@@ -426,6 +426,34 @@ body:has(.actionbar) .chat{bottom:84px;height:min(540px,calc(100vh - 220px))}
 .zorp .flame{transform-origin:50% 100%}
 .zorp.m-sleep .wing{animation:none;transform:rotate(0)}
 .zorp.wave .hr{animation:zwave .45s ease-in-out infinite alternate}
+
+/* Anime-Feinschliff */
+.zorp .wl{transform-origin:100% 100%}.zorp .wr{transform-origin:0% 100%}
+@keyframes zwing{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+@keyframes zwingr{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
+.zorp .ear{transform-box:fill-box;animation:zear 4.6s ease-in-out infinite}
+.zorp .er1{transform-origin:100% 60%}.zorp .er2{transform-origin:0% 60%;animation-delay:.25s}
+@keyframes zear{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-9deg)}86%{transform:rotate(4deg)}93%{transform:rotate(-4deg)}}
+.zorp .er2{animation-name:zear2}
+@keyframes zear2{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(9deg)}86%{transform:rotate(-4deg)}93%{transform:rotate(4deg)}}
+.zorp .blush{animation:zbl 3.2s ease-in-out infinite}
+@keyframes zbl{0%,100%{opacity:.75}50%{opacity:1}}
+.zorp .body{transform-origin:60px 110px;animation:zbr 3.4s ease-in-out infinite}
+@keyframes zbr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,1.04)}}
+.zorp .head{transform-origin:60px 78px;animation:zhd 7s ease-in-out infinite}
+@keyframes zhd{0%,100%{transform:rotate(0)}20%{transform:rotate(-2.6deg)}55%{transform:rotate(2.2deg)}80%{transform:rotate(0) translateY(-1px)}}
+.zorp .sp path{transform-box:fill-box;transform-origin:center;animation:ztw 2.8s ease-in-out infinite}
+.zorp .sp path:nth-child(2){animation-delay:.9s}.zorp .sp path:nth-child(3){animation-delay:1.7s}
+@keyframes ztw{0%,100%{transform:scale(.4) rotate(0);opacity:.2}50%{transform:scale(1.1) rotate(35deg);opacity:1}}
+.zorp .love{opacity:0;fill:#FF6FA3;transform-box:fill-box;transform-origin:center}
+.zorp.talk .love,.zorp.m-happy.wave .love{animation:zlv 1.6s ease-out infinite}
+@keyframes zlv{0%{opacity:0;transform:translateY(6px) scale(.5)}35%{opacity:1}100%{opacity:0;transform:translateY(-12px) scale(1.15)}}
+.zorp.m-sleep .ear,.zorp.m-sleep .head,.zorp.m-sleep .sp path{animation:none}
+.zorp.m-sleep .blush{animation:none;opacity:.6}
+.zorp.fly .ear{animation:zearf .22s ease-in-out infinite alternate}
+@keyframes zearf{from{transform:rotate(-14deg)}to{transform:rotate(6deg)}}
+.zorp.fly .er2{animation-name:zearf2}
+@keyframes zearf2{from{transform:rotate(14deg)}to{transform:rotate(-6deg)}}
 </style></head>
 <body class="ro">
 <header class="nav"><div class="nav-in">
@@ -456,7 +484,7 @@ body:has(.actionbar) .chat{bottom:84px;height:min(540px,calc(100vh - 220px))}
   <div id="cl"></div>
   <div class="zset"><span>Zeitraum</span>
     <button class="chip" data-a="zscope" data-v="5w">5 Wochen</button><button class="chip" data-a="zscope" data-v="10g">10 Spiele</button><button class="chip" data-a="zscope" data-v="all">Alles</button>
-    <button class="chip sp" data-a="zquiet" id="zq" title="Flüge und Sprechblasen ein- oder ausschalten">Flüge: an</button></div>
+    <button class="chip sp" data-a="zquiet" id="zq" title="Flüge und Sprüche ein- oder ausschalten">Flüge &amp; Sprüche: an</button></div>
   <div class="qs">
     <button class="chip" data-a="cq" data-q="Was fällt dir auf?">Was fällt dir auf?</button>
     <button class="chip" data-a="cq" data-q="Wie lief es zuletzt?">Wie lief es?</button>
@@ -1346,48 +1374,52 @@ Object.assign(A,{
    Zorp: Figur, Flug, Gespräch
    ================================================================ */
 function zorpSvg(id){
-  const belly=[84,91,98,105].map(y=>`<path d="M52 ${y} Q60 ${y+3} 68 ${y}" fill="none" stroke="#D9962B" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>`).join('');
   return `<svg class="zorp m-happy" viewBox="0 0 120 120" role="img" aria-label="Zorp, der Drachen-Coach"><defs>
-   <linearGradient id="zb${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6BE8CF"/><stop offset=".55" stop-color="#2FBFA6"/><stop offset="1" stop-color="#17806F"/></linearGradient>
-   <linearGradient id="zv${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEBB0"/><stop offset="1" stop-color="#F2B445"/></linearGradient>
-   <linearGradient id="zw${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9D8CFF"/><stop offset="1" stop-color="#4A3DC4"/></linearGradient>
-   <linearGradient id="zf${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".45" stop-color="#FFA24C"/><stop offset="1" stop-color="#FF4D6A" stop-opacity="0"/></linearGradient>
-   <radialGradient id="zg${id}"><stop offset="0" stop-color="#2FBFA6" stop-opacity=".5"/><stop offset="1" stop-color="#2FBFA6" stop-opacity="0"/></radialGradient></defs>
-   <ellipse class="glow" cx="60" cy="111" rx="30" ry="5" fill="url(#zg${id})"/>
+   <linearGradient id="zb${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8AF3DC"/><stop offset=".6" stop-color="#46D0B8"/><stop offset="1" stop-color="#2AA894"/></linearGradient>
+   <linearGradient id="zv${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4CF"/><stop offset="1" stop-color="#FFD98A"/></linearGradient>
+   <linearGradient id="zw${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C7B8FF"/><stop offset="1" stop-color="#8C78F0"/></linearGradient>
+   <radialGradient id="zi${id}" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#FFF0A8"/><stop offset=".5" stop-color="#FFA93C"/><stop offset="1" stop-color="#E2552B"/></radialGradient>
+   <linearGradient id="zf${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFF6C9"/><stop offset=".45" stop-color="#FFA84F"/><stop offset="1" stop-color="#FF5C8A" stop-opacity="0"/></linearGradient>
+   <radialGradient id="zg${id}"><stop offset="0" stop-color="#46D0B8" stop-opacity=".5"/><stop offset="1" stop-color="#46D0B8" stop-opacity="0"/></radialGradient></defs>
+   <ellipse class="glow" cx="60" cy="112" rx="30" ry="5" fill="url(#zg${id})"/>
    <g class="zin">
-    <g class="wing wl"><path d="M47 82 C30 74 14 60 5 38 C13 43 19 43 24 40 C22 49 28 52 33 51 C32 60 39 63 44 63Z" fill="url(#zw${id})" stroke="#CFC7FF" stroke-width="1.2" stroke-linejoin="round"/><path d="M45 78 C32 68 20 55 11 43 M44 70 C36 63 30 58 26 50" fill="none" stroke="#D8D2FF" stroke-width="1" opacity=".55" stroke-linecap="round"/></g>
-    <g class="wing wr"><path d="M73 82 C90 74 106 60 115 38 C107 43 101 43 96 40 C98 49 92 52 87 51 C88 60 81 63 76 63Z" fill="url(#zw${id})" stroke="#CFC7FF" stroke-width="1.2" stroke-linejoin="round"/><path d="M75 78 C88 68 100 55 109 43 M76 70 C84 63 90 58 94 50" fill="none" stroke="#D8D2FF" stroke-width="1" opacity=".55" stroke-linecap="round"/></g>
-    <g class="tail"><path d="M76 99 C98 110 114 100 109 84" fill="none" stroke="#17806F" stroke-width="8.5" stroke-linecap="round"/><path d="M76 99 C98 110 114 100 109 84" fill="none" stroke="url(#zb${id})" stroke-width="6" stroke-linecap="round"/><path d="M109 84 L103.5 78 L110 71 L116 78Z" fill="#FFC857" stroke="#D9962B" stroke-width="1"/>
-     <g class="flv"><g class="flame"><path d="M105 76 Q109 52 114 76Z" fill="url(#zf${id})"/><path d="M107.6 76 Q110 62 112.4 76Z" fill="#FFF6D2" opacity=".95"/></g></g></g>
-    <ellipse cx="60" cy="91" rx="21" ry="18" fill="url(#zb${id})" stroke="#13695B" stroke-width="1.2"/>
-    <ellipse cx="60" cy="94" rx="12.5" ry="14.5" fill="url(#zv${id})"/>${belly}
-    <ellipse cx="46" cy="108" rx="9" ry="4.6" fill="#1E9E8E" stroke="#13695B" stroke-width="1"/><ellipse cx="74" cy="108" rx="9" ry="4.6" fill="#1E9E8E" stroke="#13695B" stroke-width="1"/>
-    <path d="M40 109 l1.4 2.8 M45 110.6 l.6 3 M50 110 l-.4 2.8 M70 110 l.4 2.8 M75 110.6 l-.6 3 M80 109 l-1.4 2.8" stroke="#FFE29A" stroke-width="1.8" stroke-linecap="round"/>
-    <g class="hand hl"><ellipse cx="40" cy="90" rx="5" ry="6.4" fill="#2FBFA6" stroke="#13695B" stroke-width="1" transform="rotate(14 40 90)"/><path d="M36.5 94.5 l-1.6 3 M39.6 96 l-.4 3 M42.8 95.6 l1 3" stroke="#FFE29A" stroke-width="1.6" stroke-linecap="round"/></g>
-    <g class="hand hr"><ellipse cx="80" cy="90" rx="5" ry="6.4" fill="#2FBFA6" stroke="#13695B" stroke-width="1" transform="rotate(-14 80 90)"/><path d="M83.5 94.5 l1.6 3 M80.4 96 l.4 3 M77.2 95.6 l-1 3" stroke="#FFE29A" stroke-width="1.6" stroke-linecap="round"/></g>
-    <g class="antw"><path d="M54 29 L57 15 L60.5 27 L64 14 L66 29Z" fill="#FFC857" stroke="#D9962B" stroke-width="1" stroke-linejoin="round"/><circle class="bulb" cx="60" cy="31" r="3.6" fill="#7FF0FF"/><circle cx="58.9" cy="29.8" r="1.1" fill="#fff" opacity=".85"/></g>
+    <g class="sp"><path d="M18 22 l1.6 4.2 4.2 1.6 -4.2 1.6 -1.6 4.2 -1.6 -4.2 -4.2 -1.6 4.2 -1.6z" fill="#FFE9A0"/><path d="M103 30 l1.2 3.2 3.2 1.2 -3.2 1.2 -1.2 3.2 -1.2 -3.2 -3.2 -1.2 3.2 -1.2z" fill="#FFFFFF"/><path d="M99 70 l1 2.6 2.6 1 -2.6 1 -1 2.6 -1 -2.6 -2.6 -1 2.6 -1z" fill="#FFB6D5"/></g>
+    <g class="wing wl"><path d="M47 90 C30 93 11 87 2 69 C7 72 12 71 15 67 C15 74 20 78 25 77 C26 83 32 86 38 85 C41 88 44 89 47 88Z" fill="url(#zw${id})" stroke="#6D59D6" stroke-width="1.3" stroke-linejoin="round"/><path d="M43 87 C30 85 16 79 8 70 M41 83 C32 81 25 78 21 73" fill="none" stroke="#fff" stroke-width="1" opacity=".5" stroke-linecap="round"/></g>
+    <g class="wing wr"><path d="M73 90 C90 93 109 87 118 69 C113 72 108 71 105 67 C105 74 100 78 95 77 C94 83 88 86 82 85 C79 88 76 89 73 88Z" fill="url(#zw${id})" stroke="#6D59D6" stroke-width="1.3" stroke-linejoin="round"/><path d="M77 87 C90 85 104 79 112 70 M79 83 C88 81 95 78 99 73" fill="none" stroke="#fff" stroke-width="1" opacity=".5" stroke-linecap="round"/></g>
+    <g class="tail"><path d="M74 101 C94 112 114 104 108 88 C106 82 99 83 100 89" fill="none" stroke="#1F8F7C" stroke-width="9.5" stroke-linecap="round"/><path d="M74 101 C94 112 114 104 108 88 C106 82 99 83 100 89" fill="none" stroke="url(#zb${id})" stroke-width="7" stroke-linecap="round"/><path d="M74 101 C94 112 114 104 108 88" fill="none" stroke="#fff" stroke-width="1.4" opacity=".35" stroke-linecap="round" stroke-dasharray="2 6"/>
+     <g class="flv"><g class="flame"><path d="M95 86 Q100 62 105 86Z" fill="url(#zf${id})"/><path d="M97.6 86 Q100 71 102.4 86Z" fill="#FFF8DC" opacity=".95"/></g></g></g>
+    <g class="body"><ellipse cx="60" cy="94" rx="19" ry="16" fill="url(#zb${id})" stroke="#1F8F7C" stroke-width="1.4"/>
+    <ellipse cx="60" cy="97" rx="12" ry="12.5" fill="url(#zv${id})"/>
+    <path d="M52 92 Q60 95.5 68 92 M52.5 99 Q60 102.5 67.5 99 M55 105 Q60 107.5 65 105" fill="none" stroke="#F0B25A" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>
+    <ellipse cx="47" cy="108.5" rx="8.2" ry="4.4" fill="#46D0B8" stroke="#1F8F7C" stroke-width="1.2"/><ellipse cx="73" cy="108.5" rx="8.2" ry="4.4" fill="#46D0B8" stroke="#1F8F7C" stroke-width="1.2"/>
+    <circle cx="43.6" cy="109" r="1.5" fill="#FF9EC4"/><circle cx="47" cy="110.2" r="1.5" fill="#FF9EC4"/><circle cx="50.4" cy="109" r="1.5" fill="#FF9EC4"/><circle cx="69.6" cy="109" r="1.5" fill="#FF9EC4"/><circle cx="73" cy="110.2" r="1.5" fill="#FF9EC4"/><circle cx="76.4" cy="109" r="1.5" fill="#FF9EC4"/></g>
+    <g class="hand hl"><ellipse cx="42" cy="92" rx="4.6" ry="6" fill="#46D0B8" stroke="#1F8F7C" stroke-width="1.1" transform="rotate(16 42 92)"/><circle cx="39.6" cy="97" r="1.4" fill="#FFE9A0"/><circle cx="42.6" cy="98" r="1.4" fill="#FFE9A0"/></g>
+    <g class="hand hr"><ellipse cx="78" cy="92" rx="4.6" ry="6" fill="#46D0B8" stroke="#1F8F7C" stroke-width="1.1" transform="rotate(-16 78 92)"/><circle cx="80.4" cy="97" r="1.4" fill="#FFE9A0"/><circle cx="77.4" cy="98" r="1.4" fill="#FFE9A0"/></g>
     <g class="head">
-     <path d="M41 36 Q31 28 28 15 Q40 20 47 31Z" fill="#FFC857" stroke="#D9962B" stroke-width="1.1" stroke-linejoin="round"/><path d="M79 36 Q89 28 92 15 Q80 20 73 31Z" fill="#FFC857" stroke="#D9962B" stroke-width="1.1" stroke-linejoin="round"/>
-     <path d="M36 52 Q27 50 24 56 Q31 60 38 58Z" fill="#1E9E8E" stroke="#13695B" stroke-width="1"/><path d="M84 52 Q93 50 96 56 Q89 60 82 58Z" fill="#1E9E8E" stroke="#13695B" stroke-width="1"/>
-     <ellipse cx="60" cy="49" rx="26" ry="22" fill="url(#zb${id})" stroke="#13695B" stroke-width="1.2"/>
-     <ellipse cx="50" cy="36" rx="9" ry="3.6" fill="#fff" opacity=".3" transform="rotate(-20 50 36)"/>
-     <ellipse cx="60" cy="62" rx="14" ry="9.5" fill="#8FF2DF" stroke="#13695B" stroke-width="1"/>
-     <ellipse cx="55" cy="58.6" rx="1.3" ry="1.8" fill="#13695B"/><ellipse cx="65" cy="58.6" rx="1.3" ry="1.8" fill="#13695B"/>
-     <g class="eyew"><g class="eye"><ellipse cx="47.5" cy="47" rx="8" ry="7.4" fill="#0B1020"/><g class="pupil"><circle cx="47.5" cy="47" r="5" fill="#FFB534"/><ellipse cx="47.5" cy="47" rx="1.5" ry="4" fill="#0B1020"/></g><circle cx="45" cy="44.2" r="1.9" fill="#fff"/></g></g>
-     <g class="eyew"><g class="eye"><ellipse cx="72.5" cy="47" rx="8" ry="7.4" fill="#0B1020"/><g class="pupil"><circle cx="72.5" cy="47" r="5" fill="#FFB534"/><ellipse cx="72.5" cy="47" rx="1.5" ry="4" fill="#0B1020"/></g><circle cx="70" cy="44.2" r="1.9" fill="#fff"/></g></g>
-     <path class="br brl" d="M39.5 37.5 Q47 33 55 37.5" fill="none" stroke="#0E5A4D" stroke-width="2.3" stroke-linecap="round"/>
-     <path class="br brr" d="M65 37.5 Q73 33 80.5 37.5" fill="none" stroke="#0E5A4D" stroke-width="2.3" stroke-linecap="round"/>
-     <ellipse cx="38" cy="58" rx="4.3" ry="2.6" fill="#FF7AA8" opacity=".42"/><ellipse cx="82" cy="58" rx="4.3" ry="2.6" fill="#FF7AA8" opacity=".42"/>
-     <path class="mo mo-smile" d="M53 63.5 Q60 69.5 67 63.5" fill="none" stroke="#0B1020" stroke-width="1.9" stroke-linecap="round"/>
-     <g class="mo mo-open"><path d="M53.5 62.5 Q60 73 66.5 62.5Z" fill="#0B1020"/><path d="M56 63 l1.2 2.4 1.2 -2.4Z M61.6 63 l1.2 2.4 1.2 -2.4Z" fill="#fff"/><ellipse cx="60" cy="68.4" rx="2.8" ry="1.5" fill="#FF7AA8"/></g>
-     <ellipse class="mo mo-o" cx="60" cy="65.5" rx="3" ry="3.7" fill="#0B1020"/>
-     <path class="mo mo-flat" d="M54.5 65.5 L65.5 65.5" stroke="#0B1020" stroke-width="1.9" stroke-linecap="round"/>
-     <path class="mo mo-sad" d="M54 68 Q60 62.5 66 68" fill="none" stroke="#0B1020" stroke-width="1.9" stroke-linecap="round"/>
-     <path class="mo mo-z" d="M55 64.5 Q60 66.5 65 64.5" fill="none" stroke="#0B1020" stroke-width="1.7" stroke-linecap="round"/>
+     <g class="ear er1"><path d="M34 44 Q19 33 11 39 Q19 43 17 49 Q24 51 22 58 Q30 59 36 56Z" fill="#2AA894" stroke="#1F8F7C" stroke-width="1.2" stroke-linejoin="round"/><path d="M31 47 Q22 41 17 43 Q22 46 21 50 Q26 51 25 55 Q29 55 32 54Z" fill="#FFB3D1"/></g>
+     <g class="ear er2"><path d="M86 44 Q101 33 109 39 Q101 43 103 49 Q96 51 98 58 Q90 59 84 56Z" fill="#2AA894" stroke="#1F8F7C" stroke-width="1.2" stroke-linejoin="round"/><path d="M89 47 Q98 41 103 43 Q98 46 99 50 Q94 51 95 55 Q91 55 88 54Z" fill="#FFB3D1"/></g>
+     <path d="M44 31 Q38 17 29 13 Q31 25 37 35Z" fill="url(#zv${id})" stroke="#E0A23B" stroke-width="1.2" stroke-linejoin="round"/><path d="M76 31 Q82 17 91 13 Q89 25 83 35Z" fill="url(#zv${id})" stroke="#E0A23B" stroke-width="1.2" stroke-linejoin="round"/>
+     <g class="antw"><path d="M54 28 L56.5 17 L60 26 L63.5 17 L66 28Z" fill="#FFD98A" stroke="#E0A23B" stroke-width="1" stroke-linejoin="round"/><circle class="bulb" cx="60" cy="30" r="3.4" fill="#8CF4FF" stroke="#3EB6CC" stroke-width=".8"/><circle cx="59" cy="29" r="1.1" fill="#fff"/></g>
+     <ellipse cx="60" cy="50" rx="31" ry="26.5" fill="url(#zb${id})" stroke="#1F8F7C" stroke-width="1.4"/>
+     <ellipse cx="44" cy="33.5" rx="10" ry="3.6" fill="#fff" opacity=".4" transform="rotate(-18 44 33.5)"/><circle cx="55" cy="31" r="1.3" fill="#fff" opacity=".5"/>
+     <ellipse cx="60" cy="63" rx="12" ry="7.5" fill="#B5FBEC" opacity=".75"/>
+     <circle cx="58" cy="60.6" r=".9" fill="#1F8F7C" opacity=".7"/><circle cx="62" cy="60.6" r=".9" fill="#1F8F7C" opacity=".7"/>
+     <g class="eyew"><g class="eye"><ellipse cx="46" cy="50" rx="10.2" ry="11" fill="#2A1F45"/><g class="pupil"><ellipse cx="46" cy="50.8" rx="8.4" ry="9.2" fill="url(#zi${id})"/><ellipse cx="46" cy="51" rx="3.6" ry="4.4" fill="#2A1F45"/><ellipse cx="42.6" cy="46.2" rx="3.3" ry="3.5" fill="#fff"/><circle cx="50.4" cy="55.6" r="1.6" fill="#fff" opacity=".9"/><circle cx="49.6" cy="45.8" r=".9" fill="#fff" opacity=".8"/></g><path d="M36.4 45 Q35 41 32.2 40" fill="none" stroke="#2A1F45" stroke-width="1.8" stroke-linecap="round"/></g></g>
+     <g class="eyew"><g class="eye"><ellipse cx="74" cy="50" rx="10.2" ry="11" fill="#2A1F45"/><g class="pupil"><ellipse cx="74" cy="50.8" rx="8.4" ry="9.2" fill="url(#zi${id})"/><ellipse cx="74" cy="51" rx="3.6" ry="4.4" fill="#2A1F45"/><ellipse cx="70.6" cy="46.2" rx="3.3" ry="3.5" fill="#fff"/><circle cx="78.4" cy="55.6" r="1.6" fill="#fff" opacity=".9"/><circle cx="77.6" cy="45.8" r=".9" fill="#fff" opacity=".8"/></g><path d="M83.6 45 Q85 41 87.8 40" fill="none" stroke="#2A1F45" stroke-width="1.8" stroke-linecap="round"/></g></g>
+     <path class="br brl" d="M37.5 35.5 Q46 30.5 54 34.5" fill="none" stroke="#1F7F6D" stroke-width="2.1" stroke-linecap="round"/>
+     <path class="br brr" d="M66 34.5 Q74 30.5 82.5 35.5" fill="none" stroke="#1F7F6D" stroke-width="2.1" stroke-linecap="round"/>
+     <g class="blush"><ellipse cx="34.5" cy="62" rx="6" ry="3.4" fill="#FF8DB8" opacity=".6"/><path d="M31.5 63.6 l2 -3.2 M34.5 64 l2 -3.2 M37.5 63.6 l2 -3.2" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".8"/><ellipse cx="85.5" cy="62" rx="6" ry="3.4" fill="#FF8DB8" opacity=".6"/><path d="M82.5 63.6 l2 -3.2 M85.5 64 l2 -3.2 M88.5 63.6 l2 -3.2" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".8"/></g>
+     <path class="mo mo-smile" d="M54 64.6 Q57 68.8 60 64.8 Q63 68.8 66 64.6" fill="none" stroke="#2A1F45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+     <g class="mo mo-open"><path d="M53.5 63.4 Q60 75 66.5 63.4Z" fill="#2A1F45"/><path d="M56 64.8 l1.2 2.6 1.2 -2.6Z" fill="#fff"/><path d="M56.5 71 Q60 66.8 63.5 71 Q60 74 56.5 71Z" fill="#FF7FA8"/></g>
+     <ellipse class="mo mo-o" cx="60" cy="66" rx="3" ry="3.8" fill="#2A1F45"/>
+     <path class="mo mo-flat" d="M54.5 66 L65.5 66" stroke="#2A1F45" stroke-width="1.8" stroke-linecap="round"/>
+     <path class="mo mo-sad" d="M54.5 68.4 Q60 62.8 65.5 68.4" fill="none" stroke="#2A1F45" stroke-width="1.8" stroke-linecap="round"/>
+     <path class="mo mo-z" d="M55.5 65 Q60 67 64.5 65" fill="none" stroke="#2A1F45" stroke-width="1.6" stroke-linecap="round"/>
     </g>
     <g class="thk"><circle cx="92" cy="26" r="1.8"/><circle cx="98" cy="19" r="2.4"/><circle cx="105" cy="10" r="3.2"/></g>
     <g class="zzz"><text x="88" y="26" font-size="11" font-weight="700">z</text><text x="96" y="17" font-size="9" font-weight="700">z</text><text x="102" y="9" font-size="7" font-weight="700">z</text></g>
     <g class="wow"><path d="M16 24 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/><path d="M100 18 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z"/><path d="M104 46 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z"/></g>
+    <g class="love"><path d="M96 24 c-3-4 -9-1 -6 4 l6 6 6-6 c3-5 -3-8 -6-4z"/></g>
    </g></svg>`}
 
 const ZS=104;
@@ -1471,7 +1503,14 @@ function zMood(m,ms){
  zsvg().forEach(s=>{[...s.classList].filter(c=>c.startsWith('m-')).forEach(c=>s.classList.remove(c));s.classList.add('m-'+m)});
  clearTimeout(zmt);if(ms)zmt=setTimeout(()=>zMood(Z.sleep?'sleep':'happy'),ms)}
 function zTalk(ms){zsvg().forEach(s=>s.classList.add('talk'));clearTimeout(ztt);ztt=setTimeout(()=>zsvg().forEach(s=>s.classList.remove('talk')),ms)}
-function zSay(t,ms=4600){const b=$('#zbub');b.textContent=t;b.classList.add('on');zBubPos();clearTimeout(zbt);zbt=setTimeout(()=>b.classList.remove('on'),ms);zTalk(Math.min(ms,1600))}
+function zReadMs(t,ms){return Math.max(ms||0,3200+String(t).length*85)}
+function zSay(t,ms=0){const b=$('#zbub');ms=zReadMs(t,ms);b.textContent=t;b.classList.add('on');zBubPos();clearTimeout(zbt);zbt=setTimeout(()=>b.classList.remove('on'),ms);zTalk(Math.min(ms,2200))}
+function zHoldBub(on){const b=$('#zbub');if(!b||!b.classList.contains('on'))return;clearTimeout(zbt);if(!on)zbt=setTimeout(()=>b.classList.remove('on'),2600)}
+/* Sprüche zwischendurch */
+const ZCHAT=['Ich passe auf eure Matches auf. Bisher ist nichts weggeflogen.','Na, wer wird heute Baron stehlen?','Wards gewinnen Spiele. Nur so als Gedanke.','Ich lese gerade eure Statistik. Spannend!','Brauchst du etwas? Klick einfach auf mich.','Fun Fact: Drachen mögen Drake-Seelen. Ich auch.','Denkt dran, nach dem Spiel kurz die Tags einzutragen.','Ich habe die Flügel heute extra gewachst.','Kleine Pause? Ich pass solange auf den Nexus auf.','Eine gute Wave ist auch ein guter Plan.','Frag mich mal nach euren Auffälligkeiten.','Mit „Wer hat die beste Winrate auf Top?“ kannst du mich testen.','Ich bin klein, aber meine Statistik ist riesig.','Hast du schon in den Kalender geschaut?','Wenn ihr verliert, tut es mir leid. Wenn ihr gewinnt, feiere ich mit!','Gleich fliege ich eine Runde. Nicht erschrecken.','Der Pool-Planer zeigt, welche Champions zur Comp passen.','Ich träume von einem Elder Dragon. Nicht zu verwechseln mit mir.','Ping! Ich wollte nur Hallo sagen.','Vision gewinnt Spiele. Ich hab Augen für euch alle.'];
+let zlastSay='';
+function zCanTalk(){const a=document.activeElement;return !ZQ&&document.visibilityState=='visible'&&Z.mode=='idle'&&!Z.sleep&&!Z.docked&&!Z.drag&&!$('#chat').classList.contains('on')&&!$('#lg').classList.contains('on')&&!$('#pk').classList.contains('on')&&!$('#md').classList.contains('on')&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&!$('#zbub').classList.contains('on')}
+function zChatter(first){clearTimeout(Z.ct);Z.ct=setTimeout(()=>{if(zCanTalk()){let t='';for(let i=0;i<4&&(!t||t==zlastSay);i++)t=Math.random()<.5?(zTip()||''):zpick(ZCHAT);if(t&&t!=zlastSay){zlastSay=t;zMood(zpick(['happy','happy','wow']));zSay(t)}}zChatter()},(first?14000:32000)+Math.random()*38000)}
 const zpick=a=>a[Math.floor(Math.random()*a.length)];
 /* Ziehen mit der linken Maustaste */
 {const fab=$('#fab');
@@ -1525,7 +1564,7 @@ function zTour(){
   path=[{x:left?-ZS-30:W+30,y:y1,r:20,warp:{x:left?W+30:-ZS-30,y:y2}},{x:rnd(W*.2,Math.max(W*.3,m.x*.7)),y:rnd(60,Math.max(80,m.y*.6)),r:60},home]}
  else path=[{x:rnd(0,m.x),y:m.y,r:60},{x:rnd(0,m.x),y:rnd(0,m.y*.3),r:70},home];
  zMood('happy');
- if(Math.random()<.45)zSay(zpick(ZFLY),2600);
+ if(Math.random()<.45)zSay(zpick(ZFLY),4200);
  zFly(path,rnd(6.5,9.5),()=>zMood('happy'))}
 function zSchedule(first){clearTimeout(Z.tm);Z.tm=setTimeout(()=>{if(zCanFly()){zTour();if(Math.random()<.35)setTimeout(()=>{if(zCanFly()&&Z.mode=='idle'){const t=zTip();if(t)zSay(t,5200)}},9000)}zSchedule()},(first?28000:60000)+Math.random()*60000)}
 /* Schlaf */
@@ -1964,14 +2003,14 @@ function zTip(){
  if(a.length>=3){const sk=streaks(a);if(sk.curR=='W'&&sk.cur>=3)o.push(`${sk.cur} Siege in Folge. Weiter so!`);if(sk.curR=='L'&&sk.cur>=3)o.push(`${sk.cur} Niederlagen in Folge. Fragt mich nach Auffälligkeiten.`)}
  const last=byDate(S.matches).slice(-1)[0];if(last&&zvd(last)&&dayDiff(last.date,today())>=10)o.push('Lange kein Match eingetragen. Läuft das Training noch?');
  if(!S.focus)o.push('Habt ihr schon einen Wochen-Fokus gesetzt?');
- o.push('Klick auf mich und frag mich etwas.','Zieh mich mit der Maus und lass los, dann fliege ich.','Im Kalender stehen alle Termine des Teams.','Tipp: Tags machen die Analyse viel genauer.','Im Pool-Tab zeigt der Comp-Planer passende Champions.');
+ o.push('Klick auf mich und frag mich etwas.','Tipp: Frag mich „Was fällt dir auf?“ für eine schnelle Analyse.','Im Team-Tab kannst du Spieler tauschen. Die alten Statistiken bleiben erhalten.','Tipp: Im Chat stellst du oben den Zeitraum ein, standardmäßig 5 Wochen.','Vergiss das Backup nicht. Export findest du oben unter „…“.','Zieh mich mit der Maus und lass los, dann fliege ich.','Im Kalender stehen alle Termine des Teams.','Tipp: Tags machen die Analyse viel genauer.','Im Pool-Tab zeigt der Comp-Planer passende Champions.');
  return zpick(o)}
 /* Chat-Oberfläche */
 function say(w,h){const l=$('#cl'),d=document.createElement('div');d.className='bub '+w;d.innerHTML=h;l.appendChild(d);
  if(w=='a'&&d.offsetHeight>l.clientHeight*.6)l.scrollTop=d.offsetTop-12;else l.scrollTop=l.scrollHeight;return d}
 function zUI(){
  $$('.zset [data-a=zscope]').forEach(c=>c.classList.toggle('on',c.dataset.v==ZSC));
- const q=$('#zq');if(q){q.textContent=ZQ?'Flüge: aus':'Flüge: an';q.classList.toggle('on',!ZQ)}}
+ const q=$('#zq');if(q){q.textContent=ZQ?'Flüge & Sprüche: aus':'Flüge & Sprüche: an';q.classList.toggle('on',!ZQ)}}
 let zbusy=false;
 function zAsk(q){
  q=String(q||'').trim().slice(0,300);if(!q)return;
@@ -2003,11 +2042,12 @@ Object.assign(A,{
  ccopy:()=>{const t=kiText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>say('a','Kopiert! Füge den Text in Claude oder eine andere KI ein, dann bekommst du eine ausführliche Auswertung.'),()=>{dl('team-analyse-prompt.txt',t,'text/plain');say('a','Kopieren ging nicht, ich habe den Text als Datei heruntergeladen.')})},
  go:d=>{tab=+d.i;render();scrollTo(0,0);if(innerWidth<700&&$('#chat').classList.contains('on'))zToggleChat()},
  zscope:d=>{ZSC=d.v;try{localStorage.setItem('lolZsc',ZSC)}catch(e){}zUI();say('a',`Standard-Zeitraum: <b>${ZSC=='5w'?'letzte 5 Wochen':ZSC=='10g'?'letzte 10 Spiele':'alle Spiele'}</b>. In einer Frage kannst du ihn überschreiben, z. B. „letzte 2 Wochen“.`)},
- zquiet:()=>{ZQ=!ZQ;try{localStorage.setItem('lolZq',ZQ?'1':'0')}catch(e){}zUI();say('a',ZQ?'Okay, ich bleibe ruhig und fliege nicht mehr von allein. Ziehen kannst du mich weiterhin.':'Flüge und Sprechblasen sind wieder an.')},
+ zquiet:()=>{ZQ=!ZQ;try{localStorage.setItem('lolZq',ZQ?'1':'0')}catch(e){}zUI();say('a',ZQ?'Okay, ich bleibe ruhig und fliege und rede nicht mehr von allein. Ziehen kannst du mich weiterhin.':'Flüge und Sprechblasen sind wieder an.')},
  zfocus:d=>{if(!edit){toast('Zum Übernehmen oben auf „Bearbeiten“ schalten');return}S.focus=d.f;persist();render();toast('Wochen-Fokus gesetzt');say('a',`Wochen-Fokus gesetzt: <b>${esc(d.f)}</b>`)}
 });
 function zInit(){
- zUI();zSchedule(true);
+ zUI();zSchedule(true);zChatter(true);
+ const zwEl=$('#zw');zwEl.addEventListener('pointerenter',()=>zHoldBub(true));zwEl.addEventListener('pointerleave',()=>zHoldBub(false));
  setTimeout(()=>{if(!Z.drag&&Z.mode=='idle'&&!ZQ&&!$('#lg').classList.contains('on')&&!zrm()){try{if(!localStorage.getItem('lolZg')){localStorage.setItem('lolZg','1');zSay('Hi! Klick auf mich, oder zieh mich mit der Maus durch die Gegend.',6000)}}catch(e){}}},4000)}
 
 /* ============ Start ============ */
