@@ -454,6 +454,29 @@ body:has(.actionbar) .chat{bottom:84px;height:min(540px,calc(100vh - 220px))}
 @keyframes zearf{from{transform:rotate(-14deg)}to{transform:rotate(6deg)}}
 .zorp.fly .er2{animation-name:zearf2}
 @keyframes zearf2{from{transform:rotate(14deg)}to{transform:rotate(-6deg)}}
+
+/* Empfinden */
+.feelh{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--s2);color:var(--tx);font-size:12.5px;font-weight:500;cursor:pointer;text-align:left}
+.feelh:hover{border-color:var(--ac)}.feelh .chev{margin-left:auto;color:var(--mu)}
+.feelh em{font-style:normal;font-size:11.5px}
+.fav{padding:2px 8px;border-radius:99px;font-weight:600}.fav.W{background:rgba(52,211,153,.16);color:var(--win)}.fav.L{background:rgba(251,113,133,.16);color:var(--loss)}.fav.D{background:var(--s3);color:var(--mu)}
+.feel{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fl{display:flex;flex-direction:column;font-size:12.5px;font-weight:500;min-width:0}.fl small{font-weight:400;color:var(--mu);font-size:11px;line-height:1.25}
+.seg.fs button{min-width:30px;padding:6px 0}
+@media(max-width:520px){.frow{flex-direction:column;align-items:stretch;gap:5px}.seg.fs{display:grid;grid-template-columns:repeat(5,1fr)}}
+.fgrid td,.fgrid th{white-space:nowrap}
+.fcell{display:inline-block;min-width:34px;padding:2px 6px;border-radius:8px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.fcell.W{background:rgba(52,211,153,.16);color:var(--win)}.fcell.L{background:rgba(251,113,133,.16);color:var(--loss)}.fcell.D{background:var(--s3);color:var(--tx)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.flist{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:13.5px;line-height:1.45}
+
+/* Kunstflug-Staub */
+.zm{position:absolute;width:var(--s,8px);height:var(--s,8px);margin:-4px 0 0 -4px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--c,#FFC857) 42%,transparent 74%);box-shadow:0 0 12px var(--c,#FFC857);animation:zmf var(--d,4.6s) ease-in forwards;pointer-events:none}
+.zm.st{border-radius:0;background:var(--c,#FFC857);clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);box-shadow:none;filter:drop-shadow(0 0 5px var(--c,#FFC857))}
+@keyframes zmf{0%{opacity:0;transform:scale(.2)}6%{opacity:1;transform:scale(1.3)}14%{opacity:1;transform:scale(1)}58%{opacity:.95;transform:scale(1)}82%{opacity:.5;transform:scale(.8) translateY(2px)}100%{opacity:0;transform:scale(.3) translateY(12px)}}
+.zorp.artfx .love{animation:zlv 1.2s ease-out infinite}
+@media(prefers-reduced-motion:reduce){.zm{display:none}}
 </style></head>
 <body class="ro">
 <header class="nav"><div class="nav-in">
@@ -540,7 +563,13 @@ function normPools(p){const r={};if(!p||typeof p!='object')return r;Object.keys(
 const DEF=()=>({matches:[],pools:{},compTypes:Object.keys(FIT),
  posTagsList:['Gute Wave-Kontrolle','Starkes Early','Sauberes Engage','Gutes Vision-Setup'],
  negTagsList:['Schlechtes Objective-Setup','Ungeplanter Fight','Zu wenig Vision','Tilt/Flame'],focus:'',roster:DEFR(),events:[]});
-const emptyOwn=()=>({c:'',vs:'',gold:'',lane:'',p:''});
+const emptyOwn=()=>({c:'',vs:'',gold:'',lane:'',p:'',f:{}});
+/* Empfinden: 1 = schlecht ... 5 = sehr gut, je Spieler und Match */
+const FD=[['w','Wohlgefühlt','Habe ich mich in diesem Spiel wohlgefühlt?'],['c','Champion','Wie gut war mein Champion in dieser Runde?'],['k','Comp-Fit','War mein Pick sinnvoll in unserer Comp?'],['e','Lane / Early','Wie lief meine Lane und die frühe Phase?'],['l','Late Game','Wie nützlich war ich im Late Game?'],['i','Gesamt-Impact','War ich insgesamt sinnvoll für das Team?']];
+const normF=f=>{const r={};if(f&&typeof f=='object')FD.forEach(([k])=>{const v=Math.round(+f[k]);if(v>=1&&v<=5)r[k]=v});return r};
+const fv=(x,k)=>{const v=x&&x.f&&x.f[k];if(v)return v;if(k=='e'&&x&&x.lane)return{W:4,D:3,L:2}[x.lane]||null;return null};
+const fAvg=x=>{const v=FD.map(d=>fv(x,d[0])).filter(v=>v!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+const fHas=x=>FD.some(d=>fv(x,d[0])!=null);
 const newF=()=>({date:today(),opp:'',result:'W',side:'blue',type:'Scrim',dur:'',own:ROLES.map(emptyOwn),enemy:['','','','',''],comp:'',phases:{early:'',mid:'',late:''},obj:normObj(),pos:[],neg:[],stars:0,executed:false,note:''});
 let S=DEF(),F=newF(),editId=null,tab=1,edit=false,manage=false,cmanage=false;
 let filt={q:'',res:'',side:'',lim:20},wc={c:'',s:''},pf={comp:'',own:true,q:''},P=null,PK=null,SES=null;
@@ -578,7 +607,7 @@ const cName=x=>x==null?'':typeof x=='string'?x:String(x.c||x.champ||x.champion||
 function normM(m){
  m=m||{};
  const own=toArr(m.own||m.lineup||m.team).map(x=>{
-  if(x&&typeof x=='object')return{c:cName(x),vs:x.vs??x.visionScore??x.vision??'',gold:x.gold??x.g??'',lane:normPh(x.lane),p:String(x.p||x.player||'')};
+  if(x&&typeof x=='object')return{c:cName(x),vs:x.vs??x.visionScore??x.vision??'',gold:x.gold??x.g??'',lane:normPh(x.lane),p:String(x.p||x.player||''),f:normF(x.f)};
   return{...emptyOwn(),c:cName(x)}}).slice(0,5);
  while(own.length<5)own.push(emptyOwn());
  const en=toArr(m.enemy||m.enemyDraft||m.gegner).map(cName).slice(0,5);
@@ -757,7 +786,13 @@ function laneRow(i){
   <div class="lane-pick">${slot('own.'+i+'.c','Unser Pick')}<span class="vs">VS</span>${slot('enemy.'+i,'Gegner')}</div>
   <div class="lane-f"><label class="field"><span>Vision Score</span><input class="num" data-k="own.${i}.vs" type="number" inputmode="numeric" min="0" value="${esc(x.vs)}" placeholder="0"></label>
    <label class="field"><span>Erhaltenes Gold</span><input class="num" data-k="own.${i}.gold" type="number" inputmode="numeric" min="0" value="${esc(x.gold)}" placeholder="0"></label></div>
-  <div class="lane-e"><span class="lbl2">Lane-Gefühl</span>${seg('lane',[['W','▲','win'],['D','●',''],['L','▼','loss']],x.lane,`data-i="${i}" title="Lane-Einschätzung"`)}</div></div>`}
+  ${feelBox(i)}</div>`}
+const FO={};
+function feelBox(i){
+ const x=F.own[i],has=fHas(x),open=FO[i]||has,av=fAvg(x);
+ const head=`<button type="button" class="feelh ${open?'on':''}" data-a="fopen" data-i="${i}" aria-expanded="${!!open}"><span>Empfinden</span>${av!=null?`<em class="fav ${av>=3.7?'W':av<=2.4?'L':'D'}">Ø ${av.toFixed(1).replace('.',',')}</em>`:'<em class="mu">optional</em>'}<span class="chev">${open?'▴':'▾'}</span></button>`;
+ if(!open)return `<div class="lane-e">${head}</div>`;
+ return `<div class="lane-e">${head}<div class="feel">${FD.map(([k,l,q])=>`<div class="frow" title="${esc(q)}"><span class="fl">${l}<small>${esc(q)}</small></span>${seg('fv',[[1,'1','loss'],[2,'2','loss'],[3,'3',''],[4,'4','win'],[5,'5','win']],fv(x,k),`data-i="${i}" data-k="${k}"`,'fs')}</div>`).join('')}<p class="hint" style="margin:6px 0 0">1 = schlecht, 5 = sehr gut. Alles optional. Lane stark und Late schwach? Dann hier ehrlich bewerten.</p></div></div>`}
 function tagBox(k){
  const l=S[k+'TagsList'];
  return `<div style="margin-bottom:18px"><div class="row" style="margin-bottom:10px"><b>${k=='pos'?'Positiv':'Fehler'}</b><button type="button" class="btn sm sp" data-a="man">${manage?'Fertig':'Verwalten'}</button></div>
@@ -799,7 +834,7 @@ function matchCard(m,idx){
  const o=m.obj,col=m.result;
  const cols=m.own.map((x,i)=>`<div class="lcol" style="--lc:${RC[i]}">
    <span class="role">${ROLES[i]}</span>
-   <span class="mw">${champ(x.c,60)}${x.lane?`<em class="lb ${x.lane}" title="${LANE[x.lane].t}">${LANE[x.lane].s}</em>`:''}</span>
+   <span class="mw">${champ(x.c,60)}${fHas(x)?(()=>{const av=fAvg(x),cl=av>=3.7?'W':av<=2.4?'L':'D';return `<em class="lb ${cl}" title="${esc(FD.map(([k,l])=>fv(x,k)!=null?l+': '+fv(x,k):'').filter(Boolean).join(' · '))}">${av.toFixed(1).replace('.',',')}</em>`})():''}</span>
    <span class="nm">${esc(x.c?(find(x.c)?find(x.c).name:x.c):'–')}</span>
    <span class="pn">${esc(pname(x,i))}</span>
    <span class="stat num">${num(x.vs)!=null?'V '+x.vs:''}${num(x.vs)!=null&&num(x.gold)!=null?' · ':''}${fmtGold(x.gold)}</span>
@@ -873,6 +908,38 @@ function streaks(M){
  a.forEach(m=>{if(m.result=='W'){run++;best=Math.max(best,run)}else run=0});
  for(let i=a.length-1;i>=0;i--){if(!curR)curR=a[i].result;if(a[i].result==curR)cur++;else break}
  return{cur,curR,best}}
+/* ===== Empfinden ===== */
+function feelRows(M){const r=[];M.forEach(m=>m.own.forEach((x,i)=>{if(fHas(x))r.push({m,x,i,n:pname(x,i),w:m.result=='W'})}));return r}
+const fAvgK=(a,k)=>{const v=a.map(r=>fv(r.x,k)).filter(v=>v!=null);return v.length?v.reduce((p,q)=>p+q,0)/v.length:null};
+const fcls=v=>v==null?'':v>=3.7?'W':v<=2.5?'L':'D';
+const f1=v=>v==null?'–':v.toFixed(1).replace('.',',');
+const cn=c=>c?(find(c)?find(c).name:c):'';
+function feelPatterns(M){
+ const by={},out=[];feelRows(M).forEach(r=>(by[r.n]=by[r.n]||[]).push(r));
+ const chs=a=>{const c={};a.forEach(r=>{if(r.x.c)c[r.x.c]=(c[r.x.c]||0)+1});const t=Object.entries(c).sort((x,y)=>y[1]-x[1]).slice(0,2).map(([k])=>cn(k));return t.length?' mit '+t.join(' und '):''};
+ Object.entries(by).forEach(([n,a])=>{
+  const P=(id,f,txt)=>{const b=a.filter(f);if(b.length>=2)out.push({n,id,a:b,s:b.length*10+(100-wr(b.map(r=>r.m)))/10,t:`<b>${esc(n)}</b>: ${txt} (${b.length}×${chs(b)}).`})};
+  P('lanelate',r=>fv(r.x,'e')>=4&&fv(r.x,'l')!=null&&fv(r.x,'l')<=2,'Lane gut, im Late aber kaum nützlich');
+  P('champcomp',r=>fv(r.x,'c')>=4&&fv(r.x,'k')!=null&&fv(r.x,'k')<=2,'Champion stark, passte aber nicht zur Comp');
+  P('uncomf',r=>fv(r.x,'w')!=null&&fv(r.x,'w')<=2,'unwohl gefühlt');
+  P('noimpact',r=>fv(r.x,'w')>=4&&fv(r.x,'i')!=null&&fv(r.x,'i')<=2,'wohl gefühlt, aber wenig Impact');
+  P('earlyonly',r=>fv(r.x,'e')!=null&&fv(r.x,'e')<=2&&fv(r.x,'l')>=4,'Lane schwach, im Late dafür stark')});
+ return out.sort((x,y)=>y.s-x.s)}
+function feelHtml(M){
+ const R=feelRows(M);
+ if(!R.length)return card('Empfinden','Wie haben sich die Spieler im Spiel gefühlt?','<p class="hint">Noch keine Bewertungen. Beim Eintragen eines Matches bei jedem Spieler auf <b>Empfinden</b> tippen: wohlgefühlt, Champion, Comp-Fit, Lane, Late und Impact.</p>','span2');
+ const by={};R.forEach(r=>(by[r.n]=by[r.n]||[]).push(r));
+ const names=[...PLAYERS.filter(n=>by[n]),...Object.keys(by).filter(n=>!PLAYERS.includes(n))];
+ const cell=v=>v==null?'<span class="mu">–</span>':`<span class="fcell ${fcls(v)}">${f1(v)}</span>`;
+ const pt=`<div class="scroll"><table class="tbl fgrid"><tr><th>Spieler</th>${FD.map(d=>`<th class="r" title="${esc(d[2])}">${d[1]}</th>`).join('')}<th class="r">Spiele</th></tr>${names.map(n=>`<tr><td><b>${esc(n)}</b>${PLAYERS.includes(n)?'':' <span class="mu">(ehem.)</span>'}</td>${FD.map(d=>`<td class="r">${cell(fAvgK(by[n],d[0]))}</td>`).join('')}<td class="r num">${by[n].length}</td></tr>`).join('')}</table></div><p class="hint">Durchschnitt von 1 (schlecht) bis 5 (sehr gut), nur eingetragene Bewertungen. Alte Lane-Symbole zählen bei Lane/Early mit (▲ = 4, ● = 3, ▼ = 2).</p>`;
+ const eff=FD.map(([k,l])=>{const hi=R.filter(r=>fv(r.x,k)>=4),lo=R.filter(r=>fv(r.x,k)!=null&&fv(r.x,k)<=2),w=a=>a.length?Math.round(100*a.filter(r=>r.w).length/a.length):null;return{l,hi:hi.length,lo:lo.length,wh:w(hi),wl:w(lo)}});
+ const et=`<table class="tbl"><tr><th>Bewertung</th><th class="r">hoch (4–5)</th><th class="r">niedrig (1–2)</th><th class="r">Unterschied</th></tr>${eff.map(e=>`<tr><td>${e.l}</td><td class="r">${e.hi?`<span class="num ${e.wh>=50?'W':'L'}">${e.wh}%</span> <span class="mu">(${e.hi})</span>`:'<span class="mu">–</span>'}</td><td class="r">${e.lo?`<span class="num ${e.wl>=50?'W':'L'}">${e.wl}%</span> <span class="mu">(${e.lo})</span>`:'<span class="mu">–</span>'}</td><td class="r">${e.hi&&e.lo?`<span class="num ${e.wh-e.wl>=0?'W':'L'}" style="font-weight:600">${e.wh-e.wl>=0?'+':''}${e.wh-e.wl}</span>`:'<span class="mu">–</span>'}</td></tr>`).join('')}</table><p class="hint">Winrate des Teams, wenn ein Spieler sich so bewertet hat (in Klammern: Anzahl Bewertungen). Der Unterschied zeigt, welches Gefühl am stärksten mit dem Sieg zusammenhängt.</p>`;
+ const pat=feelPatterns(M);
+ const pp=pat.length?`<ul class="flist">${pat.slice(0,8).map(p=>`<li>${p.t}</li>`).join('')}</ul><p class="hint">Muster erscheinen ab 2 gleichartigen Spielen.</p>`:'<p class="hint">Noch keine wiederkehrenden Muster. Sie erscheinen ab 2 gleichartigen Spielen, zum Beispiel „Lane gut, aber im Late nutzlos“.</p>';
+ const cg={};R.forEach(r=>{if(r.x.c&&fv(r.x,'c')!=null){const k=r.n+'|'+r.x.c;(cg[k]=cg[k]||{n:r.n,c:r.x.c,a:[]}).a.push(r)}});
+ const cl=Object.values(cg).filter(x=>x.a.length>=2).sort((x,y)=>fAvgK(y.a,'c')-fAvgK(x.a,'c')||y.a.length-x.a.length).slice(0,8);
+ const ct=cl.length?`<div class="scroll"><table class="tbl fgrid"><tr><th>Champion</th><th>Spieler</th><th class="r">Spiele</th><th class="r">Champion</th><th class="r">Comp-Fit</th><th class="r">Wohl</th><th class="r">Winrate</th></tr>${cl.map(x=>`<tr><td>${champ(x.c,26)} ${esc(cn(x.c))}</td><td>${esc(x.n)}</td><td class="r num">${x.a.length}</td><td class="r">${cell(fAvgK(x.a,'c'))}</td><td class="r">${cell(fAvgK(x.a,'k'))}</td><td class="r">${cell(fAvgK(x.a,'w'))}</td><td class="r">${pctTxt(x.a.map(r=>r.m))}</td></tr>`).join('')}</table></div><p class="hint">Nur Champions mit mindestens 2 bewerteten Spielen, sortiert nach „Champion“-Bewertung.</p>`:'<p class="hint">Champions erscheinen hier ab 2 bewerteten Spielen pro Spieler.</p>';
+ return card('Empfinden je Spieler','Wie fühlen sich Champion, Comp, Lane und Late an?',pt,'span2')+card('Gefühl und Ergebnis','Was hängt am stärksten mit Siegen zusammen?',et)+card('Auffällige Muster','Wiederkehrende Kombinationen',pp)+card('Champions im Empfinden','Wie gut fühlt sich welcher Pick an?',ct,'span2')}
 function playerStats(M){
  const R={};
  M.forEach(m=>m.own.forEach((x,i)=>{
@@ -937,7 +1004,7 @@ function vAna(){
  /* Objectives */
  const pair=(l,f)=>{const a=M.filter(f),b=M.filter(m=>!f(m));return `<tr><td>${l}</td><td class="r">${pctTxt(a)}</td><td class="r">${pctTxt(b)}</td><td class="r">${a.length&&b.length?`<span class="num ${wr(a)-wr(b)>=0?'W':'L'}" style="font-weight:600">${wr(a)-wr(b)>=0?'+':''}${wr(a)-wr(b)}</span>`:'<span class="mu">–</span>'}</td></tr>`};
  const tg=l=>{const t=tagStats(M,l);return t.length?`<table class="tbl"><tr><th>Tag</th><th class="r">Spiele</th><th class="r">Winrate</th><th class="r">Wirkung</th></tr>${t.map(x=>`<tr><td>${esc(x.t)}</td><td class="r num">${x.n}</td><td class="r">${pctTxt(x.a)}</td><td class="r"><span class="num ${x.d>=0?'W':'L'}" style="font-weight:600">${x.d>=0?'+':''}${x.d}</span></td></tr>`).join('')}</table><p class="hint">Wirkung = Winrate mit Tag minus Gesamt-Winrate (Punkte).</p>`:'<p class="hint">Noch keine Tags vergeben.</p>'};
- const laneT=`<table class="tbl"><tr><th>Lane</th><th class="r">▲ gewonnen</th><th class="r">● ausgeglichen</th><th class="r">▼ verloren</th></tr>${ROLES.map((r,i)=>`<tr><td><span style="color:${RC[i]};font-weight:600">${r}</span></td>${['W','D','L'].map(s=>{const a=M.filter(m=>m.own[i].lane==s);return `<td class="r">${a.length?pctTxt(a):'<span class="mu">–</span>'}</td>`}).join('')}</tr>`).join('')}</table><p class="hint">Winrate des Teams, abhängig vom Lane-Gefühl der jeweiligen Lane.</p>`;
+ const feelCards=feelHtml(M);
  return head+`
  <div class="grid g4">
   ${kpi('Spiele',R.n,`${R.w} Siege · ${R.l} Niederlagen`)}
@@ -979,11 +1046,11 @@ function vAna(){
    ${card('Winrate nach Barons','',bars(Object.entries(grp(M,m=>m.obj.barons)).sort((a,b)=>a[0]-b[0]).map(([k,a])=>({l:k+(k==1?' Baron':' Barons'),a}))))}
   </div>
  </div>
- ${sec('Tags & Lane-Gefühl','Stärken und Fehler, die sich wiederholen')}
+ ${sec('Tags & Empfinden','Stärken, Fehler und wie sich die Spieler im Spiel gefühlt haben')}
  <div class="grid g2" style="align-items:start">
   ${card('Stärken','Positive Tags',tg('pos'))}
   ${card('Fehler','Fehler-Tags',tg('neg'))}
-  ${card('Lane-Gefühl und Ergebnis','Wie sehr entscheiden einzelne Lanes das Spiel?',laneT,'span2')}
+  ${feelCards}
  </div>
  <p class="hint" style="margin-top:18px">Balken mit blasser Darstellung basieren auf weniger als 3 Spielen und sind noch unsicher. Die weiße Linie markiert 50 %.</p>`}
 
@@ -1108,7 +1175,8 @@ const A={
  fneu:()=>{S.focus='';persist();render()},
  res:d=>{F.result=d.v;render()},side:d=>{F.side=d.v;render()},type:d=>{F.type=d.v;render()},
  pl:d=>{const i=+d.i;F.own[i].p=d.v;render()},
- lane:d=>{const x=F.own[+d.i];x.lane=x.lane==d.v?'':d.v;render()},
+ fv:d=>{const x=F.own[+d.i];x.f=x.f||{};const v=+d.v,cur=fv(x,d.k);if(cur==v){x.f[d.k]=''}else x.f[d.k]=v;if(d.k=='e')x.lane='';FO[+d.i]=1;render()},
+ fopen:d=>{FO[+d.i]=!(FO[+d.i]||fHas(F.own[+d.i]));render()},
  ph:d=>{F.phases[d.p]=F.phases[d.p]==d.v?'':d.v;render()},
  fd:d=>{F.obj.firstDrake=d.v;render()},
  cnt:d=>{F.obj[d.k]=Math.max(0,Math.min(+d.m,F.obj[d.k]+ +d.d));render()},
@@ -1462,6 +1530,15 @@ function zLoop(ts){
   if(Z.x<0){Z.x=0;Z.vx=Math.abs(Z.vx)*.55}else if(Z.x>m.x){Z.x=m.x;Z.vx=-Math.abs(Z.vx)*.55}
   if(Z.y<0){Z.y=0;Z.vy=Math.abs(Z.vy)*.55}else if(Z.y>m.y){Z.y=m.y;Z.vy=-Math.abs(Z.vy)*.55}
   if(Math.hypot(Z.vx,Z.vy)<.45){Z.vx=Z.vy=0;zFinish()}}
+ else if(Z.mode=='draw'&&Z.art){
+  const A=Z.art;let rem=15*dt;
+  while(rem>0&&A.i<A.pts.length){
+   const t=A.pts[A.i],dx=t.x-A.cur.x,dy=t.y-A.cur.y,d=Math.hypot(dx,dy);
+   const step=(t.pen?6.6:15)*dt;if(rem>step)rem=step;
+   if(d<=rem){A.cur.x=t.x;A.cur.y=t.y;rem-=d;A.i++;if(t.pen){A.n++;zDust(t.x,t.y+16,A.pal,A.n);if(A.n%2==0)zDust(t.x+(Math.random()-.5)*10,t.y+18+Math.random()*8,A.pal,A.n+1)}}
+   else{A.cur.x+=dx/d*rem;A.cur.y+=dy/d*rem;rem=0}}
+  Z.x=A.cur.x-ZS/2;Z.y=A.cur.y-ZS/2;Z.vx=(Z.x-px)/dt;Z.vy=(Z.y-py)/dt;
+  if(A.i>=A.pts.length){Z.mode='idle';Z.vx=Z.vy=0;zArtEnd()}}
  else if(Z.mode=='fly'){
   const t=Z.path[0];
   if(!t)zFinish();
@@ -1478,7 +1555,7 @@ function zLoop(ts){
  Z.rot+=(Math.max(-28,Math.min(28,Z.vx*3.2))-Z.rot)*Math.min(1,.2*dt);
  Z.fl+=((1+Math.min(1.7,sp*.15))-Z.fl)*Math.min(1,.2*dt);
  zsvg().forEach(s=>s.classList.toggle('fly',sp>2.6||Z.mode=='drag'));
- if(sp>3.2&&(Z.tc=(Z.tc+1)%2)==0)zTrail();
+ if(Z.mode!='draw'&&sp>3.2&&(Z.tc=(Z.tc+1)%2)==0)zTrail();
  zApply();
  if(Z.mode!='idle'||Math.abs(Z.rot)>.25||Z.fl>1.02||sp>.2)Z.raf=requestAnimationFrame(zLoop);
  else{Z.rot=0;Z.fl=1;zApply();zsvg().forEach(s=>s.classList.remove('fly'))}}
@@ -1489,7 +1566,7 @@ function zFinish(){
  if(f)f()}
 function zFly(path,speed,done){
  if(zrm()){const l=path[path.length-1];[Z.x,Z.y]=zclamp(l.x,l.y);Z.mode='idle';zApply();if(done)done();return}
- Z.mode='fly';Z.path=path;Z.speed=speed;Z.done=done||null;zStart()}
+ Z.art=null;Z.mode='fly';Z.path=path;Z.speed=speed;Z.done=done||null;zStart()}
 const zGoto=(x,y,speed,done)=>{const c=zclamp(x,y);zFly([{x:c[0],y:c[1]}],speed,done)};
 function zSave(){const m=zmax();try{localStorage.setItem('lolZpos',JSON.stringify({x:m.x?Z.x/m.x:1,y:m.y?Z.y/m.y:1}))}catch(e){}Z.custom=true}
 function zSettle(){
@@ -1510,7 +1587,7 @@ function zHoldBub(on){const b=$('#zbub');if(!b||!b.classList.contains('on'))retu
 const ZCHAT=['Ich passe auf eure Matches auf. Bisher ist nichts weggeflogen.','Na, wer wird heute Baron stehlen?','Wards gewinnen Spiele. Nur so als Gedanke.','Ich lese gerade eure Statistik. Spannend!','Brauchst du etwas? Klick einfach auf mich.','Fun Fact: Drachen mögen Drake-Seelen. Ich auch.','Denkt dran, nach dem Spiel kurz die Tags einzutragen.','Ich habe die Flügel heute extra gewachst.','Kleine Pause? Ich pass solange auf den Nexus auf.','Eine gute Wave ist auch ein guter Plan.','Frag mich mal nach euren Auffälligkeiten.','Mit „Wer hat die beste Winrate auf Top?“ kannst du mich testen.','Ich bin klein, aber meine Statistik ist riesig.','Hast du schon in den Kalender geschaut?','Wenn ihr verliert, tut es mir leid. Wenn ihr gewinnt, feiere ich mit!','Gleich fliege ich eine Runde. Nicht erschrecken.','Der Pool-Planer zeigt, welche Champions zur Comp passen.','Ich träume von einem Elder Dragon. Nicht zu verwechseln mit mir.','Ping! Ich wollte nur Hallo sagen.','Vision gewinnt Spiele. Ich hab Augen für euch alle.'];
 let zlastSay='';
 function zCanTalk(){const a=document.activeElement;return !ZQ&&document.visibilityState=='visible'&&Z.mode=='idle'&&!Z.sleep&&!Z.docked&&!Z.drag&&!$('#chat').classList.contains('on')&&!$('#lg').classList.contains('on')&&!$('#pk').classList.contains('on')&&!$('#md').classList.contains('on')&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&!$('#zbub').classList.contains('on')}
-function zChatter(first){clearTimeout(Z.ct);Z.ct=setTimeout(()=>{if(zCanTalk()){let t='';for(let i=0;i<4&&(!t||t==zlastSay);i++)t=Math.random()<.5?(zTip()||''):zpick(ZCHAT);if(t&&t!=zlastSay){zlastSay=t;zMood(zpick(['happy','happy','wow']));zSay(t)}}zChatter()},(first?14000:32000)+Math.random()*38000)}
+function zChatter(first){clearTimeout(Z.ct);Z.ct=setTimeout(()=>{if(zCanTalk()){let t='';if(Math.random()<.22)t=zTip()||'';if(!t||t==zlastSay)t=Math.random()<.7?zSpruch(zRandKind()).t:zpick(ZCHAT);if(t&&t!=zlastSay){zlastSay=t;zMood(zpick(['happy','happy','wow']));zSay(t)}}zChatter()},(first?14000:30000)+Math.random()*34000)}
 const zpick=a=>a[Math.floor(Math.random()*a.length)];
 /* Ziehen mit der linken Maustaste */
 {const fab=$('#fab');
@@ -1522,7 +1599,7 @@ const zpick=a=>a[Math.floor(Math.random()*a.length)];
   const d=Z.drag;if(!d||d.id!=e.pointerId)return;
   d.px=e.clientX;d.py=e.clientY;
   if(!d.moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>6){
-   d.moved=true;Z.mode='drag';Z.path=[];Z.done=null;Z.docked=false;Z.prev=null;
+   d.moved=true;Z.mode='drag';Z.path=[];Z.done=null;Z.art=null;Z.docked=false;Z.prev=null;zsvg().forEach(s=>s.classList.remove('artfx'));
    d.ox=e.clientX-Z.x;d.oy=e.clientY-Z.y;
    $('#zw').classList.add('drag');$('#zbub').classList.remove('on');
    zMood('wow',650);zStart()}});
@@ -1566,7 +1643,53 @@ function zTour(){
  zMood('happy');
  if(Math.random()<.45)zSay(zpick(ZFLY),4200);
  zFly(path,rnd(6.5,9.5),()=>zMood('happy'))}
-function zSchedule(first){clearTimeout(Z.tm);Z.tm=setTimeout(()=>{if(zCanFly()){zTour();if(Math.random()<.35)setTimeout(()=>{if(zCanFly()&&Z.mode=='idle'){const t=zTip();if(t)zSay(t,5200)}},9000)}zSchedule()},(first?28000:60000)+Math.random()*60000)}
+/* ===== Kunstflüge: Zorp malt Motive in die Luft, der Funkenstaub bleibt kurz stehen und verfällt langsam ===== */
+const zArc=(cx,cy,rx,ry,a0,a1,n)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return{x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a)}});
+const zPoly=(pts)=>pts;
+const ZMOT={
+ heart:{c:['#FF6FA3','#FFB6D5','#FFFFFF'],say:['Für euch!','Ein kleines Herz für das Team.','Das war mein Herz-Tanz!'],segs:(x,y,r)=>[Array.from({length:101},(_,i)=>{const t=Math.PI-2*Math.PI*i/100;return{x:x+r*.95*16*Math.pow(Math.sin(t),3)/16,y:y-r*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/17*.95+r*.08}})]},
+ smiley:{c:['#FFD54A','#FFF2A8','#FFFFFF'],say:['Lächeln, bitte!','Gute Laune ist ein Buff.','Smile, es ist nur ein Spiel!'],segs:(x,y,r)=>[zArc(x,y,r*.9,r*.9,-Math.PI/2,Math.PI*1.5,64),zArc(x-r*.32,y-r*.28,r*.07,r*.07,0,Math.PI*2,12),zArc(x+r*.32,y-r*.28,r*.07,r*.07,0,Math.PI*2,12),zArc(x,y+r*.02,r*.52,r*.5,Math.PI*.15,Math.PI*.85,22)]},
+ star:{c:['#FFC857','#FFF1B8','#FFFFFF'],say:['Ihr seid Sterne!','Stern des Tages!','Ein Stern für euren Einsatz.'],segs:(x,y,r)=>{const v=k=>({x:x+r*Math.cos(-Math.PI/2+k*4*Math.PI/5)*.98,y:y+r*Math.sin(-Math.PI/2+k*4*Math.PI/5)*.98+r*.06});const L=[];for(let k=0;k<5;k++){const a=v(k),b=v(k+1);for(let i=0;i<=14;i++)L.push({x:a.x+(b.x-a.x)*i/14,y:a.y+(b.y-a.y)*i/14})}return[L]}},
+ infinity:{c:['#8FADFF','#C8D6FF','#FFFFFF'],say:['Unendlich viele Wards!','Endlos Spaß mit euch.','Das war die liegende Acht.'],segs:(x,y,r)=>[Array.from({length:121},(_,i)=>{const t=2*Math.PI*i/120,d=1+Math.sin(t)*Math.sin(t);return{x:x+r*1.35*Math.cos(t)/d,y:y+r*.95*Math.sin(t)*Math.cos(t)/d}})]},
+ spiral:{c:['#B497FF','#E1D6FF','#7FF0D4'],say:['Wheee, im Kreis!','Mir ist ein bisschen schwindelig.','Spirale, Spirale!'],segs:(x,y,r)=>[Array.from({length:131},(_,i)=>{const a=i/130*Math.PI*5,rr=r*.95*a/(Math.PI*5);return{x:x+rr*Math.cos(a-Math.PI/2),y:y+rr*Math.sin(a-Math.PI/2)}})]},
+ bolt:{c:['#FFD54A','#FFFFFF','#FF9A3C'],say:['Zack! Ein Blitz!','So schnell wie ein Flash.','Blitzschnell wie euer Engage!'],segs:(x,y,r)=>{const P=[[.25,-1],[-.5,.1],[-.05,.1],[-.35,1],[.55,-.25],[.1,-.25],[.25,-1]].map(([a,b])=>({x:x+a*r*.85,y:y+b*r*.95}));const L=[];for(let k=0;k<P.length-1;k++)for(let i=0;i<=14;i++)L.push({x:P[k].x+(P[k+1].x-P[k].x)*i/14,y:P[k].y+(P[k+1].y-P[k].y)*i/14});return[L]}},
+ wave:{c:['#7FF0D4','#C8FFF0','#8FADFF'],say:['Welle gemacht!','Wellenreiten in der Luft.','Platsch, äh, wusch!'],segs:(x,y,r)=>[Array.from({length:121},(_,i)=>{const t=i/120;return{x:x-r*1.4+t*r*2.8,y:y+Math.sin(t*Math.PI*5)*r*.42}})]}
+};
+function zResample(segs,step){
+ const out=[];let prev=null;
+ segs.forEach(seg=>{
+  const pts=[];seg.forEach((p,i)=>{if(!i){pts.push(p);return}const a=seg[i-1],d=Math.hypot(p.x-a.x,p.y-a.y),n=Math.max(1,Math.round(d/step));for(let k=1;k<=n;k++)pts.push({x:a.x+(p.x-a.x)*k/n,y:a.y+(p.y-a.y)*k/n})});
+  if(prev){const d=Math.hypot(pts[0].x-prev.x,pts[0].y-prev.y),n=Math.max(1,Math.round(d/16));for(let k=1;k<n;k++)out.push({x:prev.x+(pts[0].x-prev.x)*k/n,y:prev.y+(pts[0].y-prev.y)*k/n,pen:false})}
+  pts.forEach(p=>out.push({x:p.x,y:p.y,pen:true}));prev=pts[pts.length-1]});
+ return out}
+function zDust(x,y,pal,i){
+ const t=$('#ztrail');if(!t||t.childElementCount>420)return;
+ const e=document.createElement('i');e.className='zm'+(i%3==0?' st':'');
+ const sz=i%3==0?10+Math.random()*5:6+Math.random()*4;
+ e.style.cssText=`left:${(x+(Math.random()-.5)*3).toFixed(1)}px;top:${(y+(Math.random()-.5)*3).toFixed(1)}px;--s:${sz.toFixed(1)}px;--c:${pal[i%pal.length]};--d:${(4.2+Math.random()*1.2).toFixed(2)}s`;
+ e.onanimationend=()=>e.remove();t.appendChild(e)}
+function zArt(name,force){
+ if(zrm())return false;
+ if(!force&&!zCanFly())return false;
+ if(force&&(Z.mode!='idle'||Z.drag))return false;
+ name=name&&ZMOT[name]?name:zpick(Object.keys(ZMOT));const mo=ZMOT[name];
+ const W=innerWidth,H=innerHeight;let r=Math.min(135,(Math.min(W,H)-ZS*1.3)/2.4);
+ if(r<55)return false;
+ const mx=r*1.45+ZS*.55,my=r+ZS*.55,rnd=(a,b)=>a+Math.random()*Math.max(0,b-a);
+ const cx=rnd(Math.min(mx,W/2),Math.max(Math.min(mx,W/2),W-mx)),cy=rnd(Math.min(my,H/2),Math.max(Math.min(my,H/2),H-my));
+ const pts=zResample(mo.segs(cx,cy,r),5);if(pts.length<10)return false;
+ Z.home=[Z.x,Z.y];zMood('wow',1400);zsvg().forEach(s=>s.classList.add('artfx'));
+ const st=pts[0];
+ zFly([{x:st.x-ZS/2,y:st.y-ZS/2}],9.5,()=>{
+  Z.art={pts,i:0,pal:mo.c,n:0,cur:{x:Z.x+ZS/2,y:Z.y+ZS/2},say:mo.say};
+  Z.mode='draw';zMood('happy');zStart()});
+ return true}
+function zArtEnd(){
+ const a=Z.art;Z.art=null;zsvg().forEach(s=>s.classList.remove('artfx'));
+ const home=Z.home||zHomePos();
+ setTimeout(()=>{if(Z.mode=='idle'&&!Z.drag){zMood('wow',1800);if(a&&Math.random()<.9)zSay(zpick(a.say))}},250);
+ setTimeout(()=>{if(Z.mode=='idle'&&!Z.drag&&!Z.docked)zGoto(home[0],home[1],6.5,()=>zMood('happy'))},900)}
+function zSchedule(first){clearTimeout(Z.tm);Z.tm=setTimeout(()=>{if(zCanFly())zArt();zSchedule()},(first?75000:230000)+Math.random()*(first?55000:200000))}
 /* Schlaf */
 function zActivity(){
  Z.act=Date.now();
@@ -1596,6 +1719,10 @@ function zScope(qn){
  if(m=qn.match(/(?:letzte[nrms]?|vergangene[nrms]?|vorigen?|seit)\s*(\d+)\s*(woche|wochen|tag|tage|tagen|monat|monate|monaten)/)){
   const n=Math.max(1,+m[1]),u=m[2].startsWith('w')?7:m[2].startsWith('t')?1:30,days=n*u;
   return win(`letzte ${n} ${m[2].startsWith('w')?(n==1?'Woche':'Wochen'):m[2].startsWith('t')?(n==1?'Tag':'Tage'):(n==1?'Monat':'Monate')}`,addDays(t,-days+1),t)}
+ {const MN=['januar','februar','maerz','april','mai','juni','juli','august','september','oktober','november','dezember'];
+  const mi=MN.findIndex(x=>new RegExp('\\b(im |in |seit )?'+x+'\\b').test(qn));
+  if(mi>=0){let y=+t.slice(0,4);const pad=n=>String(n).padStart(2,'0');if(`${y}-${pad(mi+1)}-01`>t)y--;
+   const f=`${y}-${pad(mi+1)}-01`,e=ld(new Date(y,mi+1,0));return win(MN[mi][0].toUpperCase()+MN[mi].slice(1).replace('ae','ä')+' '+y,f,e>t?t:e)}}
  if(/\bheute\b/.test(qn))return win('heute',t,t);
  if(/\bgestern\b/.test(qn))return win('gestern',addDays(t,-1),addDays(t,-1));
  if(/(diese[rn]?|aktuelle[rn]?) woche/.test(qn))return win('diese Woche',monday(t),t);
@@ -1678,7 +1805,8 @@ function zFindings(a){
  const en={};a.forEach(m=>m.enemy.forEach(e=>{if(e){const f=find(e),k=f?f.id:e;(en[k]=en[k]||{c:e,a:[]}).a.push(m)}}));
  Object.values(en).filter(x=>x.a.length>=2&&wr(x.a)<=25).sort((x,y)=>y.a.length-x.a.length).slice(0,2).forEach(x=>bad.push({s:x.a.length*(base-wr(x.a))/2,t:`Gegen <b>${zNm(x.c)}</b> habt ihr nur ${wr(x.a)}% (${zN(x.a.length,'Spiel','Spiele')}).`,f:`Plan gegen ${chName(x.c)} erarbeiten`}));
  matchups(a).filter(x=>rec(x.a).l>=2&&rec(x.a).w==0).slice(0,2).forEach(x=>bad.push({s:rec(x.a).l*12,t:`${ROLES[x.i]}: ${zNm(x.c)} gegen ${zNm(x.e)} ging ${rec(x.a).l}× verloren, nie gewonnen.`,f:`${ROLES[x.i]}-Matchup ${chName(x.c)} gegen ${chName(x.e)} besprechen`}));
- ROLES.forEach((r,i)=>{const d=a.filter(m=>m.own[i].lane),l=d.filter(m=>m.own[i].lane=='L');if(d.length>=4&&l.length/d.length>=.5)bad.push({s:l.length*10,t:`<b>${r}</b>: in ${Math.round(100*l.length/d.length)}% der Spiele verliert ihr die Lane (▼).`,f:`${r}-Lanephase verbessern`})});
+ ROLES.forEach((r,i)=>{const d=a.filter(m=>fv(m.own[i],'e')!=null),l=d.filter(m=>fv(m.own[i],'e')<=2);if(d.length>=4&&l.length/d.length>=.5)bad.push({s:l.length*10,t:`<b>${r}</b>: in ${Math.round(100*l.length/d.length)}% der Spiele läuft die Lane schlecht.`,f:`${r}-Lanephase verbessern`})});
+ feelPatterns(a).slice(0,3).forEach(p=>bad.push({s:p.s,t:p.t,f:p.id=='lanelate'?`Late-Game-Rolle von ${p.n} klären`:p.id=='champcomp'?`Champion-Wahl von ${p.n} an die Comp anpassen`:p.id=='uncomf'?`${p.n}: Wohlfühl-Picks besprechen`:`Rolle und Impact von ${p.n} besprechen`}));
  const PS=playerStats(a),vm=Object.values(PS).filter(p=>p.vsMin&&p.m.length>=3),tv=avg(vm.map(p=>p.vsSum/p.vsMin));
  if(tv)vm.forEach(p=>{const v=p.vsSum/p.vsMin;if(v<tv*.7&&PLAYERS.includes(p.name))bad.push({s:20,t:`<b>${esc(p.name)}</b> hat deutlich weniger Vision: ${v.toFixed(2)}/Min, Team Ø ${tv.toFixed(2)}.`,f:`Mehr Vision: ${p.name}`})});
  const sk=streaks(a);
@@ -1711,8 +1839,7 @@ function zPlayer(name,sc){
  if(top.length)L.push(`Meistgespielt: ${top.map(([c,x])=>`${zNm(c)} ${zRec(x)}`).join(', ')}.`);
  if(vsm!=null&&tv)L.push(`Vision: <b>${vsm.toFixed(2)}</b> pro Minute (Team Ø ${tv.toFixed(2)}).`);else if(p.vs.length)L.push(`Ø Vision Score: <b>${avg(p.vs).toFixed(0)}</b>.`);
  if(p.gold.length)L.push(`Ø Gold: <b>${fmtGold(Math.round(avg(p.gold)))}</b>${p.gMin?` (${Math.round(p.gSum/p.gMin)} Gold/Min)`:''}.`);
- const lw=(p.lane.W||[]).length,ld=(p.lane.D||[]).length,ll=(p.lane.L||[]).length;
- if(lw+ld+ll>=2)L.push(`Lane-Gefühl: ▲ ${lw} · ● ${ld} · ▼ ${ll}.`);
+ {const fr=feelRows(sc.pick(S.matches)).filter(r=>r.n==name);if(fr.length>=2)L.push(`Empfinden (${fr.length} bewertet): ${FD.map(([k,l])=>fAvgK(fr,k)!=null?l+' <b>'+f1(fr.length?fAvgK(fr,k):null)+'</b>':'').filter(Boolean).join(' · ')}.`)}
  const pv=sc.prevPick?playerStats(sc.prevPick(S.matches))[name]:null;
  if(pv&&pv.m.length>=2)L.push(`Davor: ${wr(pv.m)}% in ${zN(pv.m.length,'Spiel','Spielen')}.`);
  const pool=S.pools[name]||{},ps=['S','A','B'].map(t=>(pool[t]||[]).length?`${t}: ${pool[t].map(zNm).join(', ')}`:'').filter(Boolean);
@@ -1799,12 +1926,17 @@ function zObj(sc,qn){
  const rows=sel.map(([l,f])=>{const y=a.filter(f),n=a.filter(m=>!f(m));return[l,y.length?zRec(y)+` <span class="mu">${y.length}×</span>`:'–',n.length?zRec(n):'–']});
  const best=sel.map(([l,f])=>{const y=a.filter(f),n=a.filter(m=>!f(m));return{l,d:y.length>=2&&n.length>=2?wr(y)-wr(n):null}}).filter(x=>x.d!=null).sort((p,q)=>q.d-p.d)[0];
  return{h:`<b>Objectives</b> ${zSc(sc,a)}${zTab(['Objective','Mit','Ohne'],rows)}${best&&best.d>=10?`<p>Größter Unterschied: <b>${best.l}</b> (${best.d} Punkte).</p>`:''}`,mood:'happy'}}
-function zTags(sc){
+function zTags(sc,qn=''){
  const a=sc.pick(S.matches);if(!a.length)return zEmpty(sc);
- const n=tagStats(a,'neg').slice(0,4),p=tagStats(a,'pos').slice(0,4);
+ const n=tagStats(a,'neg'),p=tagStats(a,'pos');
  if(!n.length&&!p.length)return{h:`In <b>${esc(sc.label)}</b> wurden keine Tags vergeben. Tags machen die Analyse deutlich besser.${zChips([zGo('Match eintragen',0)])}`,mood:'think'};
+ const wantN=/fehler|schwaech|negativ|kostet|schadet/.test(qn),wantP=/staerke|positiv|bringt|hilft/.test(qn);
+ const eff=/kostet|bringt|schadet|hilft|siege|wirkung/.test(qn);
+ const srt=(l,asc)=>[...l].sort(eff?(asc?(x,y)=>x.d-y.d:(x,y)=>y.d-x.d):(x,y)=>y.n-x.n);
  const row=x=>[esc(x.t),x.n,`${x.w}%`,`<b class="${x.d>=0?'W':'L'}">${x.d>=0?'+':''}${x.d}</b>`];
- return{h:`<b>Tags</b> ${zSc(sc,a)}${p.length?`<div class="zh">Stärken</div>${zTab(['Tag','Spiele','Winrate','Wirkung'],p.map(row))}`:''}${n.length?`<div class="zh">Fehler</div>${zTab(['Tag','Spiele','Winrate','Wirkung'],n.map(row))}`:''}`,mood:'happy'}}
+ const showP=!wantN||wantP,showN=!wantP||wantN,tl=['Tag','Spiele','Winrate','Wirkung'];
+ const P_=srt(p,false).slice(0,5),N_=srt(n,true).slice(0,5);
+ return{h:`<b>${wantN&&!wantP?'Fehler':wantP&&!wantN?'Stärken':'Tags'}</b> ${zSc(sc,a)}${showP&&P_.length?`<div class="zh">Stärken</div>${zTab(tl,P_.map(row))}`:''}${showN&&N_.length?`<div class="zh">Fehler</div>${zTab(tl,N_.map(row))}`:''}<span class="mu">Wirkung = Winrate mit Tag minus Gesamt-Winrate, in Punkten.</span>`,mood:'happy'}}
 function zSide(sc){
  const a=sc.pick(S.matches);if(!a.length)return zEmpty(sc);
  const bl=a.filter(m=>m.side=='blue'),rd=a.filter(m=>m.side=='red');
@@ -1839,8 +1971,124 @@ function zRoster(){
  const fl=formerList(),PS=playerStats(S.matches);
  const L=ROLES.map((r,i)=>`<b>${r}</b>: ${esc(MAIN[i])}${SUB[i]?` <span class="mu">· Sub ${esc(SUB[i])}</span>`:''}`);
  return{h:`<b>Aktuelles Team</b>${zList(L)}${fl.length?`<div class="zh">Ehemalig</div>${zList(fl.slice(0,6).map(f=>`${esc(f.name)}${f.role>=0?' ('+ROLES[f.role]+')':''}: ${f.m.length?zN(f.m.length,'Spiel','Spiele')+', '+wr(f.m)+'%':'nur Pool gespeichert'}`))}`:''}${zChips([zGo('Team öffnen',6)])}`,mood:'happy'}}
-function zTier(t){
- const L=[];[...MAIN.map((n,i)=>[n,i]),...Object.entries(SUB).map(([i,n])=>[n,+i])].forEach(([n,i])=>{const c=((S.pools[n]||{})[t]||[]);if(c.length)L.push(`<b>${esc(n)}</b> <span class="mu">${ROLES[i]}</span>: ${c.map(zNm).join(', ')}`)});
+function zFeel(sc,E,qn){
+ const W=re=>re.test(qn),a=sc.pick(S.matches);let R=feelRows(a);
+ const fc=v=>v==null?'–':`<span class="${fcls(v)}"><b>${f1(v)}</b></span>`;
+ const hint=`${zChips([zGo('Match eintragen',0),zChip('Was bedeutet Empfinden?','Was bedeutet Empfinden?')])}`;
+ if(!R.length)return{h:`In <b>${esc(sc.label)}</b> gibt es noch keine Empfinden-Bewertungen.<br>Im Match-Formular bei jedem Spieler auf <b>Empfinden</b> tippen und von 1 bis 5 bewerten: wohlgefühlt, Champion, Comp-Fit, Lane, Late und Impact.${hint}`,mood:'think'};
+ const dims=rows=>zTab(['Bewertung','Ø'],FD.map(([k,l])=>[l,fc(fAvgK(rows,k))]));
+ if(E.players.length||E.roles.length){
+  const name=E.players[0]||MAIN[E.roles[0]],pr=R.filter(r=>r.n==name);
+  if(!pr.length)return{h:`Von <b>${esc(name)}</b> gibt es in <b>${esc(sc.label)}</b> keine Empfinden-Bewertungen.${hint}`,mood:'think'};
+  const cg={};pr.forEach(r=>{if(r.x.c)(cg[r.x.c]=cg[r.x.c]||[]).push(r)});
+  const cl=Object.entries(cg).filter(([c,g])=>g.length>=1&&fAvgK(g,'c')!=null).map(([c,g])=>({c,g,v:fAvgK(g,'c')})).sort((x,y)=>y.v-x.v);
+  const pat=feelPatterns(a).filter(p=>p.n==name);
+  return{h:`<b>${esc(name)}: Empfinden</b> ${zSc(sc,a)}<div class="mu">${zN(pr.length,'bewertetes Spiel','bewertete Spiele')}</div>${dims(pr)}${cl.length?`<div class="zh">Champions nach Gefühl</div>${zList(cl.slice(0,4).map(x=>`${zNm(x.c)}: Champion <b>${f1(x.v)}</b>${fAvgK(x.g,'k')!=null?`, Comp-Fit ${f1(fAvgK(x.g,'k'))}`:''} (${x.g.length}×, ${wr(x.g.map(r=>r.m))}% Winrate)`))}`:''}${pat.length?`<div class="zh">Auffällig</div>${zList(pat.slice(0,3).map(p=>p.t))}`:''}`,mood:'happy'}}
+ if(E.champs.length){
+  const ch=E.champs[0],cr=R.filter(r=>r.x.c&&nk(r.x.c)==nk(ch));
+  if(!cr.length)return{h:`Zu <b>${zNm(ch)}</b> gibt es in <b>${esc(sc.label)}</b> keine Empfinden-Bewertungen.${hint}`,mood:'think'};
+  const pl=[...new Set(cr.map(r=>r.n))];
+  return{h:`<b>${zNm(ch)}: Empfinden</b> ${zSc(sc,a)}${zTab(['Spieler','Spiele','Champion','Comp-Fit','Wohl','Winrate'],pl.map(n=>{const g=cr.filter(r=>r.n==n);return[esc(n),g.length,fc(fAvgK(g,'c')),fc(fAvgK(g,'k')),fc(fAvgK(g,'w')),zRec(g.map(r=>r.m))]}))}`,mood:'happy'}}
+ if(W(/\b(champion|champions|pick|picks)\b/)){
+  const cg={};R.forEach(r=>{if(r.x.c&&fv(r.x,'c')!=null){const k=r.n+'|'+r.x.c;(cg[k]=cg[k]||{n:r.n,c:r.x.c,g:[]}).g.push(r)}});
+  const worst=/schlecht|unwohl|schwach|nicht/.test(qn);
+  const rows=Object.values(cg).sort((x,y)=>worst?fAvgK(x.g,'c')-fAvgK(y.g,'c'):fAvgK(y.g,'c')-fAvgK(x.g,'c')).slice(0,5);
+  if(rows.length)return{h:`<b>${worst?'Schwächste':'Beste'} Picks nach Gefühl</b> ${zSc(sc,a)}${zTab(['Champion','Spieler','Spiele','Champion','Comp-Fit'],rows.map(x=>[champ_(x.c)+' '+zNm(x.c),esc(x.n),x.g.length,fc(fAvgK(x.g,'c')),fc(fAvgK(x.g,'k'))]))}`,mood:'happy'}}
+ const by={};R.forEach(r=>(by[r.n]=by[r.n]||[]).push(r));
+ const names=[...PLAYERS.filter(n=>by[n]),...Object.keys(by).filter(n=>!PLAYERS.includes(n))];
+ const key=/wohl|unwohl/.test(qn)?'w':/late|spaet/.test(qn)?'l':/lane|early|fruehphase/.test(qn)?'e':/comp|passt|passte/.test(qn)?'k':/impact|nuetzlich|sinnvoll/.test(qn)?'i':'';
+ const pat=feelPatterns(a);
+ if(key){const d=FD.find(x=>x[0]==key),rows=names.map(n=>({n,v:fAvgK(by[n],key),c:by[n].length})).filter(x=>x.v!=null).sort((x,y)=>/schlecht|unwohl|schwach|wenigste|nutzlos/.test(qn)?x.v-y.v:y.v-x.v);
+  if(rows.length)return{h:`<b>${d[1]}</b> nach Spieler ${zSc(sc,a)}${zTab(['#','Spieler','Ø','Bewertungen'],rows.map((x,i)=>[i+1,esc(x.n),fc(x.v),x.c]))}<span class="mu">${esc(d[2])}</span>`,mood:'happy'}}
+ return{h:`<b>Empfinden im Team</b> ${zSc(sc,a)}<div class="mu">${zN(R.length,'Bewertung','Bewertungen')}</div>${zTab(['Spieler',...FD.map(d=>d[1].split(' ')[0]),'Spiele'],names.map(n=>[esc(n),...FD.map(d=>fc(fAvgK(by[n],d[0]))),by[n].length]))}${pat.length?`<div class="zh">Auffällig</div>${zList(pat.slice(0,3).map(p=>p.t))}`:''}${zChips([zGo('Analyse öffnen',2)])}`,mood:'happy'}}
+/* ===== Zusätzliche Datenfragen ===== */
+function zCount(sc,qn){
+ const a=sc.pick(S.matches),w=a.filter(m=>m.result=='W').length,l=a.length-w,all=S.matches.length;
+ const d=byDate(S.matches);
+ return{h:`<b>Spiele</b> ${zSc(sc,a)}${zK([[a.length,'Spiele'],[w,'Siege'],[l,'Niederlagen'],[a.length?wr(a)+'%':'–','Winrate']])}<span class="mu">${a.length!=all?`Insgesamt eingetragen: <b>${all}</b>. `:''}${d.length?`Erstes Match: ${esc(fmtDate(d[0].date))}, letztes: ${esc(fmtDate(d[d.length-1].date))}.`:''}</span>`,mood:'happy'}}
+function zStreak(sc){
+ const a=byDate(sc.pick(S.matches));if(!a.length)return zEmpty(sc);
+ const st=streaks(a);let run=0,worst=0;a.forEach(m=>{if(m.result=='L'){run++;worst=Math.max(worst,run)}else run=0});
+ return{h:`<b>Serien</b> ${zSc(sc,a)}${zList([`Aktuell: <b class="${st.curR}">${st.cur} ${st.curR=='W'?(st.cur==1?'Sieg':'Siege'):(st.cur==1?'Niederlage':'Niederlagen')} in Folge</b>.`,`Längste Siegesserie: <b class="W">${st.best}</b>.`,`Längste Niederlagenserie: <b class="L">${worst}</b>.`])}${zForm(a)}`,mood:st.curR=='W'?'happy':'think'}}
+function zCharts(sc){
+ const a=byDate(sc.pick(S.matches));
+ let t='';if(a.length>=4){const h=Math.floor(a.length/2),x=wr(a.slice(0,h)),y=wr(a.slice(h));t=`<p>Trend in ${esc(sc.label)}: erste Hälfte <b>${x}%</b>, zweite Hälfte <b>${y}%</b>${y>x?' (aufwärts)':y<x?' (abwärts)':' (gleich)'}.</p>`}
+ return{h:`<b>Diagramme im Tool</b>${zList(['<b>Analyse</b>: Winrate-Verlauf, Formstreifen und Serien.','<b>Analyse</b>: Comps, Seiten, Phasen, Objectives und Tags als Balken und Tabellen.','<b>Analyse</b>: Spielerkarten mit Vision, Gold und Champions, dazu die Empfinden-Auswertung.','<b>Pool</b>: S-, A- und B-Tier je Spieler.'])}${t}${a.length?zForm(a):''}${zChips([zGo('Analyse öffnen',2),zChip('Serien','Haben wir eine Siegesserie?')])}`,mood:'happy'}}
+function zFocusQ(sc){
+ if(S.focus)return{h:`<b>Wochenfokus</b><br>${esc(S.focus)}${zChips([zChip('Was fällt dir auf?','Was fällt dir auf?')])}`,mood:'happy'};
+ const r=zInsights(sc);return{h:`Ihr habt noch keinen Wochenfokus gesetzt. Das hier fällt mir auf:<br>${r.h}`,mood:r.mood}}
+function zExtreme(sc,qn){
+ const a=sc.pick(S.matches);if(!a.length)return zEmpty(sc);
+ const st=m=>m.stars||0,dur=m=>num(m.dur)||0;
+ let rows,title;
+ if(/laengst/.test(qn)){rows=a.filter(m=>dur(m)).sort((x,y)=>dur(y)-dur(x));title='Längste Spiele'}
+ else if(/kuerzest/.test(qn)){rows=a.filter(m=>dur(m)).sort((x,y)=>dur(x)-dur(y));title='Kürzeste Spiele'}
+ else if(/schlecht|knapp|verlor|niederlage/.test(qn)){rows=a.filter(m=>m.result=='L').sort((x,y)=>st(x)-st(y)||dur(y)-dur(x));title='Schwächste Spiele'}
+ else{rows=a.filter(m=>m.result=='W').sort((x,y)=>st(y)-st(x)||dur(x)-dur(y));title='Beste Spiele'}
+ if(!rows.length)return{h:`In <b>${esc(sc.label)}</b> gibt es dafür keine passenden Spiele.`,mood:'think'};
+ const r=m=>[esc(fmtDate(m.date)),`<b class="${m.result}">${m.result=='W'?'Sieg':'Niederl.'}</b>`,esc(m.opp||'–'),dur(m)?dur(m)+' Min':'–',m.stars?'★'.repeat(m.stars):'–'];
+ return{h:`<b>${title}</b> ${zSc(sc,a)}${zTab(['Datum','Ergebnis','Gegner','Dauer','Sterne'],rows.slice(0,3).map(r))}<span class="mu">Beste und schwächste Spiele sortiere ich nach euren Sternen.</span>${zChips([zGo('Historie öffnen',1)])}`,mood:'happy'}}
+function zNotes(sc){
+ const a=byDate(sc.pick(S.matches)).filter(m=>m.note&&String(m.note).trim()).reverse();
+ if(!a.length)return{h:`In <b>${esc(sc.label)}</b> gibt es keine Notizen. Beim Eintragen eines Matches kannst du welche hinzufügen.`,mood:'think'};
+ return{h:`<b>Notizen</b> ${zSc(sc,a)}${zList(a.slice(0,5).map(m=>`<b>${esc(fmtDate(m.date))}</b> ${m.opp?'gegen '+esc(m.opp)+': ':''}${esc(String(m.note).length>140?String(m.note).slice(0,140)+' …':m.note)}`))}${zChips([zGo('Historie öffnen',1)])}`,mood:'happy'}}
+function zTool(){
+ return{h:`<b>Das Tool im Überblick</b>${zList(['<b>Match eintragen</b>: Champions, Gegner, Objectives, Tags, Empfinden und Notizen.','<b>Historie</b>: alle Matches, bearbeitbar.','<b>Analyse</b>: Winrate, Comps, Phasen, Objectives, Spieler, Tags und Empfinden.','<b>Pool & Comps</b>: S-, A-, B-Tier je Spieler und der Comp-Planer.','<b>Patch</b>: Änderungen für eure Champions.','<b>Kalender</b>: Scrims, Prime League und Trainings.','<b>Team</b>: Spieler wechseln, Subs, Ehemalige.','<b>Zorp</b>: ich beantworte Fragen zu euren Daten und erkläre alles.'])}${zChips([zGo('Match eintragen',0),zGo('Analyse',2),zGo('Pool',3),zChip('Was kannst du?','Was kannst du?')])}`,mood:'happy'}}
+function zRechner(sc){
+ const rows=S.compTypes.map(c=>{const b=S.matches.filter(m=>m.comp==c),r=rec(b);return{c,n:b.length,p:Math.round(100*(r.w+1)/(b.length+2))}}).filter(x=>x.n).sort((x,y)=>y.p-x.p);
+ return{h:`<b>Siegchance-Rechner</b><br>Er steht im Analyse-Tab. Er schätzt die Siegchance nur aus euren eigenen Spielen. Bei wenigen Spielen wird die Schätzung vorsichtig zur Mitte gezogen, Formel: (Siege + 1) / (Spiele + 2).${rows.length?zTab(['Comp-Typ','Spiele','Geschätzte Siegchance'],rows.slice(0,6).map(x=>[esc(x.c),x.n,`<b class="${x.p>=50?'W':'L'}">${x.p}%</b>`])):''}${zChips([zGo('Analyse öffnen',2)])}`,mood:'happy'}}
+function zObjAvg(sc,qn){
+ const a=sc.pick(S.matches);if(!a.length)return zEmpty(sc);
+ const M=[['Drachen',m=>m.obj.drakes,/drache|drake|dragon|seele/],['Barons',m=>m.obj.barons,/baron|nashor/],['Voidgrubs',m=>m.obj.grubs,/grub|void/],['Herolde',m=>m.obj.herald,/herald|herold/],['Türme',m=>m.obj.towers,/turm|tuerme|tower/],['Inhibitoren',m=>m.obj.inhibs,/inhib/]];
+ let sel=M.filter(x=>x[2].test(qn));if(!sel.length)sel=M;
+ const f1=(f,arr)=>arr.length?(arr.reduce((p,m)=>p+(+f(m)||0),0)/arr.length):null,fm=v=>v==null?'–':v.toFixed(1).replace('.',',');
+ const W_=a.filter(m=>m.result=='W'),L_=a.filter(m=>m.result=='L');
+ return{h:`<b>Objectives pro Spiel</b> ${zSc(sc,a)}${zTab(['Objective','Ø gesamt','Ø Siege','Ø Niederl.','Summe'],sel.map(([l,f])=>[l,`<b>${fm(f1(f,a))}</b>`,fm(f1(f,W_)),fm(f1(f,L_)),a.reduce((p,m)=>p+(+f(m)||0),0)]))}`,mood:'happy'}}
+function zMatchupsOv(sc,qn){
+ const a=sc.pick(S.matches),ms=matchups(a).map(x=>({...x,w:wr(x.a),n:x.a.length}));
+ if(!ms.length)return zEmpty(sc);
+ const bad=/schlecht|schwer|verlier|problem|hart/.test(qn),min=ms.some(x=>x.n>=2)?2:1;
+ const rows=ms.filter(x=>x.n>=min).sort((x,y)=>bad?x.w-y.w||y.n-x.n:y.w-x.w||y.n-x.n).slice(0,6);
+ return{h:`<b>${bad?'Schwierigste':'Beste'} Matchups</b> ${zSc(sc,a)}${zTab(['Lane','Matchup','Spiele','Bilanz'],rows.map(x=>[ROLES[x.i],`${champ_(x.c)} ${zNm(x.c)} <span class="mu">vs</span> ${zNm(x.e)}`,x.n,zRec(x.a)]))}<span class="mu">${min==2?'Nur Matchups mit mindestens 2 Spielen.':'Noch wenige Daten, daher zählen auch einzelne Spiele.'}</span>`,mood:'happy'}}
+function zChampFreq(sc){
+ const a=sc.pick(S.matches),G={};a.forEach(m=>m.own.forEach(x=>{if(x.c)(G[x.c]=G[x.c]||[]).push(m)}));
+ const rows=Object.entries(G).sort((x,y)=>y[1].length-x[1].length).slice(0,6);
+ if(!rows.length)return zEmpty(sc);
+ return{h:`<b>Meistgespielte Champions</b> ${zSc(sc,a)}${zTab(['Champion','Spiele','Bilanz'],rows.map(([c,g])=>[champ_(c)+' '+zNm(c),g.length,zRec(g)]))}`,mood:'happy'}}
+function zOppFilter(sc,qn){
+ const a=sc.pick(S.matches),T={};a.forEach(m=>{if(m.opp)(T[m.opp]=T[m.opp]||[]).push(m)});
+ const never=/noch nie (geschlagen|gewonnen)|nie gewonnen|nie geschlagen/.test(qn);
+ const rows=Object.entries(T).filter(([o,g])=>never?g.every(m=>m.result=='L'):g.every(m=>m.result=='W')).sort((x,y)=>y[1].length-x[1].length);
+ if(!rows.length)return{h:`In <b>${esc(sc.label)}</b> gibt es ${never?'keinen Gegner, gegen den ihr nie gewonnen habt':'keinen Gegner, gegen den ihr ungeschlagen seid'}.`,mood:'happy'};
+ return{h:`<b>${never?'Noch nie geschlagen':'Ungeschlagen gegen'}</b> ${zSc(sc,a)}${zTab(['Team','Spiele','Bilanz'],rows.slice(0,6).map(([o,g])=>[esc(o),g.length,zRec(g)]))}`,mood:never?'think':'happy'}}
+function zPoolAll(){
+ const L=PLAYERS.map((n,i)=>{const p=(S.pools||{})[n]||{},parts=['S','A','B'].map(k=>(p[k]||[]).length?`<b>${k}</b> ${(p[k]||[]).map(zNm).join(', ')}`:'').filter(Boolean);return`<b>${esc(n)}</b>${i>4?' (Sub)':''}: ${parts.length?parts.join(' · '):'<span class="mu">noch leer</span>'}`});
+ return{h:`<b>Champion-Pools</b>${zList(L)}${zChips([zGo('Pool öffnen',3),zChip('Was fehlt im Pool?','Welche Champions fehlen im Pool?')])}`,mood:'happy'}}
+function zPoolGaps(sc){
+ const a=sc.pick(S.matches),G={};
+ a.forEach(m=>m.own.forEach((x,i)=>{if(!x.c)return;const n=pname(x,i),p=(S.pools||{})[n]||{},inP=['S','A','B'].some(t=>(p[t]||[]).some(c=>nk(c)==nk(x.c)));if(!inP){G[n]=G[n]||{};G[n][x.c]=(G[n][x.c]||0)+1}}));
+ const names=Object.keys(G);
+ if(!names.length)return{h:`In <b>${esc(sc.label)}</b> habt ihr nur Champions gespielt, die im Pool stehen.${zChips([zGo('Pool öffnen',3)])}`,mood:'happy'};
+ return{h:`<b>Gespielt, aber nicht im Pool</b> ${zSc(sc,a)}${zList(names.map(n=>`<b>${esc(n)}</b>: ${Object.entries(G[n]).sort((x,y)=>y[1]-x[1]).slice(0,4).map(([c,k])=>`${zNm(c)} (${k}×)`).join(', ')}`))}${zChips([zGo('Pool öffnen',3)])}`,mood:'think'}}
+
+function zCompare(n1,n2,sc){
+ const a=sc.pick(S.matches),PS=playerStats(a),A=PS[n1],B=PS[n2];
+ if(!A&&!B)return{h:`Weder ${esc(n1)} noch ${esc(n2)} haben in <b>${esc(sc.label)}</b> gespielt.`,mood:'think'};
+ const f=(p,fn)=>p?fn(p):'–',vm=p=>p.vsMin?(p.vsSum/p.vsMin).toFixed(2).replace('.',','):'–',gm=p=>p.gMin?Math.round(p.gSum/p.gMin):'–';
+ const ch=p=>Object.entries(p.ch).sort((x,y)=>y[1].length-x[1].length).slice(0,2).map(([c,x])=>zNm(c)+' '+zRec(x)).join(', ')||'–';
+ const rows=[['Rolle',p=>ROLES[p.role]],['Spiele',p=>p.m.length],['Winrate',p=>wr(p.m)+'%'],['Vision/Min',vm],['Gold/Min',gm],['Meistgespielt',ch]];
+ return{h:`<b>${esc(n1)} und ${esc(n2)}</b> ${zSc(sc,a)}${zTab(['',n1,n2],rows.map(([l,fn])=>[l,f(A,fn),f(B,fn)]))}<span class="mu">Zahlen ohne Wertung der Person. Die Rollen und Gegner sind verschieden, daher nur ein Anhaltspunkt.</span>`,mood:'happy'}}
+function zLastRes(sc,qn){
+ const w=/gewonn|gesieg/.test(qn),a=byDate(S.matches).filter(m=>m.result==(w?'W':'L'));
+ if(!a.length)return{h:`Es gibt noch keine ${w?'Siege':'Niederlagen'} in den Daten.`,mood:'think'};
+ const m=a[a.length-1];
+ return{h:`Zuletzt ${w?'gewonnen':'verloren'} habt ihr am <b>${esc(fmtDate(m.date))}</b>${m.opp?' gegen '+esc(m.opp):''}.${zChips([zChip('Das letzte Spiel','Wie war unser letztes Spiel?')])}`,mood:'happy'}}
+function zStars(sc){
+ const a=sc.pick(S.matches).filter(m=>m.stars);if(!a.length)return{h:`In <b>${esc(sc.label)}</b> wurden keine Sterne vergeben.`,mood:'think'};
+ const av=x=>x.length?(x.reduce((p,m)=>p+m.stars,0)/x.length).toFixed(1).replace('.',','):'–';
+ return{h:`<b>Sterne</b> ${zSc(sc,a)}${zK([[av(a),'Ø gesamt'],[av(a.filter(m=>m.result=='W')),'Ø Siege'],[av(a.filter(m=>m.result=='L')),'Ø Niederlagen']])}<span class="mu">${a.length} Spiele bewertet.</span>`,mood:'happy'}}
+function zTier(t,only){
+ const L=[];[...MAIN.map((n,i)=>[n,i]),...Object.entries(SUB).map(([i,n])=>[n,+i])].forEach(([n,i])=>{if(only&&!only.includes(n))return;const c=((S.pools[n]||{})[t]||[]);if(c.length)L.push(`<b>${esc(n)}</b> <span class="mu">${ROLES[i]}</span>: ${c.map(zNm).join(', ')}`)});
  if(!L.length)return{h:`In der <b>${t}-Tier</b> steht noch kein Champion im Pool.${zChips([zGo('Pool öffnen',3)])}`,mood:'think'};
  return{h:`<b>${t}-Tier Champions</b>${zList(L)}${zChips([zGo('Pool öffnen',3)])}`,mood:'happy'}}
 function zScopeInfo(sc){
@@ -1906,17 +2154,41 @@ const ZHOW=[
  {re:/backup|import|export|sicher|herunterladen|json|datensicherung/,i:null,h:'<b>Backup und Import</b>'+zList(['Im Menü <b>⋯</b> oben rechts: <b>JSON-Backup herunterladen</b> sichert alles (Matches, Pools, Tags, Termine, Team).','<b>Daten importieren</b> liest .json oder .html. Mit „Merge“ werden nur neue Matches angehängt, mit „Ersetzen“ wird alles überschrieben.','Macht regelmäßig ein Backup, die kostenlose Datenbank hat keine automatische Sicherung.'])},
  {re:/\bsync|cloud|login|passwort|offline|synchron|einlogg|ausigg|ausloggen|server|datenbank|supabase/,i:null,h:'<b>Gemeinsame Daten</b>'+zList(['Alle im Team melden sich mit demselben Team-Zugang an und sehen dieselben Daten.','Änderungen werden nach kurzer Zeit gespeichert, alle 30 Sekunden holt das Tool Neues von den anderen.','Oben rechts zeigt der Punkt den Status. Über das Menü ⋯ geht „Jetzt aktualisieren“.','Die kostenlose Datenbank pausiert nach 7 Tagen ohne Nutzung, bei der ersten Anmeldung danach müsst ihr sie im Supabase-Dashboard wieder aktivieren.'])},
  {re:/fokus/,i:null,h:'<b>Wochen-Fokus</b>'+zList(['Der Balken oben zeigt, woran das Team diese Woche arbeitet.','Im Bearbeiten-Modus tragt ihr den Text ein und speichert. „Neutral“ setzt ihn zurück.','Wenn du mich fragst „Was fällt dir auf?“, schlage ich dir einen passenden Fokus vor, den du mit einem Klick übernimmst.'])},
- {re:/lane.?gefuehl|symbol|dreieck|sterne|teamleistung|bewertung|vision score/,i:0,h:'<b>Lane-Gefühl, Sterne und Werte</b>'+zList(['<b>▲ ● ▼</b>: Habt ihr die Lane gewonnen, ausgeglichen oder verloren? Das Gefühl zählt, auch wenn das Spiel anders ausging.','<b>Sterne</b>: Eure Gesamtbewertung der Teamleistung, 1 bis 5.','<b>Vision und Gold</b> werden pro Spieler ausgewertet, mit Spieldauer sogar pro Minute.'])},
+ {re:/empfind|lane.?gefuehl|symbol|dreieck|sterne|teamleistung|bewertung|vision score|wohlgefuehl|gefuehl/,i:0,h:'<b>Empfinden, Sterne und Werte</b>'+zList(['<b>Empfinden</b>: Bei jedem Spieler bewertest du von 1 bis 5, wie wohl er sich gefühlt hat, wie gut der Champion war, ob er zur Comp passte, wie Lane und Late liefen und wie sinnvoll er insgesamt war. So siehst du auch, wenn die Lane gut lief und das Late nutzlos war.','<b>Sterne</b>: Eure Gesamtbewertung der Teamleistung, 1 bis 5.','<b>Vision und Gold</b> werden pro Spieler ausgewertet, mit Spieldauer sogar pro Minute.'])},
  {re:/zorp|fliegen|ziehen|dich bewegen|ausschalt\w*|abschalt\w*|schalte? .*aus|sprechblase|drache|ruhig|leise/,i:null,h:'<b>Über mich</b>'+zList(['Ich bin Zorp. Klick auf mich zum Chatten.','Mit gedrückter linker Maustaste könnt ihr mich ziehen und loslassen, dann fliege ich weiter. Ich merke mir meinen Platz.','Ab und zu drehe ich eine Runde. Mit „Flüge: aus“ im Chat bin ich leise.','Ich bin <b>regelbasiert</b>, keine freie KI: Ich rechne mit euren Daten und erkläre das Tool. Für freie Fragen gibt es „Analyse für KI kopieren“.'])}];
 const ZEX=['Wer hat die beste Winrate auf Top?','Welche Champions spielt Chris am besten?','Was ist unser schlechtester Champion?','Wer sind unsere härtesten Gegner?','Wie laufen unsere Scrims?','Welche S-Tier Champions haben wir?','Wie lief es in den letzten 5 Wochen?','Was fällt dir auf?','Wie spielt Susi?','Wer hat die beste Winrate?','Wie läuft es mit Ahri?','Wie steht es gegen Poke?','Wie sind unsere Phasen?','Mit oder ohne Baron?','Was steht diese Woche an?','Zeig mir die letzten 5 Spiele','Was ist unser größter Hebel?','Wer hat die meiste Vision?','Wie läuft die Red Side?','Wie ändere ich das Team?'];
-function zHelp(){return{h:`<b>Das kann ich</b>${zList(['<b>Bilanz</b> eines Zeitraums, Trends und Serien','<b>Spieler</b>, <b>Champions</b>, <b>Matchups</b>, <b>Gegnerteams</b> und <b>Comps</b>','<b>Phasen</b>, <b>Objectives</b>, <b>Tags</b>, Seiten und Spieldauer','<b>Rangliste je Rolle</b> (z. B. „Wer hat die beste Winrate auf Top?“), beste und schlechteste Champions, härteste Gegner','<b>Spielarten</b> (Scrim, Prime League, Training) und Comp-Typen','<b>Auffälligkeiten</b> mit Trainingsvorschlag','<b>Termine</b>, Team, Pool und Patch','<b>Erklären</b>, wie das Tool funktioniert'])}Den <b>Zeitraum</b> lege ich unten fest (Standard: 5 Wochen). Oder du schreibst ihn in die Frage, zum Beispiel „letzte 3 Wochen“, „diese Woche“ oder „letzte 8 Spiele“.<br><span class="mu">Ich rechne nur mit euren Daten und bin keine freie KI. Für Freitext-Analysen nutzt „Analyse für KI kopieren“.</span>${zChips(ZEX.slice(0,5).map(q=>zChip(q,q)))}`,mood:'happy'}}
-const ZJOKES=['Warum nehmen Supports so gern Vision mit? Weil sie sonst nur Gold sehen, wenn es der Jungler vergisst.','Ein Drache auf der Rift: „Ich bin der Baron-Typ.“ Der Jungler: „Dann komm doch mal zum Drake.“','Was ist der Unterschied zwischen eurem ADC und einem Taschenrechner? Der Taschenrechner steht nie im Gebüsch.','Warum ist ein Drache so schnell? Er braucht keinen Flash, er hat Flügel.'];
+function zHelp(){return{h:`<b>Das kann ich</b>${zList(['<b>Bilanz</b> eines Zeitraums, Trends und Serien','<b>Spieler</b>, <b>Champions</b>, <b>Matchups</b>, <b>Gegnerteams</b> und <b>Comps</b>','<b>Phasen</b>, <b>Objectives</b>, <b>Tags</b>, Seiten und Spieldauer','<b>Rangliste je Rolle</b> (z. B. „Wer hat die beste Winrate auf Top?“), beste und schlechteste Champions, härteste Gegner','<b>Spielarten</b> (Scrim, Prime League, Training) und Comp-Typen','<b>Auffälligkeiten</b> mit Trainingsvorschlag','<b>Empfinden</b> (Wohlgefühl, Champion, Comp-Fit, Late, Impact), Spielervergleich, beste und längste Spiele, Notizen, Objectives pro Spiel','<b>Termine</b>, Team, Pool (auch „Was fehlt im Pool?“) und Patch','<b>Spaß</b>: „Erzähl einen Witz“, „Fakt“, „Drachenfakt“, „Pro-Tipp“, „Überrasch mich“ und „Flieg mir ein Herz“ (Kunstflug mit Stern, Smiley, Unendlich, Spirale, Blitz, Welle)','<b>Erklären</b>, wie das Tool funktioniert'])}Den <b>Zeitraum</b> lege ich unten fest (Standard: 5 Wochen). Oder du schreibst ihn in die Frage, zum Beispiel „letzte 3 Wochen“, „diese Woche“ oder „letzte 8 Spiele“.<br><span class="mu">Ich rechne nur mit euren Daten und bin keine freie KI. Für Freitext-Analysen nutzt „Analyse für KI kopieren“.</span>${zChips(ZEX.slice(0,5).map(q=>zChip(q,q)))}`,mood:'happy'}}
+const ZJOKES=['Warum nehmen Supports so gern Vision mit? Weil sie sonst nur Gold sehen, wenn es der Jungler vergisst.','Ein Drache auf der Rift: „Ich bin der Baron-Typ.“ Der Jungler: „Dann komm doch mal zum Drake.“','Warum ist ein Drache so schnell? Er braucht keinen Flash, er hat Flügel.','Der Jungler: „Ich bin gleich da.“ Alle: „Wo?“ Der Jungler: „Auf der anderen Seite der Map.“','Wie viele Toplaner braucht man für eine Glühbirne? Keinen. Top ist eine Insel und hat sein eigenes Licht.','Der Midlaner: „Gap!“ Alle anderen: „Es steht 0 zu 0.“','Der ADC: „Ich brauche nur Peel.“ Der Support: „Ich auch.“','Warum hat der Jungler keine Beziehungsprobleme? Er ist nie da, aber ganz sicher schuld.','Nach der Niederlage im Chat: „Wer hat Schuld?“ Ich: „Der Nexus. Er stand einfach im Weg.“','Ein Drache kommt in die Bar und bestellt ein Feuerwasser. Der Barkeeper: „Aber bitte kein Flammkuchen!“','Was ist der Unterschied zwischen mir und Baron? Ich gebe keinen Buff, nur Statistiken.','Der Support: „Ward ist überbewertet.“ Der Ward: stirbt traurig im Fluss.','Warum ist die Rift so gemütlich? Weil überall jemand wartet, um dich zu begrüßen.','Fragt der Toplaner den Jungler: „Kommst du mal Top?“ Der Jungler: „Klar, direkt nach dem Drake.“ Es kam kein Drake.','Was haben Flash und eine Beziehung gemeinsam? Wenn er auf Cooldown ist, merkt man es erst zu spät.','Mein Lieblingsbuff ist der Kekse-Buff. Der Rest ist nur Statistik.','Ein Pinguin kommt zum Coach: „Wir brauchen mehr Eis.“ Coach: „Du bist Support, du hast Eis.“','Wie nennt man vier Spieler, die einem Teamfight folgen? Einen schönen Ace. Wie nennt man einen, der nicht folgt? Den Toplaner.'];
+const ZLOL=['League of Legends erschien 2009. Entwickelt wurde es von Riot Games, das schon 2006 gegründet wurde.','Die erste Weltmeisterschaft fand 2011 in Schweden statt. Gewonnen hat Fnatic.','Der Name „Nashor“ ist „Roshan“ rückwärts geschrieben, eine kleine Verbeugung vor dem Dota-Boss.','Die Summoner\'s Rift wurde seit dem Release mehrfach optisch und spielerisch überarbeitet. Die drei Lanes sind geblieben.','Es gibt weit über 160 Champions, und fast jede Saison kommen neue dazu.','Das Spiel bekommt ungefähr alle zwei Wochen einen Patch. Darum lohnt sich der Patch-Tab.','Die Serie „Arcane“ ist vom Studio Fortiche und erschien 2021. Sie spielt in Piltover und Zaun.','Faker spielt seit 2013 bei T1 und gilt als einer der größten Spieler aller Zeiten.','Der Elder Drake ist so stark, weil sein Buff Gegner mit wenig Leben direkt hinrichtet.','Die Fluss-Krabbe gibt Vision und Tempo. Wer sie kontrolliert, sieht den Gegner kommen.','Die Prime League ist die große deutschsprachige Amateurliga. Viele Spieler bauen dort ihre ersten Teamerfahrungen auf.','Im Wettkampf wird die Draft in Bans und Picks geteilt. Wer zuletzt pickt, kann am besten kontern.','Ein Teamfight dauert oft nur ein paar Sekunden, aber die Vorbereitung dahin Minuten. Vision, Wave und Timer entscheiden.','Die Welt von League heißt Runeterra. Piltover, Zaun, Demacia und Noxus sind nur ein Teil davon.','Hextech verbindet Magie mit Technik und stammt aus Piltover und Zaun. Der blaue Kristall auf meiner Stirn ist ein kleines Hextech-Souvenir.'];
+const ZDRA=['Das Wort „Drache“ kommt vom altgriechischen „drakon“ und bedeutete ursprünglich Schlange.','Der Komodowaran ist die größte lebende Echse und kann rund drei Meter lang werden. Ein echter Mini-Drache.','Der Flugdrache (Draco) ist eine kleine Echse. Er gleitet mit Hautlappen zwischen den Rippen von Baum zu Baum.','Auf der Flagge von Wales steht ein roter Drache.','In China steht der Drache für Glück und Kraft. In Europa waren Drachen eher die Bösen, bis ich kam.','Bartagamen heißen im Englischen „bearded dragons“. Zum Gruß winken sie mit dem Arm, genau wie ich.','Der Drachenbaum auf Teneriffa hat ein rotes Harz. Man nennt es „Drachenblut“.','Der Blaue Drache (Glaucus atlanticus) ist eine Meeresschnecke, die kopfüber an der Wasseroberfläche treibt.','Seedrachen sehen aus wie schwimmende Blätter und sind mit Seepferdchen verwandt.','Pterosaurier, die Flugsaurier, waren keine Dinosaurier. Manche hatten Flügelspannweiten wie ein kleines Flugzeug.','Smaug hortete Gold. Ich horte lieber Statistiken, die sind leichter zu transportieren.','Drachen in Mythen können in fast jeder Kultur gefunden werden, von Mesopotamien bis zu den Wikingern.'];
+const ZPRO=['Pro-Tipp: Vision etwa eine Minute vor dem Objective-Spawn setzen. Wer zuerst sieht, entscheidet.','Pro-Tipp: Wave-Management entscheidet, wann der Gegner roamen kann. Wer die Wave kontrolliert, hat Tempo.','Pro-Tipp: Nach einem gewonnenen Teamfight sofort ein Objective nehmen, nicht erst zur Base laufen.','Pro-Tipp: Summoner Spells tracken. „Flash weg“ ist die wichtigste Info im Chat.','Pro-Tipp: Kurze Calls nutzen: Ziel, Ort, Zeitpunkt. „Drake in 40, Vision Fluss, alle Mid.“','Pro-Tipp: Pro-Teams reviewen mit einem Ziel pro Spiel, nicht mit zehn.','Pro-Tipp: Vor dem Objective resetten: Leben auffüllen, Wards kaufen, dann gemeinsam hin.','Pro-Tipp: Comfort Picks schlagen Meta Picks, wenn die Comp einen klaren Plan hat.','Pro-Tipp: Kennt eure Win-Condition. Wer weiß, wie das Spiel gewonnen wird, trifft bessere Entscheidungen.','Pro-Tipp: Nach einem Kill nicht gierig sein. Tempo in Platings oder Objectives umwandeln.','Pro-Tipp: In Scrims eine Idee pro Block testen und aufschreiben, ob sie funktioniert hat.','Pro-Tipp: Nach dem Fight nicht blind jedem Gegner hinterherlaufen. Oft ist das Objective mehr wert.','Pro-Tipp: Die Sidelane so stellen, dass vor dem Objective keine Wave verloren geht.','Pro-Tipp: Nach einer Niederlage kurz Pause machen, dann reviewen. Tilt kostet mehr LP als der Gegner.','Pro-Tipp: Tragt nach jedem Spiel einen Fehler-Tag ein. Nach ein paar Wochen seht ihr das Muster im Tool.','Pro-Tipp: Gegner-Jungler tracken. Wer weiß, wo er ist, kann eine Lane gefahrlos pushen.','Pro-Tipp: Bans nach dem Pool des Gegners wählen, nicht nur nach der Meta. Ein Comfort Pick weniger kann das Spiel kippen.','Pro-Tipp: Gute Teams ruhen sich im Late nicht aus. Sie setzen Vision, bevor sie das Objective angehen.'];
+const ZCHEER=['Weiter so, ihr seid ein tolles Team!','Ich glaube an euch. Und an Wards.','Heute ist ein guter Tag für einen Sieg.','Jeder Fehler ist nur eine Statistik, die darauf wartet, besser zu werden.','Kleine Schritte. Große Siege.'];
+/* Jede Liste wird gemischt und erst erneut gezeigt, wenn alles einmal dran war */
+const ZBAG={};
+function zBag(k,arr){let b=ZBAG[k];if(!b||!b.length){b=ZBAG[k]=arr.map((_,i)=>i).sort(()=>Math.random()-.5)}return arr[b.pop()]}
+const ZKINDS={joke:['Witz',ZJOKES],lol:['Fakt',ZLOL],dragon:['Drachenfakt',ZDRA],pro:null};
+function zSpruch(kind){
+ if(kind=='joke')return{k:'joke',t:zBag('joke',ZJOKES)};
+ if(kind=='lol')return{k:'lol',t:'Fakt: '+zBag('lol',ZLOL)};
+ if(kind=='dragon')return{k:'dragon',t:'Drachenfakt: '+zBag('dragon',ZDRA)};
+ if(kind=='pro')return{k:'pro',t:zBag('pro',ZPRO)};
+ return{k:'cheer',t:zBag('cheer',ZCHEER)}}
+function zRandKind(){return zpick(['joke','joke','lol','lol','dragon','dragon','pro','pro','pro','cheer'])}
 function zSmall(qn){
  const w=re=>re.test(qn);
  if(w(/^(hi|hallo|hey|moin|servus|huhu|yo|na|guten (tag|morgen|abend))\b/))return{h:`Hallo! ${(()=>{const e=nextEvent();return e&&dayDiff(today(),e.date)<=1?`Übrigens: <b>${esc(e.title||e.type)}</b> ${esc(relDay(e.date))}${e.time?' um '+esc(e.time):''}.`:'Was möchtest du wissen?'})()}${zChips([zChip('Wie lief es?','Wie lief es zuletzt?'),zChip('Was fällt dir auf?','Was fällt dir auf?'),zChip('Hilfe','Was kannst du?')])}`,mood:'wow',wave:1};
  if(w(/\b(danke|dankeschoen|thx|thanks|merci|super|cool|nice|klasse|toll|perfekt|genial)\b/)&&qn.split(' ').length<=4)return{h:zpick(['Gern geschehen!','Immer wieder gern. Frag ruhig weiter.','Ehrensache!']),mood:'happy'};
  if(w(/(wer|was) bist du|stell dich vor|wie heisst du|wie heißt du/))return{h:`Ich bin <b>Zorp</b>, ein kleiner Drachen-Welpe und euer Coach. Ich hüte euren Datenschatz. Ich lese eure Matches, rechne Muster aus und erkläre das Tool. Ich bin regelbasiert und keine freie KI, dafür kenne ich eure Daten.${zChips([zChip('Was kannst du?','Was kannst du?')])}`,mood:'happy'};
- if(w(/\b(witz|joke|lustig|lach)\b/))return{h:zpick(ZJOKES),mood:'wow'};
+ if(w(/\b(kunstflug|kunststueck|trick|zeig (mir )?(was|einen trick|deine kunst)|flieg\w* (mir |uns )?(mal |bitte |doch )?(ein|eine|einen)? ?(herz|stern|smiley|unendlich\w*|spirale|blitz|welle|acht)|(herz|stern|smiley|unendlich\w*|spirale|blitz|welle)\w* flieg\w*|flieg mal|loop)\b/)){
+  const nm=/herz/.test(qn)?'heart':/smiley|lach/.test(qn)?'smiley':/stern/.test(qn)?'star':/unendlich|acht/.test(qn)?'infinity':/spirale/.test(qn)?'spiral':/blitz/.test(qn)?'bolt':/welle/.test(qn)?'wave':zpick(Object.keys(ZMOT));
+  if(zrm())return{h:'Dein System ist auf „Bewegung reduzieren“ gestellt. Deshalb bleibe ich lieber am Boden und fliege keine Kunststücke.',mood:'sad'};
+  return{h:`Alles klar, ich schließe kurz den Chat und fliege dir ein Motiv. Schau zu!`,mood:'wow',art:nm}}
+ if(w(/\b(drachenfakt\w*|fakt\w* (ueber|zu) (drachen|echsen)|etwas ueber drachen|erzaehl (mir )?(was|etwas) ueber drachen)\b/)){const r=zSpruch('dragon');return{h:`<b>Drachenfakt</b><br>${esc(r.t.replace(/^Drachenfakt: /,''))}${zChips([zChip('Noch einer','Noch ein Drachenfakt'),zChip('LoL-Fakt','Erzähl mir einen League-Fakt')])}`,mood:'wow'}}
+ if(w(/\b(fakt|fakten|wusstest du|erzaehl.*(was|etwas)|league fakt|lol fakt|trivia)\b/)&&!w(/\bpro\b/)){const r=zSpruch('lol');return{h:`<b>Fakt</b><br>${esc(r.t.replace(/^Fakt: /,''))}${zChips([zChip('Noch einer','Erzähl mir einen League-Fakt'),zChip('Drachenfakt','Drachenfakt'),zChip('Pro-Tipp','Pro-Tipp')])}`,mood:'wow'}}
+ if(w(/\b(pro[ -]?tipp|protipp|profi[ -]?tipp|tipp von profis|wie machen (es )?profis|pro league|profis|tipp des tages|taktik ?tipp|taktiktipp)\b/)){const r=zSpruch('pro');return{h:`<b>Pro-Tipp</b><br>${esc(r.t.replace(/^Pro-Tipp: /,''))}${zChips([zChip('Noch ein Tipp','Pro-Tipp'),zChip('Witz','Erzähl einen Witz'),zChip('Fakt','Erzähl mir einen League-Fakt')])}`,mood:'happy'}}
+ if(w(/\b(ueberrasch\w*|zufall\w*|sag was|sag irgendwas|langweilig|unterhalte\w*)\b/)){const r=zSpruch(zRandKind());return{h:esc(r.t)+zChips([zChip('Noch was','Überrasch mich'),zChip('Pro-Tipp','Pro-Tipp')]),mood:'wow'}}
+ if(w(/\b(witz|joke|lustig|lach|witze)\b/))return{h:esc(zBag('joke',ZJOKES))+zChips([zChip('Noch einer','Erzähl einen Witz'),zChip('Fakt','Erzähl mir einen League-Fakt')]),mood:'wow'};
+ if(w(/\b(motiviere|motivier\w*|aufmuntern|muntere|mach mir mut|trost\w*)\b/))return{h:esc(zBag('cheer',ZCHEER)),mood:'happy',wave:true};
  if(w(/wie geht|alles gut bei dir|wie gehts/))return{h:'Mir geht es gut, die Flügel sind frisch geputzt. Und bei euch?',mood:'happy'};
  return null}
 /* Hauptweiche */
@@ -1931,15 +2203,34 @@ function zBrain(q){
  if(short&&ent&&ZCTX.intent){const r=zDispatch(ZCTX.intent,q,qn,E,sc);if(r)return r}
  if(W(/\b(was kannst du|hilfe|help|befehle|was kann ich fragen|was weisst du|funktionen)\b/))return zHelp();
  /* Termine */
- if(W(/\b(termin|termine|kalender|was steht (\w+ )?an|was ist geplant|geplant|wann (spielen|haben wir|ist|ist unser|steht)|naechste[rsn]? (scrim|prime|training|spiel|termin|match|besprechung)|wann naechste)/)&&!isHow&&!W(/eintragen/))return ZCTX.intent='cal',zCal(qn);
+ if(W(/\b(termin|termine|kalender|was steht( \w+){0,2} an|was ist geplant|geplant|wann (spielen|haben wir|ist|ist unser|steht)(?!.*(zuletzt|gewonnen|verloren))|naechste[rsn]? (scrim|prime|training|spiel|termin|match|besprechung)|wann naechste)/)&&!isHow&&!W(/eintragen/))return ZCTX.intent='cal',zCal(qn);
  /* Team */
  if(W(/\b(wer ist im team|wer spielt (bei uns|alles|mit|im team|momentan|aktuell)|wer ist dabei|aufstellung|kader|roster|ehemalig\w*|fruehere\w*|frueher\w*|wer war\w*|wer sind wir|teammitglieder|mitglieder|(wer|welche[rn]?) (ist|sind) (unser|unsere|der|die)? ?(sub|subs|ersatz\w*|ersatzspieler)|ersatzspieler|unsere subs|unser sub)\b/)&&!W(/aender|wechs|wie /))return ZCTX.intent='roster',zRoster();
+ /* Empfinden */
+ if(W(/\b(fuehl\w*|wohl\w*|unwohl|empfind\w*|nuetzlich\w*|nutzlos|sinnvoll\w*|impact|comp ?fit|pass\w* .{0,30}comp|zur comp|spass)\b/)&&!isHow){ZCTX.intent='feel';return zFeel(sc,E,qn)}
  /* Tier-Frage */
- if(W(/\b([sab])[ -]?tier\b|\btier[ -]?([sab])\b/)&&!isHow){const mt=qn.match(/\b([sab])[ -]?tier\b/)||qn.match(/\btier[ -]?([sab])\b/);const t=mt[1].toUpperCase();ZCTX.intent='pool';return zTier(t)}
+ if(W(/\b([sab])[ -]?tier\b|\btier[ -]?([sab])\b/)&&!isHow){const mt=qn.match(/\b([sab])[ -]?tier\b/)||qn.match(/\btier[ -]?([sab])\b/);const t=mt[1].toUpperCase();ZCTX.intent='pool';return zTier(t,E.players.length?E.players:null)}
  /* Zeitraum */
  if(W(/\b(welcher|was ist (der|mein|unser) ?|aktuelle[rn]?) zeitraum\b|\bzeitraum (ist|gerade|aktuell|eingestellt)|wie viele wochen/)&&!isHow)return zScopeInfo(sc);
  /* Pool-Daten */
  if(W(/\b(pool|tier|s-tier|a-tier|b-tier|kann gut|spielt gern|passt zu|passen zu|passende)\b/)&&ent&&!W(/\bwie (funktion|trage|fuege|lege)/)){const r=zPoolQ(E,qn);if(r)return ZCTX.intent='pool',r}
+ /* Neue Datenfragen */
+ if(E.players.length>=2&&W(/vergleich\w*|besser|schlechter|gegen|oder|vs|unterschied/)&&!isHow)return ZCTX.intent='cmp',zCompare(E.players[0],E.players[1],sc);
+ if(W(/(wann|wie lange).*(zuletzt|letztes mal|das letzte mal).*(gewonnen|verloren|gesiegt)|(zuletzt|letztes mal) (gewonnen|verloren)/))return ZCTX.intent='lastres',zLastRes(sc,qn);
+ if(W(/stern\w*.*(schnitt|durchschnitt)|(schnitt|durchschnitt)\w* .*stern\w*|wie viele stern\w*/))return ZCTX.intent='stars',zStars(sc);
+ if(W(/wer spielt (top|jungle|jgl|mid|adc|bot|support|supp)\b/)&&!isHow)return ZCTX.intent='roster',zRoster();
+ if(W(/\b([sab])[ -]?tier\b|\btier[ -]?([sab])\b/)&&E.players.length&&!isHow){const mt=qn.match(/\b([sab])[ -]?tier\b/)||qn.match(/\btier[ -]?([sab])\b/);return ZCTX.intent='pool',zTier(mt[1].toUpperCase(),E.players)}
+ if(W(/\b(rechner|win ?chance|siegchance|siegchancen)\b/)&&!E.comp&&!W(/wie (funktion|trage|benutz|nutz)/))return ZCTX.intent='how',zRechner(sc);
+ if(W(/wie viele (spiele|matches|partien|games|siege|niederlagen)\b|anzahl (der )?(spiele|matches)|eingetragen\w* (spiele|matches)|matches (sind )?eingetragen/)&&!isHow&&!E.champs.length&&!E.opp&&!E.players.length&&!E.roles.length)return ZCTX.intent='count',zCount(sc,qn);
+ if(W(/(serie|serien|streak|am stueck|in folge)/)&&!isHow)return ZCTX.intent='streak',zStreak(sc);
+ if(W(/\b(diagramm\w*|grafik\w*|chart\w*|graph\w*|kurve)\b/)&&!isHow)return ZCTX.intent='charts',zCharts(sc);
+ if(W(/\b(wochenfokus|wochen fokus)\b/)&&!isHow)return ZCTX.intent='focus',zFocusQ(sc);
+ if(W(/\b(bestes?|schlechtestes?|laengstes?|kuerzestes?|knappstes?)\b.*\b(spiel|match|game|partie)\b|\b(spiel|match|game|partie)\b.*\b(am laengsten|am kuerzesten)\b/)&&!E.champs.length)return ZCTX.intent='extreme',zExtreme(sc,qn);
+ if(W(/\b(notiz|notizen|kommentar\w*|anmerkung\w*)\b/)&&!isHow)return ZCTX.intent='notes',zNotes(sc);
+ if(W(/wie funktioniert (das|dieses) (tool|ding|programm|hub|seite|app)|was kann das tool|was ist das hier|tool erklaer|ueberblick (ueber )?(das )?tool|erklaer (mir )?das tool/))return ZCTX.intent='how',zTool();
+ if(W(/\bfehl\w*.*pool|nicht im pool|pool.*fehl\w*|ausserhalb.*pool/))return ZCTX.intent='pool',zPoolGaps(sc);
+ if(W(/wer hat welche|welche champions (hat|haben) jeder|alle pools|unsere pools?|pool.*(uebersicht|ueberblick|alle)/)&&!E.players.length&&!isHow)return ZCTX.intent='pool',zPoolAll();
+ if(W(/letzte[nr]? \d+ (spiele|matches|games|partien)\b/)&&W(/wie waren|zeig|liste|welche|was waren/))return ZCTX.intent='list',zMatchList(sc);
  /* Anleitungen */
  
  const only=qn.split(' ').length<=3;
@@ -1955,14 +2246,14 @@ function zBrain(q){
 function zDispatch(force,q,qn,E,sc){
  const W=re=>re.test(qn),I=(k,f)=>{ZCTX.intent=k;return f()};
  const go={
-  last:()=>zLast(sc,E),list:()=>zMatchList(sc),
+  last:()=>zLast(sc,E),list:()=>zMatchList(sc),feel:()=>zFeel(sc,E,qn),
   matchup:()=>zMatchup(E.champs[0],E.champs[1],sc),
   champ:()=>zChamp(E.champs[0],sc,E.players[0]||(E.roles.length?MAIN[E.roles[0]]:'')),
   opp:()=>zOpp(E.opp,sc),opps:()=>zOpps(sc),
   comp:()=>zComp(E.comp,sc),
   rank:()=>zRank(sc,qn,E),
   player:()=>zPlayer(E.players[0]||MAIN[E.roles[0]],sc),
-  phase:()=>zPhase(sc),obj:()=>zObj(sc,qn),tags:()=>zTags(sc),side:()=>zSide(sc),time:()=>zTime(sc),
+  phase:()=>zPhase(sc),obj:()=>zObj(sc,qn),tags:()=>zTags(sc,qn),side:()=>zSide(sc),time:()=>zTime(sc),
   over:()=>zOverview(sc),ins:()=>zInsights(sc),pool:()=>zPoolQ(E,qn)||zHelp(),
   patch:()=>zPatchQ(),how:()=>zHelp()};
  if(force&&go[force]){
@@ -1974,24 +2265,28 @@ function zDispatch(force,q,qn,E,sc){
  if(E.champs.length>=2)return I('matchup',go.matchup);
  if(E.champs.length==1)return I('champ',go.champ);
  if(E.opp)return I('opp',go.opp);
+ if(W(/noch nie (geschlagen|gewonnen)|nie gewonnen|nie geschlagen|ungeschlagen|unbesiegt/))return I('opps',()=>zOppFilter(sc,qn));
  if(W(/\b(gegen wen|gegnerteams?|gegner teams?|welche teams|wen haben wir gespielt)\b/))return I('opps',go.opps);
  if(E.comp)return I('comp',go.comp);
  if(W(/\bwer\b.*\b(beste[rn]?|schlechteste[rn]?|schwaechste[rn]?|meiste[rn]?|wenigste[rn]?|top|mehr|weniger|am (besten|meisten|wenigsten))\b|\b(rangliste|ranking|bester spieler|schlechtester spieler)\b|(beste|schlechteste|meiste|wenigste)[rn]? (vision|winrate|gold|spieler)/))return I('rank',go.rank);
- if(W(/\b(haertest\w*|schwerste\w*|schlimmste\w*|staerkste\w*|gefaehrlichste\w*) (gegner|team|teams|champions?)/)||W(/gegen wen (verlieren|tun wir uns schwer)/))return I('hard',()=>zHard(sc));
- if(!E.players.length&&!E.roles.length&&W(/\b(beste[rnms]?|schlechteste[rnms]?|schwaechste[rnms]?|staerkste[rnms]?|beliebteste[rnms]?) champions?\b|champions? (am besten|am schlechtesten|am meisten|am haeufigsten)|welche champions? (gewinnen|verlieren|laufen|funktionieren)/))return I('champrank',()=>zChampRank(sc,qn));
+ if(W(/\b(haertest\w*|schwerste\w*|schlimmste\w*|staerkste\w*|gefaehrlichste\w*) (gegner|team|teams|champions?)/)||W(/\b(gegner|teams?)\b.*\b(schwerste\w*|schwer|haertest\w*|hart|gefaehrlich\w*|staerkste\w*)\b/)||W(/gegner champions?.*(schwer|hart|stark)|gegen wen (verlieren|tun wir uns schwer)/))return I('hard',()=>zHard(sc));
+ if(!E.players.length&&!E.roles.length&&W(/\b(beste[rnms]?|schlechteste[rnms]?|schwaechste[rnms]?|staerkste[rnms]?|beliebteste[rnms]?) champions?\b|champions? (am besten|am schlechtesten|gewinn\w*|verlier\w*)|welche[rn]? champions? (gewinn\w*|verlier\w*|laufen|funktionieren)/))return I('champrank',()=>zChampRank(sc,qn));
+ if(!E.players.length&&!E.roles.length&&W(/champions?.*(am haeufigsten|am meisten|oft)|(haeufigsten|meisten|oftesten) gespielt|gespielten? champions?/))return I('champfreq',()=>zChampFreq(sc));
+ if(!E.champs.length&&!E.players.length&&!E.roles.length&&W(/\bmatchups?\b/))return I('matchups',()=>zMatchupsOv(sc,qn));
+ if(W(/\b(mid ?game|late ?game|early ?game|early phase|late phase|mid phase|fruehphase|spaetphase)\b/)&&!E.players.length)return I('phase',go.phase);
  if(E.players.length||E.roles.length)return I('player',go.player);
  if(W(/\b(comp typ|comp typen|comptyp|comptypen|comp arten|comps? spielen wir|welche comps?)\b/))return I('comp',()=>zCompTypes(sc));
  if(W(/\b(comp|comps|composition)\b/))return I('comp',go.comp);
  if(W(/\b(phase|phasen|early|mid game|midgame|late|lategame|fruehphase|spaetphase|laning)\b/)&&!W(/\bmid\b.*lane/))return I('phase',go.phase);
- if(W(/\b(objective|objectives|objektiv|drake|drachen|drache|dragon|baron|nashor|herald|herold|grub|grubs|void|turm|tuerme|tower|inhib|soul|elder|first blood|first tower|first drake)\b/))return I('obj',go.obj);
+ if(W(/\b(objective|objectives|objektiv|drake|drakes|drachen|drache|dragon|baron|barons|nashor|herald|herold|grub|grubs|void|turm|tuerme|tower|inhib|soul|drachenseele|seele|elder|first blood|first tower|first drake)\b/)){if(W(/wie viele|im schnitt|durchschnitt|pro spiel/))return I('objavg',()=>zObjAvg(sc,qn));return I('obj',go.obj)}
  if(W(/\b(tag|tags|fehler|staerken|schwaechen)\b/)&&!W(/was faellt|auffaell/))return I('tags',go.tags);
  if(W(/\b(blue|red|seite|seiten)\b/))return I('side',go.side);
  if(W(/\b(scrim|scrims|prime league|prime|training|trainings|spielart|spielarten)\b/)&&!W(/faellt|auffaell|woran|verbesser|tipp|was sollen|trainier|hebel/))return I('kind',()=>zKind(sc,qn));
  if(W(/\b(dauer|wie lange|laenge|minuten|spieldauer|kurze|kurz|lange|lang)\b/)&&W(/spiel|dauer|game|partie|minute/))return I('time',go.time);
  if(W(/\b(vision|ward|gold|farm)\b/))return I('rank',go.rank);
- if(W(/\b(patch|patchnotes|nerf|nerfs|buff|buffs|geaendert)\b/))return I('patch',go.patch);
+ if(W(/\b(patch|patchnotes|nerf|nerfs|buff|buffs|gebufft|generft|geaendert)\b/))return I('patch',go.patch);
  if(W(/faellt|auffaell|muster|problem|schwaech|staerke|verbesser|trainier|training|tipp|rat |ratschlag|fokus|woran|was sollen|hebel|baustelle|analysier|coach|besser machen|was tun|kritik/))return I('ins',go.ins);
- if(W(/\b(wie lief|wie laeuft|lief|laeuft|bilanz|zusammenfassung|ueberblick|stand|winrate|form|status|trend|entwicklung|besser|schlechter|serie|siege|niederlagen|erfolg|ergebnis|ergebnisse|statistik|gewonnen|verloren|wie stehen wir|wie sind wir|teamleistung|leistung|teambewertung|sterne)\b/))return I('over',go.over);
+ if(W(/\b(wie lief|wie laeuft|lief|laeuft|bilanz|zusammenfassung|ueberblick|stand|winrate|form|status|trend|entwicklung|besser|schlechter|serie|siege|niederlagen|erfolg|ergebnis|ergebnisse|statistik|gewonnen|verloren|wie stehen wir|wie sind wir|teamleistung|leistung|teambewertung|sterne|zusammen\w*|fass\w*)\b/))return I('over',go.over);
  return zUnknown()}
 function zUnknown(){
  const ex=[...ZEX].sort(()=>Math.random()-.5).slice(0,4);
@@ -2023,6 +2318,7 @@ function zAsk(q){
   const l=$('#cl');if(t.offsetHeight>l.clientHeight*.6)l.scrollTop=t.offsetTop-12;else l.scrollTop=l.scrollHeight;
   $('#zstat').textContent='Euer Team-Coach';zMood(r.mood||'happy',3500);zTalk(Math.min(2600,300+r.h.length*6));
   if(r.wave){zsvg().forEach(s=>{s.classList.add('wave');setTimeout(()=>s.classList.remove('wave'),2200)})}
+  if(r.art){setTimeout(()=>{if($('#chat').classList.contains('on'))zToggleChat();let n=0;const go=()=>{if(Z.mode=='idle'&&!Z.docked){zArt(r.art,true)}else if(++n<24)setTimeout(go,250)};setTimeout(go,500)},1600)}
  },380+Math.random()*260)}
 function zIntro(){
  if($('#cl').children.length)return;
@@ -2033,7 +2329,7 @@ function zIntro(){
  zsvg().forEach(s=>{s.classList.add('wave');setTimeout(()=>s.classList.remove('wave'),2200)})}
 function kiText(){
  const L=S.matches.slice(-40).map(m=>({datum:m.date,ergebnis:m.result,seite:m.side,gegner:m.opp,comp:m.comp,umgesetzt:m.executed,sterne:m.stars,
-  wir:m.own.map((x,i)=>ROLES[i]+':'+x.c+' ('+pname(x,i)+(x.lane?', Lane '+x.lane:'')+')').join(' | '),gegnerpicks:m.enemy.join(', '),phasen:m.phases,objectives:m.obj,positiv:m.pos,fehler:m.neg,notiz:m.note}));
+  wir:m.own.map((x,i)=>ROLES[i]+':'+x.c+' ('+pname(x,i)+(fHas(x)?', Empfinden '+FD.map(([k,l])=>fv(x,k)!=null?l+' '+fv(x,k)+'/5':'').filter(Boolean).join(', '):'')+')').join(' | '),gegnerpicks:m.enemy.join(', '),phasen:m.phases,objectives:m.obj,positiv:m.pos,fehler:m.neg,notiz:m.note}));
  return `Du bist ein erfahrener League-of-Legends-Coach für ein deutsches 5er-Prime-League-Team (${ROLES.map((r,i)=>r+' '+MAIN[i]).join(', ')}${Object.keys(SUB).length?'; Subs: '+Object.keys(SUB).map(k=>SUB[k]+' ('+ROLES[k]+')').join(', '):''}). Analysiere die folgenden Matches: erkenne wiederkehrende Muster und Fehler, bewerte Comps und Matchups und gib uns die 3 wichtigsten konkreten Trainingsaufgaben für die nächste Woche. Antworte auf Deutsch.\n\n`+JSON.stringify(L)}
 Object.assign(A,{
  zorp:()=>zToggleChat(),
