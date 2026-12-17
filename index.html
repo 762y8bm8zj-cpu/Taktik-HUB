@@ -36,7 +36,7 @@ h1,h2,h3,h4{font-weight:600;letter-spacing:-.02em;line-height:1.2}
 .logo:after{content:'';position:absolute;inset:6px;border-radius:4px;background:var(--bg)}
 #tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
 #tabs::-webkit-scrollbar{display:none}
-.tab{padding:7px 14px;border-radius:9px;color:var(--mu);font-weight:500;white-space:nowrap;transition:color .15s,background .15s}
+.tab{padding:7px 11px;border-radius:9px;color:var(--mu);font-weight:500;white-space:nowrap;transition:color .15s,background .15s}
 .tab:hover{color:var(--tx);background:var(--s2)}
 .tab.on{color:var(--tx);background:var(--s3)}
 .nav-r{display:flex;align-items:center;gap:12px;margin-left:auto}
@@ -477,10 +477,28 @@ body:has(.actionbar) .chat{bottom:84px;height:min(540px,calc(100vh - 220px))}
 @keyframes zmf{0%{opacity:0;transform:scale(.2)}6%{opacity:1;transform:scale(1.3)}14%{opacity:1;transform:scale(1)}58%{opacity:.95;transform:scale(1)}82%{opacity:.5;transform:scale(.8) translateY(2px)}100%{opacity:0;transform:scale(.3) translateY(12px)}}
 .zorp.artfx .love{animation:zlv 1.2s ease-out infinite}
 @media(prefers-reduced-motion:reduce){.zm{display:none}}
+/* v2.0: Phasen, Pro-Wissen, Versionsstand */
+.ver{margin-left:4px;padding:2px 9px;border-radius:99px;border:1px solid var(--line2);background:var(--s2);color:var(--ac);font-size:11px;font-weight:700;cursor:pointer}
+.ver:hover{background:var(--acs)}
+.pendc{border-color:var(--warn)}
+.pendr{gap:10px;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.leit{margin-bottom:16px;padding:12px 16px;border:1px dashed var(--line2);border-radius:14px;color:var(--mu);font-size:14px}
+.leit summary{cursor:pointer;font-weight:600;color:var(--tx)}.leit ul{margin:8px 0 6px 18px}.leit li{margin:3px 0}
+.tbl-list{list-style:none;padding:0;margin:0}.tbl-list li{padding:10px 0;border-top:1px solid var(--line);font-size:14px}.tbl-list li:first-child{border-top:0}
+.ver-e{padding:14px 0;border-top:1px solid var(--line)}.ver-e:first-child{border-top:0;padding-top:4px}
+.ver-e .why{margin:8px 0;color:var(--mu);font-size:14px}.ver-e ul{margin:6px 0 0 18px;font-size:14px}.ver-e li{margin:4px 0}
+.ver-e.cur .why{color:var(--tx)}
+.pro .po{font-size:14px;margin:6px 0}.pro .pf{margin:0 0 8px 18px;font-size:14px}.pro .pf li{margin:3px 0}
+.pro .pq{font-size:14px;font-weight:600;margin-top:8px}.ph-hook{margin-top:10px}
+.srcn{font-size:12px;font-weight:700;text-decoration:none;color:var(--ac)}
+.srcs{margin:0 0 30px 18px;font-size:14px}.srcs li{margin:6px 0}.srcs a{color:var(--ac)}
+
+.tab{padding:7px 9px!important}
+@media(max-width:1300px){.sync span{display:none}}
 </style></head>
 <body class="ro">
 <header class="nav"><div class="nav-in">
-  <div class="brand"><div class="logo"></div><span class="t">Taktik-Hub</span></div>
+  <div class="brand"><div class="logo"></div><span class="t">Taktik-Hub</span><button class="ver" data-a="ver" title="Versionsstand: was ist neu und warum">v2.0</button></div>
   <nav id="tabs"></nav>
   <div class="nav-r">
     <div class="sync" id="sync" data-s=""><i></i><span></span></div>
@@ -488,6 +506,7 @@ body:has(.actionbar) .chat{bottom:84px;height:min(540px,calc(100vh - 220px))}
     <div class="menu-w">
       <button class="icon-btn" data-a="menu" aria-label="Menü">⋯</button>
       <div class="menu" id="menu">
+        <button data-a="ver">Was ist neu? (Version 2.0)</button>
         <button data-a="sync">Jetzt aktualisieren</button>
         <button data-a="imp">Daten importieren (.json / .html)</button>
         <button data-a="exp">JSON-Backup herunterladen</button>
@@ -539,7 +558,7 @@ let MAIN=DEFR().main,SUB=DEFR().subs,PLAYERS=[...MAIN,'Peter','Gevo'];
 function applyRoster(){const r=(S&&S.roster)||DEFR();MAIN=r.main;SUB=r.subs;PLAYERS=[...MAIN,...Object.keys(SUB).sort().map(k=>SUB[k])]}
 const cleanName=n=>String(n==null?'':n).replace(/[|\u0000-\u001f]/g,'').trim().slice(0,24);
 const RC=['#FF7A7A','#4FD98B','#B18CFF','#FFC857','#5FB3FF'];
-const TABS=['Match eintragen','Historie','Analyse','Pool & Comps','Patch','Kalender','Team'];
+const TABS=['Match eintragen','Historie','Analyse','Pool & Comps','Patch','Kalender','Team','Pro-Wissen'];
 const FIT={'Front to Back':['Tank','Fighter','Marksman'],'Dive':['Assassin','Fighter','Tank'],'Poke':['Mage','Marksman'],'Pick':['Assassin','Mage','Support'],'Split Push':['Fighter','Assassin'],'Protect the Carry':['Marksman','Support','Mage'],'Engage':['Tank','Fighter','Support'],'Teamfight / AoE':['Mage','Tank'],'Scaling / Late Game':['Marksman','Mage','Support']};
 const LANE={W:{s:'▲',t:'Lane gewonnen'},D:{s:'●',t:'Lane ausgeglichen'},L:{s:'▼',t:'Lane verloren'}};
 const PHN={W:'Gewonnen',D:'Ausgeglichen',L:'Verloren'};
@@ -570,8 +589,8 @@ const normF=f=>{const r={};if(f&&typeof f=='object')FD.forEach(([k])=>{const v=M
 const fv=(x,k)=>{const v=x&&x.f&&x.f[k];if(v)return v;if(k=='e'&&x&&x.lane)return{W:4,D:3,L:2}[x.lane]||null;return null};
 const fAvg=x=>{const v=FD.map(d=>fv(x,d[0])).filter(v=>v!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
 const fHas=x=>FD.some(d=>fv(x,d[0])!=null);
-const newF=()=>({date:today(),opp:'',result:'W',side:'blue',type:'Scrim',dur:'',own:ROLES.map(emptyOwn),enemy:['','','','',''],comp:'',phases:{early:'',mid:'',late:''},obj:normObj(),pos:[],neg:[],stars:0,executed:false,note:''});
-let S=DEF(),F=newF(),editId=null,tab=1,edit=false,manage=false,cmanage=false;
+const newF=()=>({date:today(),opp:'',result:'W',side:'blue',type:'Scrim',dur:'',own:ROLES.map(emptyOwn),enemy:['','','','',''],comp:'',phases:{early:'',mid:'',late:''},obj:normObj(),pos:[],neg:[],stars:0,executed:false,note:'',ph2:'',tb:''});
+let S=DEF(),F=newF(),editId=null,fmode='p1',tab=1,edit=false,manage=false,cmanage=false;
 let filt={q:'',res:'',side:'',lim:20},wc={c:'',s:''},pf={comp:'',own:true,q:''},P=null,PK=null,SES=null;
 
 /* ============ Normalisierung (alte & neue Formate) ============ */
@@ -620,7 +639,7 @@ function normM(m){
   own,enemy:en,comp:String(m.comp||m.compType||''),
   phases:{early:normPh(ph.early),mid:normPh(ph.mid),late:normPh(ph.late)},
   obj:normObj(m.objectives||m.obj),pos:strs(m.pos||m.posTags),neg:strs(m.neg||m.negTags),
-  stars:Math.max(0,Math.min(5,+m.stars||0)),executed:!!m.executed,note:String(m.note||'')}}
+  stars:Math.max(0,Math.min(5,+m.stars||0)),executed:!!m.executed,note:String(m.note||''),ph2:m.ph2=='open'?'open':'',tb:String(m.tb||'')}}
 function normRoster(r){
  const d=DEFR();if(!r||typeof r!='object')return d;
  const main=d.main.map((x,i)=>cleanName(Array.isArray(r.main)?r.main[i]:'')||x);
@@ -735,13 +754,17 @@ async function boot(){
  if(!SES){showLogin();return}
  await pull();startPoll()}
 
+const VERSION='2.0';
+const p2open=m=>m.ph2=='open';
+const pendList=()=>S.matches.filter(p2open);
+
 /* ============ Render-Grundgerüst ============ */
 function render(){
  const y=scrollY;
  applyRoster();
  document.body.classList.toggle('ro',!edit);
  renderNav();renderFocus();
- $('#view').innerHTML=[vForm,vHist,vAna,vPool,vPatch,vCal,vTeam][tab]();
+ $('#view').innerHTML=[vForm,vHist,vAna,vPool,vPatch,vCal,vTeam,vPro][tab]();
  if(typeof zSettle=='function')zSettle();
  if(tab==4&&!P)loadPatch();
  scrollTo(0,y)}
@@ -777,16 +800,18 @@ const pname=(x,i)=>x.p||MAIN[i];
 const stp=(k,max,l,note='')=>`<div class="stp"><span class="l">${l}</span><span class="v">${note}<button type="button" data-a="cnt" data-k="${k}" data-d="-1" data-m="${max}" aria-label="${l} weniger">−</button><b class="num">${F.obj[k]}</b><button type="button" data-a="cnt" data-k="${k}" data-d="1" data-m="${max}" aria-label="${l} mehr">+</button></span></div>`;
 const tgl=(k,l)=>`<button type="button" class="chip ${F.obj[k]?'on':''}" data-a="tgl" data-k="${k}" style="margin:0;padding:9px 16px">${l}</button>`;
 function slot(k,label){const n=get(F,k);return `<button type="button" class="slot ${n?'':'empty'}" data-a="pick" data-k="${k}" title="Champion wählen">${champ(n,72,1)}<span>${n?esc(find(n)?find(n).name:n):label}</span></button>`}
-function laneRow(i){
+function whoSel(i){
  const x=F.own[i],cur=pname(x,i);
  const opts=[MAIN[i],...(SUB[i]?[SUB[i]]:[])];if(!opts.includes(cur))opts.push(cur);
- const who=opts.length>1?seg('pl',opts.map(n=>[n,esc(n)+(n==cur&&n!=MAIN[i]&&n!=SUB[i]?' (ehem.)':'')]),cur,`data-i="${i}"`):`<span class="mu">${esc(MAIN[i])}</span>`;
+ return opts.length>1?seg('pl',opts.map(n=>[n,esc(n)+(n==cur&&n!=MAIN[i]&&n!=SUB[i]?' (ehem.)':'')]),cur,`data-i="${i}"`):`<span class="mu">${esc(MAIN[i])}</span>`}
+function laneRow(i,withFeel=true){
+ const x=F.own[i],who=whoSel(i);
  return `<div class="lane" style="--lc:${RC[i]}">
   <div class="lane-id"><b>${ROLES[i]}</b>${who}</div>
   <div class="lane-pick">${slot('own.'+i+'.c','Unser Pick')}<span class="vs">VS</span>${slot('enemy.'+i,'Gegner')}</div>
   <div class="lane-f"><label class="field"><span>Vision Score</span><input class="num" data-k="own.${i}.vs" type="number" inputmode="numeric" min="0" value="${esc(x.vs)}" placeholder="0"></label>
    <label class="field"><span>Erhaltenes Gold</span><input class="num" data-k="own.${i}.gold" type="number" inputmode="numeric" min="0" value="${esc(x.gold)}" placeholder="0"></label></div>
-  ${feelBox(i)}</div>`}
+  ${withFeel?feelBox(i):''}</div>`}
 const FO={};
 function feelBox(i){
  const x=F.own[i],has=fHas(x),open=FO[i]||has,av=fAvg(x);
@@ -798,36 +823,57 @@ function tagBox(k){
  return `<div style="margin-bottom:18px"><div class="row" style="margin-bottom:10px"><b>${k=='pos'?'Positiv':'Fehler'}</b><button type="button" class="btn sm sp" data-a="man">${manage?'Fertig':'Verwalten'}</button></div>
   <div>${l.map(t=>`<button type="button" class="chip ${k} ${F[k].includes(t)?'on':''}" data-a="tag" data-t="${k}" data-v="${esc(t)}">${esc(t)}${manage?` <span class="x" data-a="tren" data-t="${k}" data-v="${esc(t)}" title="Umbenennen">✎</span><span class="x" data-a="trm" data-t="${k}" data-v="${esc(t)}" title="Löschen">✕</span>`:''}</button>`).join('')||'<span class="hint">Noch keine Tags.</span>'}</div>
   <div class="row" style="margin-top:6px"><input id="nt_${k}" style="max-width:300px" placeholder="${k=='pos'?'Neuen positiven Tag':'Neuen Fehler-Tag'} erstellen"><button type="button" class="btn sm" data-a="tadd" data-t="${k}">Hinzufügen</button></div></div>`}
-function vForm(){
- if(!edit)return `<div class="ph"><div><h1>Match eintragen</h1></div></div><div class="empty"><h3>Bearbeiten ist gesperrt</h3><p>Schalte die Bearbeitung frei, um Matches einzutragen oder zu ändern.</p><button class="btn pri" data-a="lock">Bearbeiten freischalten</button></div>`;
- const o=F.obj;
- return `<div class="ph"><div><h1>${editId?'Match bearbeiten':'Match eintragen'}</h1><p>Nach der Runde in ein paar Minuten ausgefüllt.</p></div></div>
- ${editId?`<div class="banner">Du bearbeitest ein gespeichertes Match (${esc(fmtDate(F.date))} gegen ${esc(F.opp||'?')}). <button class="btn sm sp" data-a="cedit">Abbrechen</button></div>`:''}
- <div class="card"><h3>Spiel</h3><div class="sub">Ergebnis, Seite und Eckdaten</div>
+const pendCard=()=>{const p=pendList();if(!p.length)return '';
+ return `<div class="card pendc" style="margin-bottom:16px"><h3>Nachtrag offen <span class="pill warn">${p.length}</span></h3><div class="sub">Bei diesen Spielen fehlen noch Champions, Gold, Vision und Objectives. Trag sie in Ruhe nach.</div>
+ ${byDate(p).reverse().map(m=>`<div class="row pendr"><span class="res ${m.result}">${m.result=='W'?'Sieg':'Niederlage'}</span><b>${esc(m.opp?'vs '+m.opp:'Gegner unbekannt')}</b><span class="mu">${esc(fmtDate(m.date))} · ${esc(m.type)}</span><button class="btn sm pri sp" data-a="nach" data-id="${m.id}">Nachtrag eintragen</button></div>`).join('')}</div>`};
+const spielCard=withDur=>`<div class="card"><h3>Spiel</h3><div class="sub">Ergebnis, Seite und Eckdaten</div>
   <div class="row" style="gap:22px;margin-bottom:18px">
    <div class="field"><span>Ergebnis</span>${seg('res',[['W','Sieg','win'],['L','Niederlage','loss']],F.result,'','big')}</div>
    <div class="field"><span>Seite</span>${seg('side',[['blue','Blue Side','blue'],['red','Red Side','red']],F.side,'','big')}</div>
    <div class="field"><span>Spielart</span>${seg('type',['Scrim','Prime League','Training'].map(x=>[x,x]),F.type)}</div></div>
-  <div class="grid g3"><label class="field"><span>Datum</span><input type="date" data-k="date" value="${esc(F.date)}"></label>
+  <div class="grid ${withDur?'g3':'g2'}"><label class="field"><span>Datum</span><input type="date" data-k="date" value="${esc(F.date)}"></label>
    <label class="field"><span>Gegner (Teamname)</span><input data-k="opp" value="${esc(F.opp)}" placeholder="z. B. Team Alpha"></label>
-   <label class="field"><span>Spieldauer (Minuten)</span><input class="num" type="number" inputmode="numeric" data-k="dur" value="${esc(F.dur)}" placeholder="z. B. 31"></label></div></div>
- <div class="card" style="margin-top:16px"><h3>Aufstellung</h3><div class="sub">Pro Lane: auf die Felder klicken und Champions wählen. Links euer Pick, rechts der Gegner.</div>${[0,1,2,3,4].map(laneRow).join('')}</div>
- <div class="grid g2" style="margin-top:16px;align-items:start">
+   ${withDur?`<label class="field"><span>Spieldauer (Minuten)</span><input class="num" type="number" inputmode="numeric" data-k="dur" value="${esc(F.dur)}" placeholder="z. B. 31"></label>`:''}</div></div>`;
+const compPhCard=()=>`<div class="grid g2" style="margin-top:16px;align-items:start">
   <div class="card"><h3>Comp-Typ</h3><div class="sub">Welche Comp wolltet ihr spielen?</div>
    <div>${S.compTypes.map(c=>`<button type="button" class="chip ${F.comp==c?'on':''}" data-a="comp" data-v="${esc(c)}">${esc(c)}${cmanage?`<span class="x" data-a="crm" data-v="${esc(c)}" title="Löschen">✕</span>`:''}</button>`).join('')}</div>
    <div class="row" style="margin-top:6px"><input id="nc" style="max-width:240px" placeholder="Eigenen Comp-Typ hinzufügen"><button type="button" class="btn sm" data-a="cadd">Hinzufügen</button><button type="button" class="btn sm sp" data-a="cman">${cmanage?'Fertig':'Verwalten'}</button></div>
    <div class="row" style="margin-top:18px"><button type="button" class="chip ${F.executed?'pos on':''}" data-a="exec" style="margin:0;padding:9px 16px">${F.executed?'✓ Comp umgesetzt':'Comp umgesetzt?'}</button></div></div>
   <div class="card"><h3>Spielphasen</h3><div class="sub">Wie lief die jeweilige Phase?</div>
    ${['early','mid','late'].map(p=>`<div class="row" style="margin-bottom:12px"><b style="width:52px">${p[0].toUpperCase()+p.slice(1)}</b>${seg('ph',[['W','Gew.','win'],['D','Ausg.',''],['L','Verl.','loss']],F.phases[p],`data-p="${p}"`)}</div>`).join('')}
-   <div class="row" style="margin-top:20px"><b>Teamleistung</b><span>${[1,2,3,4,5].map(n=>`<button type="button" class="star ${F.stars>=n?'on':''}" data-a="star" data-v="${n}" aria-label="${n} Sterne">★</button>`).join('')}</span></div></div></div>
- <div class="card" style="margin-top:16px"><h3>Objectives</h3><div class="sub">Was haben wir als Team bekommen?</div>
+   <div class="row" style="margin-top:20px"><b>Teamleistung</b><span>${[1,2,3,4,5].map(n=>`<button type="button" class="star ${F.stars>=n?'on':''}" data-a="star" data-v="${n}" aria-label="${n} Sterne">★</button>`).join('')}</span></div></div></div>`;
+const feelCard=()=>`<div class="card" style="margin-top:16px"><h3>Empfinden</h3><div class="sub">Wie hat sich die Runde für jeden angefühlt? Alles optional. 1 = schlecht, 5 = sehr gut.</div>
+  ${[0,1,2,3,4].map(i=>`<div class="lane" style="--lc:${RC[i]}"><div class="lane-id"><b>${ROLES[i]}</b>${whoSel(i)}</div>${feelBox(i)}</div>`).join('')}</div>`;
+const lineupCard=()=>`<div class="card" style="margin-top:16px"><h3>Aufstellung</h3><div class="sub">Pro Lane: auf die Felder klicken und Champions wählen. Links euer Pick, rechts der Gegner.</div>${[0,1,2,3,4].map(i=>laneRow(i,false)).join('')}</div>`;
+const objCard=()=>{const o=F.obj;return `<div class="card" style="margin-top:16px"><h3>Objectives</h3><div class="sub">Was haben wir als Team bekommen?</div>
   <div class="row" style="margin-bottom:14px"><span class="lbl2">First Drake</span>${seg('fd',[['us','Wir','win'],['them','Gegner','loss'],['','Keiner']],o.firstDrake)}</div>
   <div class="grid g3">${stp('drakes',5,'Drakes',o.drakes>=4?'<small>Soul erreicht</small>':'')}${stp('barons',5,'Barons')}${stp('grubs',6,'Voidgrubs')}${stp('herald',1,'Herald')}${stp('towers',11,'Türme')}${stp('inhibs',3,'Inhibitoren')}</div>
-  <div class="row" style="margin-top:14px">${tgl('elder','Elder Dragon')}${tgl('fb','First Blood')}${tgl('ft','First Tower')}</div></div>
- <div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="row" style="margin-top:14px">${tgl('elder','Elder Dragon')}${tgl('fb','First Blood')}${tgl('ft','First Tower')}</div></div>`};
+const tagsCard=()=>`<div class="grid g2" style="margin-top:16px;align-items:start">
   <div class="card"><h3>Tags</h3><div class="sub">Was lief gut, was schlecht? Eigene Tags legst du selbst an.</div>${tagBox('pos')}${tagBox('neg')}</div>
-  <div class="card"><h3>Auffälligkeiten</h3><div class="sub">Was ist uns in der Runde aufgefallen?</div><textarea data-k="note" rows="8" placeholder="Freitext …">${esc(F.note)}</textarea></div></div>
- <div class="actionbar"><div class="actionbar-in">${editId?'':`<button class="btn" data-a="fclear">Formular leeren</button>`}<button class="btn pri" data-a="savem">${editId?'Änderungen speichern':'Match speichern'}</button></div></div>`}
+  <div class="grid" style="gap:16px">
+   <div class="card"><h3>Auffälligkeiten</h3><div class="sub">Was ist uns in der Runde aufgefallen?</div><textarea data-k="note" rows="4" placeholder="Freitext …">${esc(F.note)}</textarea></div>
+   <div class="card"><h3>Was hätten wir als Team besser machen können?</h3><div class="sub">Es geht ums Team, nicht um einzelne Personen.</div><textarea data-k="tb" rows="4" placeholder="z. B. Drachen früher aufstellen, Vision vor dem Objective setzen …">${esc(F.tb)}</textarea></div></div></div>`;
+const leitfragen=()=>`<details class="leit"><summary>Leitfragen fürs Debrief</summary><ul><li>Wo ist das Spiel gekippt?</li><li>Haben wir unsere Comp so gespielt, wie wir es geplant haben?</li><li>Was würden wir genau so wieder machen?</li><li>Ein Thema für das nächste Spiel, nicht zwanzig.</li></ul><p class="mu">Profiteams halten das Debrief kurz und heben die tiefe Analyse für später auf. Das ist Phase 2 hier.</p></details>`;
+function p1sum(){const m=F;const ph=['early','mid','late'].filter(p=>m.phases[p]).map(p=>`<span class="pill ${m.phases[p]=='D'?'':m.phases[p]}">${p[0].toUpperCase()+p.slice(1)} · ${PHN[m.phases[p]]}</span>`).join('');
+ return `<div class="card" style="margin-bottom:16px"><h3>Debrief zu diesem Spiel</h3><div class="row" style="gap:8px;margin:8px 0"><span class="res ${m.result}">${m.result=='W'?'Sieg':'Niederlage'}</span><b>${esc(m.opp?'vs '+m.opp:'Gegner unbekannt')}</b><span class="mu">${esc(fmtDate(m.date))} · ${esc(m.type)}</span>${m.comp?`<span class="pill ac">${esc(m.comp)}${m.executed?' ✓':''}</span>`:''}${ph}</div>
+ ${m.pos.length||m.neg.length?`<div>${m.pos.map(t=>`<span class="chip pos on">${esc(t)}</span>`).join('')}${m.neg.map(t=>`<span class="chip neg on">${esc(t)}</span>`).join('')}</div>`:''}
+ ${m.tb?`<div class="note"><b>Besser machen:</b> ${esc(m.tb)}</div>`:''}${m.note?`<div class="note">${esc(m.note)}</div>`:''}</div>`}
+function vForm(){
+ if(!edit)return `<div class="ph"><div><h1>Match eintragen</h1></div></div>${pendCard()}<div class="empty"><h3>Bearbeiten ist gesperrt</h3><p>Schalte die Bearbeitung frei, um Matches einzutragen oder zu ändern.</p><button class="btn pri" data-a="lock">Bearbeiten freischalten</button></div>`;
+ const mode=editId?(fmode=='p2'?'p2':'full'):fmode;
+ const head={p1:['Phase 1 · Schnell-Debrief','Direkt nach der Runde, in etwa einer Minute. Champions, Gold und Vision kommen später in Phase 2.'],
+  p2:['Phase 2 · Nachtrag','Champions, Gold, Vision, Objectives und Dauer in Ruhe nachtragen.'],
+  full:[editId?'Match bearbeiten':'Match eintragen','Alles auf einmal ausfüllen.']}[mode];
+ const sw=editId?'':`<div style="margin-bottom:16px">${seg('fmode',[['p1','Phase 1: Schnell-Debrief'],['full','Alles auf einmal']],mode)}</div>`;
+ const ban=editId?`<div class="banner">Du bearbeitest ein gespeichertes Match (${esc(fmtDate(F.date))} gegen ${esc(F.opp||'?')}). <button class="btn sm sp" data-a="cedit">Abbrechen</button></div>`:'';
+ let body;
+ if(mode=='p1')body=leitfragen()+spielCard(false)+compPhCard()+feelCard()+tagsCard();
+ else if(mode=='p2')body=p1sum()+lineupCard()+`<div class="card" style="margin-top:16px"><h3>Spieldauer</h3><label class="field" style="max-width:240px"><span>Minuten</span><input class="num" type="number" inputmode="numeric" data-k="dur" value="${esc(F.dur)}" placeholder="z. B. 31"></label></div>`+objCard();
+ else body=spielCard(true)+lineupCard()+compPhCard()+feelCard()+objCard()+tagsCard();
+ const lab=mode=='p1'?'Debrief speichern':mode=='p2'?'Nachtrag speichern':editId?'Änderungen speichern':'Match speichern';
+ return `<div class="ph"><div><h1>${head[0]}</h1><p>${head[1]}</p></div></div>${ban}${editId?'':pendCard()}${sw}${body}
+ <div class="actionbar"><div class="actionbar-in">${editId?'':`<button class="btn" data-a="fclear">Formular leeren</button>`}<button class="btn pri" data-a="savem">${lab}</button></div></div>`}
 
 /* ============ Tab 2: Historie ============ */
 function matchCard(m,idx){
@@ -849,12 +895,12 @@ function matchCard(m,idx){
    <span class="mu num" style="font-size:13px">${esc(fmtDate(m.date))}</span>
    <span class="pill ${m.side=='blue'?'':''}" style="${m.side=='blue'?'background:rgba(96,165,250,.14);color:#7CB6FF':'background:var(--losss);color:#FF8A94'}">${m.side=='blue'?'Blue':'Red'} Side</span>
    <span class="pill">${esc(m.type)}</span>${m.dur?`<span class="pill num">${m.dur} Min</span>`:''}
-   ${m.comp?`<span class="pill ac">${esc(m.comp)}${m.executed?' ✓':''}</span>`:''}${stars(m.stars)}
-   <span class="sp row edit" style="gap:8px"><button class="btn sm" data-a="editm" data-id="${m.id}">Bearbeiten</button><button class="btn sm danger" data-a="del" data-id="${m.id}">Löschen</button></span></div>
-  <div class="lineup">${cols}</div>
-  <div class="facts">${ph}${ph?'<span class="sepv"></span>':''}${ob}</div>
+   ${m.comp?`<span class="pill ac">${esc(m.comp)}${m.executed?' ✓':''}</span>`:''}${stars(m.stars)}${p2open(m)?'<span class="pill warn">Nachtrag offen</span>':''}
+   <span class="sp row edit" style="gap:8px">${p2open(m)?`<button class="btn sm pri" data-a="nach" data-id="${m.id}">Nachtrag</button>`:''}<button class="btn sm" data-a="editm" data-id="${m.id}">Bearbeiten</button><button class="btn sm danger" data-a="del" data-id="${m.id}">Löschen</button></span></div>
+  ${p2open(m)?`<div class="facts">${ph}</div>${m.own.some(fHas)?`<div class="note">Empfinden: ${m.own.map((x,i)=>fHas(x)?esc(pname(x,i))+' '+fAvg(x).toFixed(1).replace('.',','):'').filter(Boolean).join(' · ')}</div>`:''}`:`<div class="lineup">${cols}</div>
+  <div class="facts">${ph}${ph?'<span class="sepv"></span>':''}${ob}</div>`}
   ${m.pos.length||m.neg.length?`<div style="margin-top:12px">${m.pos.map(t=>`<span class="chip pos on">${esc(t)}</span>`).join('')}${m.neg.map(t=>`<span class="chip neg on">${esc(t)}</span>`).join('')}</div>`:''}
-  ${m.note?`<div class="note">${esc(m.note)}</div>`:''}</article>`}
+  ${m.tb?`<div class="note"><b>Besser machen:</b> ${esc(m.tb)}</div>`:''}${m.note?`<div class="note">${esc(m.note)}</div>`:''}</article>`}
 function filteredMatches(){
  const q=filt.q.trim().toLowerCase();
  return S.matches.map((m,i)=>[m,i]).filter(([m])=>{
@@ -925,6 +971,10 @@ function feelPatterns(M){
   P('noimpact',r=>fv(r.x,'w')>=4&&fv(r.x,'i')!=null&&fv(r.x,'i')<=2,'wohl gefühlt, aber wenig Impact');
   P('earlyonly',r=>fv(r.x,'e')!=null&&fv(r.x,'e')<=2&&fv(r.x,'l')>=4,'Lane schwach, im Late dafür stark')});
  return out.sort((x,y)=>y.s-x.s)}
+function tbHtml(M){
+ const L=byDate(M).filter(m=>m.tb&&m.tb.trim()).reverse().slice(0,8);
+ if(!L.length)return '';
+ return card('Was wir als Team besser machen wollten','Eure Lernpunkte nach den Spielen, neueste zuerst',`<ul class="tbl-list">${L.map(m=>`<li><b>${esc(fmtDate(m.date))}</b> <span class="mu">${m.opp?'gegen '+esc(m.opp):''}</span><br>${esc(m.tb)}</li>`).join('')}</ul>`)}
 function feelHtml(M){
  const R=feelRows(M);
  if(!R.length)return card('Empfinden','Wie haben sich die Spieler im Spiel gefühlt?','<p class="hint">Noch keine Bewertungen. Beim Eintragen eines Matches bei jedem Spieler auf <b>Empfinden</b> tippen: wohlgefühlt, Champion, Comp-Fit, Lane, Late und Impact.</p>','span2');
@@ -1002,10 +1052,12 @@ function vAna(){
  const en={};M.forEach(m=>m.enemy.forEach(e=>{if(e){const f=find(e),k=f?f.id:e;(en[k]=en[k]||{c:e,a:[]}).a.push(m)}}));
  const enV=Object.values(en),hard=enV.filter(x=>x.a.length>=2&&wr(x.a)<50).sort((a,b)=>wr(a.a)-wr(b.a)||b.a.length-a.a.length).slice(0,6),often=[...enV].sort((a,b)=>b.a.length-a.a.length).slice(0,6);
  /* Objectives */
- const pair=(l,f)=>{const a=M.filter(f),b=M.filter(m=>!f(m));return `<tr><td>${l}</td><td class="r">${pctTxt(a)}</td><td class="r">${pctTxt(b)}</td><td class="r">${a.length&&b.length?`<span class="num ${wr(a)-wr(b)>=0?'W':'L'}" style="font-weight:600">${wr(a)-wr(b)>=0?'+':''}${wr(a)-wr(b)}</span>`:'<span class="mu">–</span>'}</td></tr>`};
+ const MO=M.filter(m=>!p2open(m));
+ const pair=(l,f)=>{const a=MO.filter(f),b=MO.filter(m=>!f(m));return `<tr><td>${l}</td><td class="r">${pctTxt(a)}</td><td class="r">${pctTxt(b)}</td><td class="r">${a.length&&b.length?`<span class="num ${wr(a)-wr(b)>=0?'W':'L'}" style="font-weight:600">${wr(a)-wr(b)>=0?'+':''}${wr(a)-wr(b)}</span>`:'<span class="mu">–</span>'}</td></tr>`};
  const tg=l=>{const t=tagStats(M,l);return t.length?`<table class="tbl"><tr><th>Tag</th><th class="r">Spiele</th><th class="r">Winrate</th><th class="r">Wirkung</th></tr>${t.map(x=>`<tr><td>${esc(x.t)}</td><td class="r num">${x.n}</td><td class="r">${pctTxt(x.a)}</td><td class="r"><span class="num ${x.d>=0?'W':'L'}" style="font-weight:600">${x.d>=0?'+':''}${x.d}</span></td></tr>`).join('')}</table><p class="hint">Wirkung = Winrate mit Tag minus Gesamt-Winrate (Punkte).</p>`:'<p class="hint">Noch keine Tags vergeben.</p>'};
- const feelCards=feelHtml(M);
- return head+`
+ const feelCards=feelHtml(M)+tbHtml(M);
+ const pend=pendList().length;
+ return head+(pend?`<div class="banner">Bei <b>${pend}</b> ${pend==1?'Spiel':'Spielen'} fehlt noch der Nachtrag. Auswertungen zu Objectives zählen nur Spiele mit Nachtrag, Champion-, Gold- und Vision-Zahlen nur Spiele mit diesen Angaben.</div>`:'')+`
  <div class="grid g4">
   ${kpi('Spiele',R.n,`${R.w} Siege · ${R.l} Niederlagen`)}
   ${kpi('Winrate',R.n?wr(M)+'%':'–',`Blue ${wr(M.filter(m=>m.side=='blue'))??'–'}% · Red ${wr(M.filter(m=>m.side=='red'))??'–'}%`,wr(M)>=50?'W':'L')}
@@ -1042,8 +1094,8 @@ function vAna(){
   ${card('Mit oder ohne Objective','Unsere Winrate, wenn wir es hatten, und wenn nicht',`<table class="tbl"><tr><th></th><th class="r">Mit</th><th class="r">Ohne</th><th class="r">Differenz</th></tr>
    ${pair('First Blood',m=>m.obj.fb)}${pair('First Tower',m=>m.obj.ft)}${pair('First Drake (wir)',m=>m.obj.firstDrake=='us')}${pair('Soul (4+ Drakes)',m=>m.obj.drakes>=4)}${pair('Herald',m=>m.obj.herald>=1)}${pair('Mind. 1 Baron',m=>m.obj.barons>=1)}${pair('Mind. 3 Voidgrubs',m=>m.obj.grubs>=3)}${pair('Elder Dragon',m=>m.obj.elder)}</table>`)}
   <div class="grid" style="gap:16px">
-   ${card('Winrate nach Drakes','',bars(Object.entries(grp(M,m=>m.obj.drakes)).sort((a,b)=>a[0]-b[0]).map(([k,a])=>({l:k+(k==1?' Drake':' Drakes')+(k>=4?' (Soul)':''),a}))))}
-   ${card('Winrate nach Barons','',bars(Object.entries(grp(M,m=>m.obj.barons)).sort((a,b)=>a[0]-b[0]).map(([k,a])=>({l:k+(k==1?' Baron':' Barons'),a}))))}
+   ${card('Winrate nach Drakes','',bars(Object.entries(grp(MO,m=>m.obj.drakes)).sort((a,b)=>a[0]-b[0]).map(([k,a])=>({l:k+(k==1?' Drake':' Drakes')+(k>=4?' (Soul)':''),a}))))}
+   ${card('Winrate nach Barons','',bars(Object.entries(grp(MO,m=>m.obj.barons)).sort((a,b)=>a[0]-b[0]).map(([k,a])=>({l:k+(k==1?' Baron':' Barons'),a}))))}
   </div>
  </div>
  ${sec('Tags & Empfinden','Stärken, Fehler und wie sich die Spieler im Spiel gefühlt haben')}
@@ -1196,15 +1248,21 @@ const A={
  trm:d=>ask(`den Tag „${d.v}“`,()=>{S[d.t+'TagsList']=S[d.t+'TagsList'].filter(t=>t!=d.v);S.matches.forEach(m=>m[d.t]=m[d.t].filter(t=>t!=d.v));F[d.t]=F[d.t].filter(t=>t!=d.v)}),
  cadd:()=>{const v=$('#nc').value.trim();if(!v)return;if(S.compTypes.some(x=>x.toLowerCase()==v.toLowerCase())){toast('Den Comp-Typ gibt es schon');return}S.compTypes.push(v);persist();render()},
  crm:d=>ask(`den Comp-Typ „${d.v}“`,()=>{S.compTypes=S.compTypes.filter(c=>c!=d.v);if(F.comp==d.v)F.comp=''}),
- cedit:()=>{editId=null;F=newF();render()},
+ cedit:()=>{editId=null;F=newF();fmode='p1';render()},
  fclear:()=>{F=newF();render()},
+ fmode:d=>{fmode=d.v;render()},
+ nach:d=>{const m=S.matches.find(x=>x.id==d.id);if(!m)return;F=clone(m);editId=m.id;fmode='p2';tab=0;edit=true;render();scrollTo(0,0)},
  savem:()=>{
-  const any=F.own.some(x=>x.c)||F.enemy.some(x=>x)||F.opp;
-  if(!any){toast('Trage mindestens Champions oder einen Gegner ein');return}
+  const mode=editId?(fmode=='p2'?'p2':'full'):fmode;
+  const any=F.own.some(x=>x.c||fHas(x))||F.enemy.some(x=>x)||F.opp||F.pos.length||F.neg.length||F.note||F.tb;
+  if(!any){toast(mode=='p1'?'Trage mindestens den Gegner oder etwas aus dem Debrief ein':'Trage mindestens Champions oder einen Gegner ein');return}
   const m=normM(clone(F));m.id=editId||uid();m.own.forEach((x,i)=>{if(!x.p)x.p=MAIN[i]});
+  if(mode=='p1')m.ph2='open';else if(mode=='p2')m.ph2='';else m.ph2=(editId&&F.ph2=='open'&&m.own.filter(x=>x.c).length<5)?'open':'';
   if(editId)S.matches=S.matches.map(x=>x.id==editId?m:x);else S.matches.push(m);
-  const was=editId;editId=null;F=newF();tab=1;persist();render();scrollTo(0,0);toast(was?'Änderungen gespeichert':'Match gespeichert')},
- editm:d=>{const m=S.matches.find(x=>x.id==d.id);if(!m)return;F=clone(m);editId=m.id;tab=0;edit=true;render();scrollTo(0,0)},
+  const was=editId;editId=null;F=newF();
+  if(mode=='p1'){fmode='p1';tab=0}else{fmode='p1';tab=1}
+  persist();render();scrollTo(0,0);toast(mode=='p1'?'Debrief gespeichert. Der Nachtrag wartet in der Liste.':mode=='p2'?'Nachtrag gespeichert':was?'Änderungen gespeichert':'Match gespeichert')},
+ editm:d=>{const m=S.matches.find(x=>x.id==d.id);if(!m)return;F=clone(m);editId=m.id;fmode='full';tab=0;edit=true;render();scrollTo(0,0)},
  del:d=>ask('dieses Match',()=>{S.matches=S.matches.filter(m=>m.id!=d.id)}),
  more:()=>{filt.lim+=20;$('#hl').innerHTML=histList()},
  fres:d=>{filt.res=d.v;filt.lim=20;render()},fside:d=>{filt.side=d.v;filt.lim=20;render()},
@@ -1793,7 +1851,7 @@ function zFindings(a){
   if(l.length>=3&&wr(l)<=35)bad.push({s:l.length*(base-wr(l))/2,t:`${P} verloren: ${zN(l.length,'mal','mal')}, dann gewinnt ihr nur <b class="L">${wr(l)}%</b>.`,f:`${P}-Phase stabilisieren`});
   if(w.length>=3&&wr(w)>=70)good.push({s:w.length*(wr(w)-base)/2,t:`Gewinnt ihr ${P}, liegt die Winrate bei <b class="W">${wr(w)}%</b>.`})});
  [['First Blood',m=>m.obj.fb],['First Tower',m=>m.obj.ft],['First Drake',m=>m.obj.firstDrake=='us'],['Herald',m=>m.obj.herald>=1],['Baron',m=>m.obj.barons>=1],['3+ Voidgrubs',m=>m.obj.grubs>=3],['Drachen-Soul',m=>m.obj.drakes>=4]].forEach(([l,f])=>{
-  const y=a.filter(f),o=a.filter(m=>!f(m));
+  const a2=a.filter(m=>!p2open(m)),y=a2.filter(f),o=a2.filter(m=>!f(m));
   if(y.length>=3&&o.length>=3&&wr(y)-wr(o)>=25)chance.push({s:(wr(y)-wr(o))*Math.min(y.length,o.length)/3,t:`<b>${l}</b> ist euer Hebel: mit ${wr(y)}% Winrate, ohne nur ${wr(o)}%.`,f:`${l} priorisieren`})});
  Object.entries(grp(a,m=>m.comp)).forEach(([c,x])=>{
   if(x.length>=3&&wr(x)<=35)bad.push({s:x.length*(base-wr(x))/2,t:`Comp „${esc(c)}“: nur <b class="L">${wr(x)}%</b> in ${zN(x.length,'Spiel','Spielen')}.`,f:`Comp „${c}“ überdenken oder sauberer ansetzen`});
@@ -1921,7 +1979,7 @@ function zPhase(sc){
  return{h:`<b>Spielphasen</b> ${zSc(sc,a)}<p>Eure Winrate, wenn die Phase …</p>${zTab(['Phase','gewonnen','ausgeglichen','verloren'],rows)}${ph?`<p>${ph.t}</p>`:'<p class="mu">Wenn ihr bei mehr Matches die Phasen einträgt, zeige ich euch hier die schwächste.</p>'}`,mood:'happy'}}
 const ZOBJ=[['First Blood',m=>m.obj.fb,/first ?blood|fb\b|blut/],['First Tower',m=>m.obj.ft,/first ?tower|erster turm/],['First Drake',m=>m.obj.firstDrake=='us',/first ?drake|erster dra/],['Herald',m=>m.obj.herald>=1,/herald|herold/],['Baron',m=>m.obj.barons>=1,/baron|nashor/],['3+ Voidgrubs',m=>m.obj.grubs>=3,/grub|void|made|larve/],['Soul (4+ Drakes)',m=>m.obj.drakes>=4,/soul|seele|drake|drache|dragon/],['Elder Dragon',m=>m.obj.elder,/elder/]];
 function zObj(sc,qn){
- const a=sc.pick(S.matches);if(!a.length)return zEmpty(sc);
+ const a=sc.pick(S.matches).filter(m=>!p2open(m));if(!a.length)return zEmpty(sc);
  let sel=ZOBJ.filter(o=>o[2].test(qn));if(!sel.length)sel=ZOBJ;
  const rows=sel.map(([l,f])=>{const y=a.filter(f),n=a.filter(m=>!f(m));return[l,y.length?zRec(y)+` <span class="mu">${y.length}×</span>`:'–',n.length?zRec(n):'–']});
  const best=sel.map(([l,f])=>{const y=a.filter(f),n=a.filter(m=>!f(m));return{l,d:y.length>=2&&n.length>=2?wr(y)-wr(n):null}}).filter(x=>x.d!=null).sort((p,q)=>q.d-p.d)[0];
@@ -2033,12 +2091,12 @@ function zNotes(sc){
  if(!a.length)return{h:`In <b>${esc(sc.label)}</b> gibt es keine Notizen. Beim Eintragen eines Matches kannst du welche hinzufügen.`,mood:'think'};
  return{h:`<b>Notizen</b> ${zSc(sc,a)}${zList(a.slice(0,5).map(m=>`<b>${esc(fmtDate(m.date))}</b> ${m.opp?'gegen '+esc(m.opp)+': ':''}${esc(String(m.note).length>140?String(m.note).slice(0,140)+' …':m.note)}`))}${zChips([zGo('Historie öffnen',1)])}`,mood:'happy'}}
 function zTool(){
- return{h:`<b>Das Tool im Überblick</b>${zList(['<b>Match eintragen</b>: Champions, Gegner, Objectives, Tags, Empfinden und Notizen.','<b>Historie</b>: alle Matches, bearbeitbar.','<b>Analyse</b>: Winrate, Comps, Phasen, Objectives, Spieler, Tags und Empfinden.','<b>Pool & Comps</b>: S-, A-, B-Tier je Spieler und der Comp-Planer.','<b>Patch</b>: Änderungen für eure Champions.','<b>Kalender</b>: Scrims, Prime League und Trainings.','<b>Team</b>: Spieler wechseln, Subs, Ehemalige.','<b>Zorp</b>: ich beantworte Fragen zu euren Daten und erkläre alles.'])}${zChips([zGo('Match eintragen',0),zGo('Analyse',2),zGo('Pool',3),zChip('Was kannst du?','Was kannst du?')])}`,mood:'happy'}}
+ return{h:`<b>Das Tool im Überblick</b>${zList(['<b>Match eintragen</b> in zwei Phasen: Schnell-Debrief direkt nach dem Spiel, Nachtrag (Champions, Gold, Vision, Objectives) später.','<b>Historie</b>: alle Matches, bearbeitbar.','<b>Analyse</b>: Winrate, Comps, Phasen, Objectives, Spieler, Tags und Empfinden.','<b>Pool & Comps</b>: S-, A-, B-Tier je Spieler und der Comp-Planer.','<b>Patch</b>: Änderungen für eure Champions.','<b>Kalender</b>: Scrims, Prime League und Trainings.','<b>Team</b>: Spieler wechseln, Subs, Ehemalige.','<b>Pro-Wissen</b>: Prinzipien von Profiteams mit Quelle und euren Zahlen.','<b>Zorp</b>: ich beantworte Fragen zu euren Daten und erkläre alles.'])}${zChips([zGo('Match eintragen',0),zGo('Analyse',2),zGo('Pool',3),zChip('Was kannst du?','Was kannst du?')])}`,mood:'happy'}}
 function zRechner(sc){
  const rows=S.compTypes.map(c=>{const b=S.matches.filter(m=>m.comp==c),r=rec(b);return{c,n:b.length,p:Math.round(100*(r.w+1)/(b.length+2))}}).filter(x=>x.n).sort((x,y)=>y.p-x.p);
  return{h:`<b>Siegchance-Rechner</b><br>Er steht im Analyse-Tab. Er schätzt die Siegchance nur aus euren eigenen Spielen. Bei wenigen Spielen wird die Schätzung vorsichtig zur Mitte gezogen, Formel: (Siege + 1) / (Spiele + 2).${rows.length?zTab(['Comp-Typ','Spiele','Geschätzte Siegchance'],rows.slice(0,6).map(x=>[esc(x.c),x.n,`<b class="${x.p>=50?'W':'L'}">${x.p}%</b>`])):''}${zChips([zGo('Analyse öffnen',2)])}`,mood:'happy'}}
 function zObjAvg(sc,qn){
- const a=sc.pick(S.matches);if(!a.length)return zEmpty(sc);
+ const a=sc.pick(S.matches).filter(m=>!p2open(m));if(!a.length)return zEmpty(sc);
  const M=[['Drachen',m=>m.obj.drakes,/drache|drake|dragon|seele/],['Barons',m=>m.obj.barons,/baron|nashor/],['Voidgrubs',m=>m.obj.grubs,/grub|void/],['Herolde',m=>m.obj.herald,/herald|herold/],['Türme',m=>m.obj.towers,/turm|tuerme|tower/],['Inhibitoren',m=>m.obj.inhibs,/inhib/]];
  let sel=M.filter(x=>x[2].test(qn));if(!sel.length)sel=M;
  const f1=(f,arr)=>arr.length?(arr.reduce((p,m)=>p+(+f(m)||0),0)/arr.length):null,fm=v=>v==null?'–':v.toFixed(1).replace('.',',');
@@ -2087,6 +2145,33 @@ function zStars(sc){
  const a=sc.pick(S.matches).filter(m=>m.stars);if(!a.length)return{h:`In <b>${esc(sc.label)}</b> wurden keine Sterne vergeben.`,mood:'think'};
  const av=x=>x.length?(x.reduce((p,m)=>p+m.stars,0)/x.length).toFixed(1).replace('.',','):'–';
  return{h:`<b>Sterne</b> ${zSc(sc,a)}${zK([[av(a),'Ø gesamt'],[av(a.filter(m=>m.result=='W')),'Ø Siege'],[av(a.filter(m=>m.result=='L')),'Ø Niederlagen']])}<span class="mu">${a.length} Spiele bewertet.</span>`,mood:'happy'}}
+
+/* ===== v2.0: Phasen, Teamverbesserung, Pro-Wissen, Version ===== */
+const zAct=(l,a,extra='')=>`<button class="chip zc go" data-a="${a}" ${extra}>${esc(l)} ›</button>`;
+function zPend(){
+ const p=byDate(pendList()).reverse();
+ if(!p.length)return{h:`Es ist kein Nachtrag offen. Alle Spiele sind vollständig.${zChips([zGo('Match eintragen',0)])}`,mood:'happy'};
+ return{h:`<b>Nachtrag offen: ${p.length}</b>${zList(p.slice(0,6).map(m=>`<b>${esc(fmtDate(m.date))}</b> ${m.opp?'gegen '+esc(m.opp):''} <span class="mu">(${esc(m.type)}, ${m.result=='W'?'Sieg':'Niederlage'})</span>`))}${p.length>6?`<span class="mu">… und ${p.length-6} weitere.</span>`:''}Dort fehlen Champions, Gold, Vision, Dauer und Objectives.${zChips([zGo('Nachträge eintragen',0)])}`,mood:'think'}}
+function zTB(sc){
+ const a=byDate(sc.pick(S.matches)).filter(m=>m.tb&&m.tb.trim()).reverse();
+ if(!a.length)return{h:`In <b>${esc(sc.label)}</b> gibt es noch keine Teamverbesserungen. Im Debrief (Phase 1) gibt es dafür das Feld „Was hätten wir als Team besser machen können?“.${zChips([zGo('Match eintragen',0)])}`,mood:'think'};
+ return{h:`<b>Was wir als Team besser machen wollten</b> ${zSc(sc,a)}${zList(a.slice(0,6).map(m=>`<b>${esc(fmtDate(m.date))}</b>${m.opp?' gegen '+esc(m.opp):''}: ${esc(m.tb)}`))}<span class="mu">${a.length} Einträge im Zeitraum.</span>${zChips([zGo('Analyse öffnen',2)])}`,mood:'happy'}}
+const ZPROK=[/objective|drache|drake|dragon|baron|timer|spawn/,/vision|ward|sicht|fluss|scuttle/,/tempo|prio|priorit|roam|recall|wer darf/,/wave|lane|minion|welle|push/,/rueckstand|comeback|aufholen|hinten|verloren|behind/,/ansage|shotcall|kommunikation|call|sprechen/,/draft|win.?condition|comp|pick/,/debrief|review|vod|nachbesprech/,/zwei themen|fehler|fokus/,/schuld|vorwurf|wir statt du|wer hat/,/scrim|training|block/];
+function zPro(qn){
+ const idx=[1,2,3,4,5,6,7,8,9,10,11];
+ let hit=-1;
+ const order=[7,8,9,0,1,2,3,4,5,6,10];
+ for(const i of [0,1,2,3,4,5,6,8,9,7,10]){if(ZPROK[i].test(qn)){hit=i;break}}
+ const tabChip=zGo('Pro-Wissen öffnen',7);
+ if(hit<0||/\b(pro.?wissen|profi\w*|t1|faker|pros?)\b/.test(qn)&&!/\b(bei|zu|ueber|zum|zur)\b.*(objective|vision|tempo|wave|draft|review|scrim|rueckstand|ansage)/.test(qn)&&hit<0){
+  return{h:`<b>Pro-Wissen</b><br>Prinzipien aus öffentlichen Analysen von Profiteams wie T1, mit Quelle. Frag mich zu einem Thema:${zChips([...PRO.slice(0,8).map(c=>zChip(c.h,'Was machen Profis bei '+c.t+'?')),tabChip])}<span class="mu">Profiteams veröffentlichen ihre internen Unterlagen nicht, die Karten stützen sich auf öffentliche Artikel.</span>`,mood:'happy'}}
+ const c=PRO[hit],hk=c.hook();
+ return{h:`<b>${esc(c.h)}</b><br>${esc(c.o)}${zList(c.f.map(esc))}<span class="mu">Frage fürs Debrief: ${esc(c.q)}</span>${hk?`<p><b>Euer Stand:</b> ${esc(hk)}</p>`:''}<span class="mu">Quelle: ${c.s.map(i=>`<a href="${PROSRC[i][1]}" target="_blank" rel="noopener noreferrer">${esc(PROSRC[i][0])}</a>`).join(', ')}</span>${zChips([tabChip])}`,mood:'happy'}}
+function zVer(qn){
+ const c=CHANGELOG[0];
+ if(/frueher|alle versionen|verlauf|changelog|history|1\.\d/.test(qn)){
+  return{h:`<b>Versionen</b>${zList(CHANGELOG.map(v=>`<b>v${v.v}</b> ${esc(v.title)}`))}${zChips([zAct('Versionsstand öffnen','ver')])}`,mood:'happy'}}
+ return{h:`<b>Version ${esc(VERSION)}: ${esc(c.title)}</b><br><b>Warum:</b> ${esc(c.why)}${zList(c.items.slice(0,6).map(esc))}${zChips([zAct('Alle Versionen','ver'),zChip('Was ist Phase 1 und 2?','Wie funktioniert der Nachtrag?')])}`,mood:'happy'}}
 function zTier(t,only){
  const L=[];[...MAIN.map((n,i)=>[n,i]),...Object.entries(SUB).map(([i,n])=>[n,+i])].forEach(([n,i])=>{if(only&&!only.includes(n))return;const c=((S.pools[n]||{})[t]||[]);if(c.length)L.push(`<b>${esc(n)}</b> <span class="mu">${ROLES[i]}</span>: ${c.map(zNm).join(', ')}`)});
  if(!L.length)return{h:`In der <b>${t}-Tier</b> steht noch kein Champion im Pool.${zChips([zGo('Pool öffnen',3)])}`,mood:'think'};
@@ -2143,7 +2228,7 @@ function zPatchQ(){
 /* Wissen über das Tool */
 const ZHOW=[
  {re:/(team|spieler|toplaner|jungler|midlaner|adc|supporter|kader|roster|\bsub\b|\bsubs\b).*(aender|wechsel|tausch|ersetz|neu|hinzu|entfern|ehemalig)|(aender|wechsel|tausch|ersetz|neuer|neue|neues).*(team|spieler|toplaner|jungler|midlaner|adc|supporter|kader|\bsub\b)|ehemalig|namen aender|name aender|ersatzspieler/,i:6,h:'<b>Team ändern</b>'+zList(['Tab <b>Team</b>, Bearbeiten einschalten, dann <b>Spieler wechseln</b> bei der Rolle.','Mit <b>Neuer Spieler</b> startet die Person bei 0. Die Statistik der alten Person bleibt gespeichert und steht bei den Ehemaligen.','Kommt jemand zurück, gebt einfach den Namen ein, dann zählt die alte Statistik wieder.','<b>Nur den Namen korrigieren</b> ändert den Namen rückwirkend, zum Beispiel bei Tippfehlern.'])},
- {re:/(eintrag|anleg|erfass|speicher|erstell|hinzufueg).*(match|spiel|partie)|(match|spiel|partie).*(eintrag|anleg|erfass|speicher|erstell)|trage ich|neues match/,i:0,h:'<b>Match eintragen</b>'+zList(['Oben rechts <b>Bearbeiten</b> einschalten.','Tab <b>Match eintragen</b>: Ergebnis, Seite, Spielart und Gegner.','Pro Lane auf das Feld klicken und den Champion aus dem Bild auswählen, links euer Pick, rechts der Gegner. Dazu Vision Score, Gold und das Lane-Gefühl (▲ ● ▼).','Comp-Typ, Spielphasen, Objectives, Tags, Sterne und Notiz ergänzen.','Unten <b>Match speichern</b>. Alle im Team sehen es sofort.'])},
+ {re:/(eintrag|anleg|erfass|speicher|erstell|hinzufueg).*(match|spiel|partie)|(match|spiel|partie).*(eintrag|anleg|erfass|speicher|erstell)|trage ich|neues match|phase ?[12]|nachtrag|nachtragen|debrief|schnell.?debrief|alles auf einmal|offene spiele/,i:0,h:'<b>Match eintragen in zwei Phasen</b>'+zList(['Oben rechts <b>Bearbeiten</b> einschalten, dann Tab <b>Match eintragen</b>.','<b>Phase 1, Schnell-Debrief</b> (ca. 1 Minute, direkt nach dem Spiel): Ergebnis, Seite, Spielart, Gegner, Comp, Spielphasen, Empfinden, Tags, Auffälligkeiten und „Was hätten wir als Team besser machen können?“. Dann <b>Debrief speichern</b>.','<b>Phase 2, Nachtrag</b> (später oder am nächsten Tag): Offene Spiele stehen oben im Tab „Nachtrag offen“ und in der Historie. Dort Champions, Gold, Vision Score, Spieldauer und Objectives eintragen und <b>Nachtrag speichern</b>.','Wer lieber alles in einem Rutsch einträgt, nimmt oben <b>Alles auf einmal</b>.','Alte Spiele sind vollständig und zählen als erledigt.'])},
  {re:/bearbeit|editier|freischalt|nur lesen|gesperrt|schreibschutz|korrigier|loesch|entfern|aender/,i:1,h:'<b>Bearbeiten und Löschen</b>'+zList(['Standardmäßig ist alles gesperrt („Nur Lesen“), damit nichts aus Versehen kaputtgeht.','Oben rechts auf den Schalter klicken, dann sind alle Eingaben frei.','In der <b>Historie</b> hat jedes Match die Knöpfe <b>Bearbeiten</b> und <b>Löschen</b>.','Vor jedem Löschen fragt das Tool noch einmal nach.'])},
  {re:/historie|alte matches|matches suchen|filter|suchen/,i:1,h:'<b>Historie</b>'+zList(['Jedes Match mit den fünf Lanes, euren Champions und dem Gegner darunter.','Oben könnt ihr nach Gegner, Champion, Spieler oder Notiz suchen und nach Siegen, Niederlagen oder Seite filtern.','Mit „Mehr anzeigen“ lädt ihr ältere Matches nach.'])},
  {re:/analyse|auswert|siegchance|win ?chance|rechner|statistik/,i:2,h:'<b>Analyse</b>'+zList(['<b>Entwicklung</b>: Winrate-Verlauf, Form und Serien.','<b>Comps</b>: Winrate je Comp-Typ und der Siegchance-Rechner, der nur eure eigenen Spiele nutzt.','<b>Spieler</b>: Winrate, Vision, Gold und Lieblings-Champions, auch für Subs und Ehemalige.','<b>Champions & Matchups</b>: Womit ihr gewinnt, welche Gegner schwer sind.','<b>Objectives</b>: Winrate mit und ohne Drake, Baron, Herald usw.','<b>Tags & Lane-Gefühl</b>: Welche Stärken und Fehler wirklich Spiele entscheiden.'])},
@@ -2157,7 +2242,7 @@ const ZHOW=[
  {re:/empfind|lane.?gefuehl|symbol|dreieck|sterne|teamleistung|bewertung|vision score|wohlgefuehl|gefuehl/,i:0,h:'<b>Empfinden, Sterne und Werte</b>'+zList(['<b>Empfinden</b>: Bei jedem Spieler bewertest du von 1 bis 5, wie wohl er sich gefühlt hat, wie gut der Champion war, ob er zur Comp passte, wie Lane und Late liefen und wie sinnvoll er insgesamt war. So siehst du auch, wenn die Lane gut lief und das Late nutzlos war.','<b>Sterne</b>: Eure Gesamtbewertung der Teamleistung, 1 bis 5.','<b>Vision und Gold</b> werden pro Spieler ausgewertet, mit Spieldauer sogar pro Minute.'])},
  {re:/zorp|fliegen|ziehen|dich bewegen|ausschalt\w*|abschalt\w*|schalte? .*aus|sprechblase|drache|ruhig|leise/,i:null,h:'<b>Über mich</b>'+zList(['Ich bin Zorp. Klick auf mich zum Chatten.','Mit gedrückter linker Maustaste könnt ihr mich ziehen und loslassen, dann fliege ich weiter. Ich merke mir meinen Platz.','Ab und zu drehe ich eine Runde. Mit „Flüge: aus“ im Chat bin ich leise.','Ich bin <b>regelbasiert</b>, keine freie KI: Ich rechne mit euren Daten und erkläre das Tool. Für freie Fragen gibt es „Analyse für KI kopieren“.'])}];
 const ZEX=['Wer hat die beste Winrate auf Top?','Welche Champions spielt Chris am besten?','Was ist unser schlechtester Champion?','Wer sind unsere härtesten Gegner?','Wie laufen unsere Scrims?','Welche S-Tier Champions haben wir?','Wie lief es in den letzten 5 Wochen?','Was fällt dir auf?','Wie spielt Susi?','Wer hat die beste Winrate?','Wie läuft es mit Ahri?','Wie steht es gegen Poke?','Wie sind unsere Phasen?','Mit oder ohne Baron?','Was steht diese Woche an?','Zeig mir die letzten 5 Spiele','Was ist unser größter Hebel?','Wer hat die meiste Vision?','Wie läuft die Red Side?','Wie ändere ich das Team?'];
-function zHelp(){return{h:`<b>Das kann ich</b>${zList(['<b>Bilanz</b> eines Zeitraums, Trends und Serien','<b>Spieler</b>, <b>Champions</b>, <b>Matchups</b>, <b>Gegnerteams</b> und <b>Comps</b>','<b>Phasen</b>, <b>Objectives</b>, <b>Tags</b>, Seiten und Spieldauer','<b>Rangliste je Rolle</b> (z. B. „Wer hat die beste Winrate auf Top?“), beste und schlechteste Champions, härteste Gegner','<b>Spielarten</b> (Scrim, Prime League, Training) und Comp-Typen','<b>Auffälligkeiten</b> mit Trainingsvorschlag','<b>Empfinden</b> (Wohlgefühl, Champion, Comp-Fit, Late, Impact), Spielervergleich, beste und längste Spiele, Notizen, Objectives pro Spiel','<b>Termine</b>, Team, Pool (auch „Was fehlt im Pool?“) und Patch','<b>Spaß</b>: „Erzähl einen Witz“, „Fakt“, „Drachenfakt“, „Pro-Tipp“, „Überrasch mich“ und „Flieg mir ein Herz“ (Kunstflug mit Stern, Smiley, Unendlich, Spirale, Blitz, Welle)','<b>Erklären</b>, wie das Tool funktioniert'])}Den <b>Zeitraum</b> lege ich unten fest (Standard: 5 Wochen). Oder du schreibst ihn in die Frage, zum Beispiel „letzte 3 Wochen“, „diese Woche“ oder „letzte 8 Spiele“.<br><span class="mu">Ich rechne nur mit euren Daten und bin keine freie KI. Für Freitext-Analysen nutzt „Analyse für KI kopieren“.</span>${zChips(ZEX.slice(0,5).map(q=>zChip(q,q)))}`,mood:'happy'}}
+function zHelp(){return{h:`<b>Das kann ich</b>${zList(['<b>Bilanz</b> eines Zeitraums, Trends und Serien','<b>Spieler</b>, <b>Champions</b>, <b>Matchups</b>, <b>Gegnerteams</b> und <b>Comps</b>','<b>Phasen</b>, <b>Objectives</b>, <b>Tags</b>, Seiten und Spieldauer','<b>Rangliste je Rolle</b> (z. B. „Wer hat die beste Winrate auf Top?“), beste und schlechteste Champions, härteste Gegner','<b>Spielarten</b> (Scrim, Prime League, Training) und Comp-Typen','<b>Auffälligkeiten</b> mit Trainingsvorschlag','<b>Empfinden</b> (Wohlgefühl, Champion, Comp-Fit, Late, Impact), Spielervergleich, beste und längste Spiele, Notizen, Objectives pro Spiel','<b>Termine</b>, Team, Pool (auch „Was fehlt im Pool?“) und Patch','<b>Phasen und Nachtrag</b> („Welche Nachträge fehlen?“), <b>Teamverbesserungen</b>, <b>Pro-Wissen</b> („Was machen Profis bei Vision?“) und die <b>Version</b> („Was ist neu?“)','<b>Spaß</b>: „Erzähl einen Witz“, „Fakt“, „Drachenfakt“, „Pro-Tipp“, „Überrasch mich“ und „Flieg mir ein Herz“ (Kunstflug mit Stern, Smiley, Unendlich, Spirale, Blitz, Welle)','<b>Erklären</b>, wie das Tool funktioniert'])}Den <b>Zeitraum</b> lege ich unten fest (Standard: 5 Wochen). Oder du schreibst ihn in die Frage, zum Beispiel „letzte 3 Wochen“, „diese Woche“ oder „letzte 8 Spiele“.<br><span class="mu">Ich rechne nur mit euren Daten und bin keine freie KI. Für Freitext-Analysen nutzt „Analyse für KI kopieren“.</span>${zChips(ZEX.slice(0,5).map(q=>zChip(q,q)))}`,mood:'happy'}}
 const ZJOKES=['Warum nehmen Supports so gern Vision mit? Weil sie sonst nur Gold sehen, wenn es der Jungler vergisst.','Ein Drache auf der Rift: „Ich bin der Baron-Typ.“ Der Jungler: „Dann komm doch mal zum Drake.“','Warum ist ein Drache so schnell? Er braucht keinen Flash, er hat Flügel.','Der Jungler: „Ich bin gleich da.“ Alle: „Wo?“ Der Jungler: „Auf der anderen Seite der Map.“','Wie viele Toplaner braucht man für eine Glühbirne? Keinen. Top ist eine Insel und hat sein eigenes Licht.','Der Midlaner: „Gap!“ Alle anderen: „Es steht 0 zu 0.“','Der ADC: „Ich brauche nur Peel.“ Der Support: „Ich auch.“','Warum hat der Jungler keine Beziehungsprobleme? Er ist nie da, aber ganz sicher schuld.','Nach der Niederlage im Chat: „Wer hat Schuld?“ Ich: „Der Nexus. Er stand einfach im Weg.“','Ein Drache kommt in die Bar und bestellt ein Feuerwasser. Der Barkeeper: „Aber bitte kein Flammkuchen!“','Was ist der Unterschied zwischen mir und Baron? Ich gebe keinen Buff, nur Statistiken.','Der Support: „Ward ist überbewertet.“ Der Ward: stirbt traurig im Fluss.','Warum ist die Rift so gemütlich? Weil überall jemand wartet, um dich zu begrüßen.','Fragt der Toplaner den Jungler: „Kommst du mal Top?“ Der Jungler: „Klar, direkt nach dem Drake.“ Es kam kein Drake.','Was haben Flash und eine Beziehung gemeinsam? Wenn er auf Cooldown ist, merkt man es erst zu spät.','Mein Lieblingsbuff ist der Kekse-Buff. Der Rest ist nur Statistik.','Ein Pinguin kommt zum Coach: „Wir brauchen mehr Eis.“ Coach: „Du bist Support, du hast Eis.“','Wie nennt man vier Spieler, die einem Teamfight folgen? Einen schönen Ace. Wie nennt man einen, der nicht folgt? Den Toplaner.'];
 const ZLOL=['League of Legends erschien 2009. Entwickelt wurde es von Riot Games, das schon 2006 gegründet wurde.','Die erste Weltmeisterschaft fand 2011 in Schweden statt. Gewonnen hat Fnatic.','Der Name „Nashor“ ist „Roshan“ rückwärts geschrieben, eine kleine Verbeugung vor dem Dota-Boss.','Die Summoner\'s Rift wurde seit dem Release mehrfach optisch und spielerisch überarbeitet. Die drei Lanes sind geblieben.','Es gibt weit über 160 Champions, und fast jede Saison kommen neue dazu.','Das Spiel bekommt ungefähr alle zwei Wochen einen Patch. Darum lohnt sich der Patch-Tab.','Die Serie „Arcane“ ist vom Studio Fortiche und erschien 2021. Sie spielt in Piltover und Zaun.','Faker spielt seit 2013 bei T1 und gilt als einer der größten Spieler aller Zeiten.','Der Elder Drake ist so stark, weil sein Buff Gegner mit wenig Leben direkt hinrichtet.','Die Fluss-Krabbe gibt Vision und Tempo. Wer sie kontrolliert, sieht den Gegner kommen.','Die Prime League ist die große deutschsprachige Amateurliga. Viele Spieler bauen dort ihre ersten Teamerfahrungen auf.','Im Wettkampf wird die Draft in Bans und Picks geteilt. Wer zuletzt pickt, kann am besten kontern.','Ein Teamfight dauert oft nur ein paar Sekunden, aber die Vorbereitung dahin Minuten. Vision, Wave und Timer entscheiden.','Die Welt von League heißt Runeterra. Piltover, Zaun, Demacia und Noxus sind nur ein Teil davon.','Hextech verbindet Magie mit Technik und stammt aus Piltover und Zaun. Der blaue Kristall auf meiner Stirn ist ein kleines Hextech-Souvenir.'];
 const ZDRA=['Das Wort „Drache“ kommt vom altgriechischen „drakon“ und bedeutete ursprünglich Schlange.','Der Komodowaran ist die größte lebende Echse und kann rund drei Meter lang werden. Ein echter Mini-Drache.','Der Flugdrache (Draco) ist eine kleine Echse. Er gleitet mit Hautlappen zwischen den Rippen von Baum zu Baum.','Auf der Flagge von Wales steht ein roter Drache.','In China steht der Drache für Glück und Kraft. In Europa waren Drachen eher die Bösen, bis ich kam.','Bartagamen heißen im Englischen „bearded dragons“. Zum Gruß winken sie mit dem Arm, genau wie ich.','Der Drachenbaum auf Teneriffa hat ein rotes Harz. Man nennt es „Drachenblut“.','Der Blaue Drache (Glaucus atlanticus) ist eine Meeresschnecke, die kopfüber an der Wasseroberfläche treibt.','Seedrachen sehen aus wie schwimmende Blätter und sind mit Seepferdchen verwandt.','Pterosaurier, die Flugsaurier, waren keine Dinosaurier. Manche hatten Flügelspannweiten wie ein kleines Flugzeug.','Smaug hortete Gold. Ich horte lieber Statistiken, die sind leichter zu transportieren.','Drachen in Mythen können in fast jeder Kultur gefunden werden, von Mesopotamien bis zu den Wikingern.'];
@@ -2185,7 +2270,7 @@ function zSmall(qn){
   return{h:`Alles klar, ich schließe kurz den Chat und fliege dir ein Motiv. Schau zu!`,mood:'wow',art:nm}}
  if(w(/\b(drachenfakt\w*|fakt\w* (ueber|zu) (drachen|echsen)|etwas ueber drachen|erzaehl (mir )?(was|etwas) ueber drachen)\b/)){const r=zSpruch('dragon');return{h:`<b>Drachenfakt</b><br>${esc(r.t.replace(/^Drachenfakt: /,''))}${zChips([zChip('Noch einer','Noch ein Drachenfakt'),zChip('LoL-Fakt','Erzähl mir einen League-Fakt')])}`,mood:'wow'}}
  if(w(/\b(fakt|fakten|wusstest du|erzaehl.*(was|etwas)|league fakt|lol fakt|trivia)\b/)&&!w(/\bpro\b/)){const r=zSpruch('lol');return{h:`<b>Fakt</b><br>${esc(r.t.replace(/^Fakt: /,''))}${zChips([zChip('Noch einer','Erzähl mir einen League-Fakt'),zChip('Drachenfakt','Drachenfakt'),zChip('Pro-Tipp','Pro-Tipp')])}`,mood:'wow'}}
- if(w(/\b(pro[ -]?tipp|protipp|profi[ -]?tipp|tipp von profis|wie machen (es )?profis|pro league|profis|tipp des tages|taktik ?tipp|taktiktipp)\b/)){const r=zSpruch('pro');return{h:`<b>Pro-Tipp</b><br>${esc(r.t.replace(/^Pro-Tipp: /,''))}${zChips([zChip('Noch ein Tipp','Pro-Tipp'),zChip('Witz','Erzähl einen Witz'),zChip('Fakt','Erzähl mir einen League-Fakt')])}`,mood:'happy'}}
+ if(w(/\b(pro[ -]?tipp|protipp|profi[ -]?tipp|tipp von profis|tipp des tages|taktik ?tipp|taktiktipp)\b/)){const r=zSpruch('pro');return{h:`<b>Pro-Tipp</b><br>${esc(r.t.replace(/^Pro-Tipp: /,''))}${zChips([zChip('Noch ein Tipp','Pro-Tipp'),zChip('Witz','Erzähl einen Witz'),zChip('Fakt','Erzähl mir einen League-Fakt')])}`,mood:'happy'}}
  if(w(/\b(ueberrasch\w*|zufall\w*|sag was|sag irgendwas|langweilig|unterhalte\w*)\b/)){const r=zSpruch(zRandKind());return{h:esc(r.t)+zChips([zChip('Noch was','Überrasch mich'),zChip('Pro-Tipp','Pro-Tipp')]),mood:'wow'}}
  if(w(/\b(witz|joke|lustig|lach|witze)\b/))return{h:esc(zBag('joke',ZJOKES))+zChips([zChip('Noch einer','Erzähl einen Witz'),zChip('Fakt','Erzähl mir einen League-Fakt')]),mood:'wow'};
  if(w(/\b(motiviere|motivier\w*|aufmuntern|muntere|mach mir mut|trost\w*)\b/))return{h:esc(zBag('cheer',ZCHEER)),mood:'happy',wave:true};
@@ -2214,6 +2299,12 @@ function zBrain(q){
  if(W(/\b(welcher|was ist (der|mein|unser) ?|aktuelle[rn]?) zeitraum\b|\bzeitraum (ist|gerade|aktuell|eingestellt)|wie viele wochen/)&&!isHow)return zScopeInfo(sc);
  /* Pool-Daten */
  if(W(/\b(pool|tier|s-tier|a-tier|b-tier|kann gut|spielt gern|passt zu|passen zu|passende)\b/)&&ent&&!W(/\bwie (funktion|trage|fuege|lege)/)){const r=zPoolQ(E,qn);if(r)return ZCTX.intent='pool',r}
+ /* v2.0 */
+ if(W(/\bphase ?(1|2|eins|zwei)\b|schnell.?debrief|\bdebrief\b|alles auf einmal/)){const t=ZHOW.find(x=>/zwei Phasen/.test(x.h));if(t)return ZCTX.intent='how',{h:t.h+zChips([zGo('Zum Tab',0)]),mood:'happy'}}
+ if(W(/\b(version|versionen|changelog|versionsstand|release)\b|was ist neu|was hat sich geaendert|was wurde geaendert|warum (version|2\.0)/)&&!W(/patch/))return ZCTX.intent='ver',zVer(qn);
+ if(W(/nachtrag|nachtraege|nachgetragen|offene spiele|unvollstaendig/)&&!isHow&&!W(/wie (trage|funktion)|was ist/))return ZCTX.intent='pend',zPend();
+ if(W(/(team ?verbesser\w*|lernpunkt\w*|besser machen|haetten wir|wollten wir besser|verbesserungs\w*)/)&&!isHow)return ZCTX.intent='tb',zTB(sc);
+ if(W(/\b(pro.?wissen|profi\w*|profis|t1|faker|pros|pro.?team\w*|pro.?strateg\w*|pro.?league)\b|was machen (die )?profis|wie machen (es )?profis/)&&!W(/pro.?tipp|protipp/)&&!isHow)return ZCTX.intent='pro',zPro(qn);
  /* Neue Datenfragen */
  if(E.players.length>=2&&W(/vergleich\w*|besser|schlechter|gegen|oder|vs|unterschied/)&&!isHow)return ZCTX.intent='cmp',zCompare(E.players[0],E.players[1],sc);
  if(W(/(wann|wie lange).*(zuletzt|letztes mal|das letzte mal).*(gewonnen|verloren|gesiegt)|(zuletzt|letztes mal) (gewonnen|verloren)/))return ZCTX.intent='lastres',zLastRes(sc,qn);
@@ -2298,6 +2389,7 @@ function zTip(){
  if(a.length>=3){const sk=streaks(a);if(sk.curR=='W'&&sk.cur>=3)o.push(`${sk.cur} Siege in Folge. Weiter so!`);if(sk.curR=='L'&&sk.cur>=3)o.push(`${sk.cur} Niederlagen in Folge. Fragt mich nach Auffälligkeiten.`)}
  const last=byDate(S.matches).slice(-1)[0];if(last&&zvd(last)&&dayDiff(last.date,today())>=10)o.push('Lange kein Match eingetragen. Läuft das Training noch?');
  if(!S.focus)o.push('Habt ihr schon einen Wochen-Fokus gesetzt?');
+ {const pn=pendList().length;if(pn)o.push(pn==1?'Bei einem Spiel fehlt noch der Nachtrag.':`Bei ${pn} Spielen fehlt noch der Nachtrag.`)}
  o.push('Klick auf mich und frag mich etwas.','Tipp: Frag mich „Was fällt dir auf?“ für eine schnelle Analyse.','Im Team-Tab kannst du Spieler tauschen. Die alten Statistiken bleiben erhalten.','Tipp: Im Chat stellst du oben den Zeitraum ein, standardmäßig 5 Wochen.','Vergiss das Backup nicht. Export findest du oben unter „…“.','Zieh mich mit der Maus und lass los, dann fliege ich.','Im Kalender stehen alle Termine des Teams.','Tipp: Tags machen die Analyse viel genauer.','Im Pool-Tab zeigt der Comp-Planer passende Champions.');
  return zpick(o)}
 /* Chat-Oberfläche */
@@ -2329,7 +2421,7 @@ function zIntro(){
  zsvg().forEach(s=>{s.classList.add('wave');setTimeout(()=>s.classList.remove('wave'),2200)})}
 function kiText(){
  const L=S.matches.slice(-40).map(m=>({datum:m.date,ergebnis:m.result,seite:m.side,gegner:m.opp,comp:m.comp,umgesetzt:m.executed,sterne:m.stars,
-  wir:m.own.map((x,i)=>ROLES[i]+':'+x.c+' ('+pname(x,i)+(fHas(x)?', Empfinden '+FD.map(([k,l])=>fv(x,k)!=null?l+' '+fv(x,k)+'/5':'').filter(Boolean).join(', '):'')+')').join(' | '),gegnerpicks:m.enemy.join(', '),phasen:m.phases,objectives:m.obj,positiv:m.pos,fehler:m.neg,notiz:m.note}));
+  wir:m.own.map((x,i)=>ROLES[i]+':'+x.c+' ('+pname(x,i)+(fHas(x)?', Empfinden '+FD.map(([k,l])=>fv(x,k)!=null?l+' '+fv(x,k)+'/5':'').filter(Boolean).join(', '):'')+')').join(' | '),gegnerpicks:m.enemy.join(', '),phasen:m.phases,objectives:m.obj,positiv:m.pos,fehler:m.neg,notiz:m.note,teamverbesserung:m.tb||'',nachtragOffen:p2open(m)}));
  return `Du bist ein erfahrener League-of-Legends-Coach für ein deutsches 5er-Prime-League-Team (${ROLES.map((r,i)=>r+' '+MAIN[i]).join(', ')}${Object.keys(SUB).length?'; Subs: '+Object.keys(SUB).map(k=>SUB[k]+' ('+ROLES[k]+')').join(', '):''}). Analysiere die folgenden Matches: erkenne wiederkehrende Muster und Fehler, bewerte Comps und Matchups und gib uns die 3 wichtigsten konkreten Trainingsaufgaben für die nächste Woche. Antworte auf Deutsch.\n\n`+JSON.stringify(L)}
 Object.assign(A,{
  zorp:()=>zToggleChat(),
@@ -2350,4 +2442,108 @@ function zInit(){
 $('#fab').innerHTML=zorpSvg('f');
 status('Nicht verbunden','');
 render();zInit();loadChamps();boot();
+
+/* ============ Versionsstand ============ */
+const CHANGELOG=[
+ {v:'2.0',date:'2026-12-17',title:'Zwei Phasen statt einer langen Eingabe',
+  why:'Das Eintragen direkt nach dem Spiel dauerte dem Team zu lange. Champions, Gold, Vision Score und Objectives sind reine Tipparbeit und können warten. Was sich frisch am besten festhalten lässt, ist das Spielgefühl und was gut oder schlecht lief. Deshalb gibt es jetzt zwei Phasen. Weil sich der Ablauf grundlegend ändert, ist es Version 2.0.',
+  items:['Phase 1, Schnell-Debrief (ca. 1 Minute): Ergebnis, Gegner, Comp, Spielphasen, Empfinden, Tags, Auffälligkeiten und „Was hätten wir als Team besser machen können?“.','Phase 2, Nachtrag (später oder am nächsten Tag): Champions, Gold, Vision Score, Spieldauer und Objectives. Offene Spiele stehen in einer Liste oben und tragen in der Historie das Label „Nachtrag offen“.','„Alles auf einmal“ gibt es weiter, wer lieber wie bisher in einem Rutsch einträgt.','Alte Spiele bleiben vollständig und gelten als erledigt. An der Datenbank ändert sich nichts.','Neu in der Analyse: Karte „Was wir als Team besser machen wollten“. Objective-Auswertungen zählen nur Spiele mit Nachtrag, ein Hinweis zeigt, wie viele noch offen sind.','Neuer Tab „Pro-Wissen“ mit Prinzipien aus öffentlichen Analysen von Profiteams wie T1, jeweils mit Quelle, Debrief-Frage und euren eigenen Zahlen dazu.','Dieser Versionsstand mit Begründung für jede Änderung.','Zorp kennt alles Neue: offene Nachträge, Teamverbesserungen, Pro-Wissen und die Versionen.']},
+ {v:'1.4',date:'2026-12-16',title:'Empfinden statt Lane-Gefühl, Zorp mit mehr Wissen',
+  why:'Ein Lane-Symbol sagt nicht, ob jemand im Late noch nützlich war. Man kann sich auf der Lane wohlfühlen und später nutzlos sein. Deshalb bewertet jeder jetzt sechs Dinge mit 1 bis 5.',
+  items:['Empfinden: Wohlgefühlt, Champion, Comp-Fit, Lane/Early, Late Game und Gesamt-Impact. Alte Lane-Symbole zählen weiter als Lane/Early.','Neue Analyse-Karten zum Empfinden und zu Mustern wie „Lane gut, im Late kaum nützlich“.','Zorp: viele neue Sprüche, Witze, LoL- und Drachenfakten, Pro-Tipps und seltene Kunstflüge mit Herz, Smiley, Stern und mehr.','Zorp beantwortet deutlich mehr Datenfragen (Serien, beste Spiele, Matchups, Pools, Objectives pro Spiel, Spielervergleich).']},
+ {v:'1.3',title:'Zorp als Drachen-Welpe',why:'Das erste Maskottchen passte nicht zu League. Ein kleiner Drache passt besser, und längere Sprechblasen lassen sich in Ruhe lesen.',items:['Zorp im Anime-Stil mit Flügeln, Hörnern und Schwanz, Animationen und Herzchen.','Längere Lesezeit der Sprechblasen, Zorp meldet sich öfter von selbst.']},
+ {v:'1.2',title:'Kalender, Team-Verwaltung, Zorp-Chat',why:'Termine und Spielerwechsel sollten im Tool stehen, ohne dass alte Statistiken verloren gehen.',items:['Kalender für Scrims, Prime League und Trainings.','Team-Tab: Spieler wechseln, Subs, Ehemalige. Ihre Statistik bleibt erhalten.','Zorp als Chat-Assistent, der auf eure Daten zugreift.']},
+ {v:'1.1',title:'Neues Design',why:'Das Tool sollte sich gut anfühlen und auf Handy und Rechner gut lesbar sein.',items:['Neues Layout mit Darkmode, helleren Farben und Leuchteffekten.']},
+ {v:'1.0',title:'Gemeinsamer Start online',why:'Alle sollen denselben Stand sehen, ohne dass ein Server bezahlt werden muss.',items:['Daten liegen online in Supabase, die Seite wird über GitHub Pages ausgeliefert, Login mit einem Team-Passwort.','Match-Eingabe, Historie, Analyse, Pool und Comp-Planer, Patch-Tab, Wochenfokus und eigene Tags.']}
+];
+function showVer(){
+ const m=$('#md');
+ m.innerHTML=`<div class="dlg md"><header><div><small>Versionsstand</small><h2>Version ${VERSION}</h2></div><button class="icon-btn" data-a="mdx" aria-label="Schließen">✕</button></header>
+ <div class="body">${CHANGELOG.map((c,i)=>`<section class="ver-e ${i?'':'cur'}"><div class="row" style="gap:8px"><span class="pill ${i?'':'ac'}">v${c.v}</span><b>${esc(c.title)}</b>${c.date?`<span class="mu sp" style="font-size:12px">${esc(fmtDate(c.date))}</span>`:''}</div>
+  <p class="why"><b>Warum:</b> ${esc(c.why)}</p><ul>${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}
+  <p class="mu" style="font-size:12px">Neue Versionen tragen wir hier ein, damit jeder nachlesen kann, was sich geändert hat und warum.</p></div>
+ <footer><button class="btn" data-a="mdx">Schließen</button></footer></div>`;
+ m.classList.add('on')}
+Object.assign(A,{ver:()=>{$('#menu').classList.remove('on');showVer()}});
+
+/* ============ Pro-Wissen ============ */
+const PROSRC=[
+ ['The Recall: Worlds 2023 Grand Finals Edition (Strafe)','https://www.strafe.com/news/read/the-recall-worlds-2023-grand-finals-edition/'],
+ ['How T1 won Worlds 2024 by playing their own game (Team Liquid)','https://teamliquid.com/articles/how-t1-won-worlds-2024-by-playing-their-own-game'],
+ ['A breakdown of T1\'s undefeated run in the LCK (Inven Global)','https://invenglobal.com/articles/16623/a-breakdown-of-t1s-undefeated-run-in-the-lck'],
+ ['Exploring T1\'s All-Mighty dominance in Spring 2022 (Upcomer)','https://upcomer.com/exploring-t1s-all-mighty-dominance-in-spring-2022/'],
+ ['Transitioning Lane Priority into Tempo and Vision Control (Dignitas)','https://dignitas.gg/articles/blogs/League-of-Legends/10280/transitioning-lane-priority-into-tempo-and-vision-control'],
+ ['Esports Viewer\'s Guide: How to Understand Pro Macro (Boostroom)','https://boostroom.com/blog/esports-viewers-guide-how-to-understand-pro-macro-while-watching'],
+ ['Wave Management Guide (Mobalytics)','https://mobalytics.gg/blog/wave-management/'],
+ ['League of Legends Scrim and VOD Review Culture (Guild Order)','https://guildorder.com/games/league/wiki/scrim-and-vod-review-culture'],
+ ['What Is VOD Review? (Insights.gg)','https://insights.gg/blog/what-is-vod-review']
+];
+const pmk=a=>a.filter(m=>!p2open(m));
+const pw=a=>a.length?`${wr(a)} % (${a.length} ${a.length==1?'Spiel':'Spiele'})`:'noch keine Daten';
+const PRO=[
+ {t:'Objectives',h:'Das Spiel um die Objective-Timer planen',
+  o:'Bei den Worlds 2023 war T1 laut einer Statistik-Übersicht Erster bei der First-Dragon-Rate (73 %) und bei der Dragon-Control-Rate (76 %).',s:[0],
+  f:['Zählt vor dem Spawn herunter: Wave schieben, zurückkehren, Vision setzen, dann aufstellen.','Nicht erst beim Spawn loslaufen.'],
+  q:'Waren wir eine Minute vor dem Drachen mit Vision an der richtigen Seite?',
+  hook:()=>{const M=pmk(S.matches);const a=M.filter(m=>m.obj.firstDrake=='us'),b=M.filter(m=>m.obj.firstDrake=='them');return a.length||b.length?`Winrate mit First Drake: ${pw(a)}. Wenn der Gegner ihn holt: ${pw(b)}.`:''}},
+ {t:'Vision',h:'Erst Vision, dann Druck',
+  o:'Eine Analyse zu SKT/T1 beschreibt, wie das Team mit Lane-Priorität die Vision über den Fluss kontrolliert und gegnerische Wards auf der eigenen Seite räumt. Danach setzt es den gegnerischen Jungler unter Druck.',s:[3],
+  f:['Vision setzen, bevor ihr ein Objective oder einen Dive startet.','Gegnerische Wards auf eurer Seite räumen.'],
+  q:'Hatten wir Sicht, bevor wir den Move gemacht haben, oder sind wir ins Dunkle gelaufen?',
+  hook:()=>{const PS=playerStats(S.matches);let s=0,t=0;Object.values(PS).forEach(p=>{s+=p.vsSum||0;t+=p.vsMin||0});return t?`Euer Vision Score pro Spieler und Minute: ${(s/t).toFixed(2).replace('.',',')}.`:''}},
+ {t:'Tempo',h:'Wer darf zuerst ziehen?',
+  o:'Pro-Makro dreht sich laut einem Guide um Tempo und Priorität. Tempo hat, wer zuerst handeln kann, weil er die Wave früher geschoben oder früher zurückgekehrt ist. Eine weitere Analyse empfiehlt, Priorität in Vision und Objectives umzuwandeln. Dort wird sogar die Scuttle-Vision wie ein neutrales Objective behandelt.',s:[5,4],
+  f:['Vor jedem Move fragen: Wer darf gerade zuerst?','Priorität zählt nur, wenn ihr sie in Vision oder ein Objective umsetzt.'],
+  q:'Wo haben wir Priorität gehabt und nichts daraus gemacht?',
+  hook:()=>{const M=S.matches;const a=M.filter(m=>m.phases.early=='W'),b=M.filter(m=>m.phases.early=='L');return a.length||b.length?`Winrate, wenn ihr Early gewinnt: ${pw(a)}. Wenn ihr Early verliert: ${pw(b)}.`:''}},
+ {t:'Lane',h:'Wave-Management gehört zu jeder Lane',
+  o:'Ein Mobalytics-Guide nennt Wave-Management eines der wichtigsten Themen, weil es in jeder Lane gebraucht wird.',s:[6],
+  f:['Vor Recall und Roam kurz überlegen, wo die Wave hingehört.','Eine geschobene Wave schafft Zeit, einen Move zu machen.'],
+  q:'Hat jemand die Lane verlassen und dabei die Wave verloren?',
+  hook:()=>{const v=[];S.matches.forEach(m=>m.own.forEach(x=>{const e=fv(x,'e');if(e!=null)v.push(e)}));return v.length?`Euer Ø Empfinden für Lane/Early: ${(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1).replace('.',',')} von 5 (${v.length} Bewertungen).`:''}},
+ {t:'Rückstand',h:'Ein Rückstand ist kein Todesurteil',
+  o:'Inven beschreibt, dass T1 in der LCK oft früh zurückfällt, es aber mit präzisem Makro und Teamarbeit wettmacht. Team Liquid schreibt zu den Worlds 2024, dass Faker und Oner in Lane-Swap-Spielen eigene Vorteile opferten, um Lücken bei Objectives und Turmplatten zu schließen.',s:[2,1],
+  f:['Beim Aufholen zuerst die offenen Löcher schließen, dann angreifen.','Nicht dem einen Kill hinterherlaufen, während Objectives offen bleiben.'],
+  q:'Welche Lücke haben wir offen gelassen, während wir gejagt haben?',
+  hook:()=>{const a=S.matches.filter(m=>m.phases.early=='L');return a.length?`Wenn ihr Early verliert, liegt eure Winrate bei ${pw(a)}.`:''}},
+ {t:'Kommunikation',h:'Eine Stimme sagt an',
+  o:'Inven führt T1s Makro stark auf das Shotcalling von Keria zurück, bei dem die Details sehr genau sind.',s:[2],
+  f:['Eine Person sagt an, die anderen bestätigen kurz.','Ansagen enthalten Ort, Zeit und Ziel.'],
+  q:'Wer hat angesagt, und haben es alle verstanden?',
+  hook:()=>{const w=S.matches.filter(m=>m.comp&&m.executed),n=S.matches.filter(m=>m.comp&&!m.executed);return w.length||n.length?`Comp durchgezogen: ${pw(w)}. Nicht durchgezogen: ${pw(n)}.`:''}},
+ {t:'Draft',h:'Die Win-Condition in einem Satz',
+  o:'Ein Guide zählt die Win-Conditions aus dem Draft zu den Dingen, um die sich Pro-Makro dreht.',s:[5],
+  f:['Schreibt vor dem Spiel in einem Satz auf: „Wir gewinnen durch …“.','Im Debrief prüft ihr, ob ihr danach gespielt habt. Das ist euer Haken „Comp umgesetzt“.'],
+  q:'Wussten alle fünf, wie wir gewinnen wollen?',
+  hook:()=>{const t=S.compTypes.map(c=>[c,S.matches.filter(m=>m.comp==c)]).filter(x=>x[1].length).sort((a,b)=>b[1].length-a[1].length)[0];return t?`Eure häufigste Comp ist ${t[0]} mit ${pw(t[1])}.`:''}},
+ {t:'Review',h:'Kurz-Debrief jetzt, Tiefenanalyse später',
+  o:'Ein Leitfaden für Amateurteams empfiehlt: nach dem Spiel kurz sagen, was gut lief und worauf der nächste Block den Fokus legt, nicht länger als zehn Minuten. Die ausführliche Analyse gehört in eine eigene Review-Einheit.',s:[7],
+  f:['Das ist Phase 1 in diesem Tool: kurz und frisch.','Die Zahlen aus Phase 2 sind eure Grundlage für die tiefe Analyse.'],
+  q:'Was lief gut, und was ist unser Fokus für den nächsten Block?',
+  hook:()=>{const n=S.matches.filter(m=>m.tb&&m.tb.trim()).length;return`Teamverbesserungen eingetragen: ${n}. Offene Nachträge: ${pendList().length}.`}},
+ {t:'Review',h:'Zwei Themen statt zwanzig Fehler',
+  o:'Insights.gg nennt es einen häufigen Fehler, jeden einzelnen Fehler aufzulisten. Besser sind zwei Themen, an denen man gezielt arbeitet.',s:[8],
+  f:['Nehmt aus eurer Fehler-Statistik die zwei häufigsten oder teuersten Tags.','Macht sie zum Wochenfokus.'],
+  q:'Welche zwei Themen packen wir diese Woche an?',
+  hook:()=>{const n=tagStats(S.matches,'neg').slice(0,2);return n.length?`Eure häufigsten Fehler-Tags: ${n.map(x=>`${x.t} (${x.n}×)`).join(', ')}.`:''}},
+ {t:'Review',h:'Review im Wir, nicht im Du',
+  o:'Der Leitfaden von Guild Order warnt, dass Reviews oft in „Wer hat das verbockt?“ abrutschen und dann nichts bringen.',s:[7],
+  f:['Formuliert Lernpunkte für das Team („Wir hätten den Drachen früher aufstellen sollen“).','Genau dafür gibt es das Feld „Was hätten wir als Team besser machen können?“.'],
+  q:'Was hätten wir als Team anders gemacht?',hook:()=>''},
+ {t:'Training',h:'Struktur beim Scrimmen zählt mehr als Menge',
+  o:'Nach demselben Leitfaden besteht ein Scrim-Block aus drei bis vier Spielen gegen denselben Gegner. Dort heißt es, ein Team mit 50 Scrims pro Saison verbessere sich mehr als eines mit 500 Ranked-Spielen.',s:[7],
+  f:['Gebt jedem Scrim-Block ein Thema.','Tragt danach das Debrief ein, solange es frisch ist.'],
+  q:'Welches Thema hatte dieser Block?',
+  hook:()=>{const a=S.matches.filter(m=>m.type=='Scrim');return a.length?`Eure Scrims: ${pw(a)}.`:''}}
+];
+function vPro(){
+ const head=`<div class="ph"><div><h1>Pro-Wissen</h1><p>Prinzipien aus öffentlichen Analysen von Profiteams, übersetzt für euch.</p></div></div>`;
+ const intro=`<div class="banner">Profiteams veröffentlichen ihre internen Unterlagen nicht. Das hier sind Beobachtungen aus öffentlichen Artikeln, mit Quelle. „Für euch“ ist unsere Übersetzung davon. Die Meta ändert sich ständig, die Prinzipien meist nicht.</div>`;
+ const cards=PRO.map(c=>{const hk=c.hook();return `<div class="card pro"><div class="row" style="gap:8px;margin-bottom:6px"><span class="pill ac">${esc(c.t)}</span></div><h3>${esc(c.h)}</h3>
+  <p class="po">${esc(c.o)} ${c.s.map(i=>`<a class="srcn" href="${PROSRC[i][1]}" target="_blank" rel="noopener noreferrer" title="${esc(PROSRC[i][0])}">[${i+1}]</a>`).join(' ')}</p>
+  <div class="lbl2" style="margin:10px 0 4px">Für euch</div><ul class="pf">${c.f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <div class="pq">Frage fürs Debrief: ${esc(c.q)}</div>${hk?`<div class="note ph-hook"><b>Euer Stand:</b> ${esc(hk)}</div>`:''}</div>`}).join('');
+ return head+intro+`<div class="grid g2" style="align-items:start">${cards}</div>
+ <div class="sec" style="margin-top:34px"><h2>Quellen</h2><p>Öffentliche Artikel, auf die sich die Karten stützen.</p></div>
+ <ol class="srcs">${PROSRC.map(([t,u],i)=>`<li id="src${i+1}"><span class="mu">[${i+1}]</span> <a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a></li>`).join('')}</ol>`}
 </script></body></html>
