@@ -535,10 +535,8 @@ body:has(.actionbar) .chat{bottom:84px;height:min(540px,calc(100vh - 220px))}
 
 /* ===== v2.1 Kopfleiste: zwei Zeilen, luftiger ===== */
 .nav-top .nav-in{height:60px;gap:18px}
-.nav-tabs .nav-in{height:auto;padding-top:0;padding-bottom:12px}
-.nav-top{transition:max-height .28s ease,opacity .2s ease}
-body.nsc .nav-top{max-height:0;opacity:0;overflow:hidden;pointer-events:none}
-.nav-top{max-height:64px}
+.nav-tabs .nav-in{height:auto;padding-top:8px;padding-bottom:12px}
+.nav{top:-60px}
 #tabs{flex:none;max-width:100%;gap:3px;padding:4px;border-radius:15px;background:rgba(255,255,255,.045);border:1px solid var(--line)}
 .tab{padding:9px 17px!important;border-radius:11px;font-size:14.5px;letter-spacing:-.005em}
 .tab.on{box-shadow:inset 0 0 0 1px rgba(143,173,255,.35),0 6px 18px -8px rgba(143,173,255,.7)}
@@ -558,14 +556,14 @@ body.nsc .nav-top{max-height:0;opacity:0;overflow:hidden;pointer-events:none}
 </style></head>
 <body class="ro">
 <header class="nav"><div class="nav-top"><div class="nav-in">
-  <div class="brand"><div class="logo"></div><span class="t">Taktik-Hub</span><button class="ver" data-a="ver" title="Versionsstand: was ist neu und warum">v2.1</button></div>
+  <div class="brand"><div class="logo"></div><span class="t">Taktik-Hub</span><button class="ver" data-a="ver" title="Versionsstand: was ist neu und warum">v2.2</button></div>
   <div class="nav-r">
     <div class="sync" id="sync" data-s=""><i></i><span></span></div>
     <button class="toggle" id="lock" data-a="lock" title="Bearbeiten freischalten"><i></i><span>Bearbeiten</span></button>
     <div class="menu-w">
       <button class="icon-btn" data-a="menu" aria-label="Menü">⋯</button>
       <div class="menu" id="menu">
-        <button data-a="ver">Was ist neu? (Version 2.1)</button>
+        <button data-a="ver">Was ist neu? (Version 2.2)</button>
         <button data-a="sync">Jetzt aktualisieren</button>
         <button data-a="imp">Daten importieren (.json / .html)</button>
         <button data-a="exp">JSON-Backup herunterladen</button>
@@ -711,7 +709,9 @@ function normE(e){
  const date=String(e.date||'');if(!/^\d{4}-\d\d-\d\d$/.test(date))return null;
  const time=/^\d{1,2}:\d\d$/.test(String(e.time||''))?String(e.time).padStart(5,'0'):'';
  const type=EV_TYPES.some(t=>t[0]==e.type)?e.type:'Sonstiges';
- return{id:String(e.id||uid()),date,time,type,title:String(e.title||'').slice(0,120),opp:String(e.opp||'').slice(0,80),note:String(e.note||'').slice(0,1000)}}
+ const o={id:String(e.id||uid()),date,time,type,title:String(e.title||'').slice(0,120),opp:String(e.opp||'').slice(0,80),note:String(e.note||'').slice(0,1000)};
+ const rep=+e.rep;if(rep==1||rep==2){o.rep=rep;o.until=/^\d{4}-\d\d-\d\d$/.test(String(e.until||''))?String(e.until):'';o.skip=(Array.isArray(e.skip)?e.skip:[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(String(x))).map(String).slice(0,400)}
+ return o}
 function normS(d){
  const s=DEF();if(!d||typeof d!='object')return s;
  s.roster=normRoster(d.roster);
@@ -814,7 +814,7 @@ async function boot(){
  if(!SES){showLogin();return}
  await pull();startPoll()}
 
-const VERSION='2.1';
+const VERSION='2.2';
 const p2open=m=>m.ph2=='open';
 const pendList=()=>S.matches.filter(p2open);
 
@@ -1388,8 +1388,6 @@ function importFile(f){
  r.readAsText(f)}
 
 
-/* Kopfzeile beim Runterscrollen einklappen */
-(()=>{let ly=0;addEventListener('scroll',()=>{const y=scrollY;if(y>90&&y>ly+4)document.body.classList.add('nsc');else if(y<ly-4||y<40)document.body.classList.remove('nsc');ly=y},{passive:true})})();
 
 /* ============ Bestätigungsdialog ============ */
 function confirmBox(text,label,yes){
@@ -1483,17 +1481,27 @@ const dayDiff=(a,b)=>Math.round((isoD(b)-isoD(a))/864e5);
 const addDays=(iso,n)=>{const d=isoD(iso);d.setDate(d.getDate()+n);return ld(d)};
 function relDay(d){const n=dayDiff(today(),d);return n==0?'heute':n==1?'morgen':n==2?'übermorgen':n==-1?'gestern':n>0&&n<7?WD[isoD(d).getDay()]:n>0?`in ${n} Tagen`:`vor ${-n} Tagen`}
 const evSort=(a,b)=>a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99');
+/* Regeltermine (rep=1 jede Woche, rep=2 alle 2 Wochen) werden nur beim Anzeigen aufgefaltet */
+function evExp(from,to){
+ const out=[];
+ for(const e of S.events){
+  if(!e.rep){if(e.date>=from&&e.date<=to)out.push(e);continue}
+  const st=7*e.rep;let d=e.date;
+  if(d<from)d=addDays(d,st*Math.ceil(dayDiff(d,from)/st));
+  for(;d<=to&&(!e.until||d<=e.until);d=addDays(d,st)){if(!(e.skip||[]).includes(d))out.push({...e,date:d,virt:true})}}
+ return out}
+const evHorizon=()=>addDays(today(),400);
 function nextEvent(){
  const t=today(),now=new Date().toTimeString().slice(0,5);
- return S.events.filter(e=>e.date>t||(e.date==t&&(!e.time||e.time>=now))).sort(evSort)[0]||null}
+ return evExp(t,addDays(t,60)).filter(e=>e.date>t||(e.date==t&&(!e.time||e.time>=now))).sort(evSort)[0]||null}
 let cal={y:null,m:null,sel:null};
 function calInit(){if(cal.y==null){const t=new Date();cal.y=t.getFullYear();cal.m=t.getMonth();cal.sel=today()}}
-const evOn=d=>S.events.filter(e=>e.date==d).sort(evSort);
+const evOn=d=>evExp(d,d).sort(evSort);
 function evRow(e){
  const past=e.date<today(),c=evColor(e.type);
  return `<div class="evr ${past?'past':''}" style="--ec:${c};--eb:${hexA(c,.16)}"><div class="evt"><span class="evty">${esc(e.type)}</span>${e.time?`<b class="num">${esc(e.time)}</b>`:''}</div>
-  <div class="evb"><b>${esc(e.title||e.type)}</b>${e.opp&&e.title.indexOf(e.opp)<0?`<span class="mu"> · gegen ${esc(e.opp)}</span>`:''}${e.note?`<div class="mu evn">${esc(e.note)}</div>`:''}</div>
-  <div class="row edit" style="gap:6px;flex-wrap:wrap">${e.date<=today()&&['Scrim','Prime League','Training'].includes(e.type)?`<button class="btn sm" data-a="evmatch" data-id="${esc(e.id)}">Match eintragen</button>`:''}<button class="btn sm" data-a="evedit" data-id="${esc(e.id)}">Bearbeiten</button><button class="btn sm danger" data-a="evdel" data-id="${esc(e.id)}">Löschen</button></div></div>`}
+  <div class="evb"><b>${esc(e.title||e.type)}</b>${e.rep?`<span class="pill" style="margin-left:6px" title="Regeltermin">${e.rep==2?'alle 2 Wochen':'wöchentlich'}</span>`:''}${e.opp&&e.title.indexOf(e.opp)<0?`<span class="mu"> · gegen ${esc(e.opp)}</span>`:''}${e.note?`<div class="mu evn">${esc(e.note)}</div>`:''}</div>
+  <div class="row edit" style="gap:6px;flex-wrap:wrap">${e.date<=today()&&['Scrim','Prime League','Training'].includes(e.type)?`<button class="btn sm" data-a="evmatch" data-id="${esc(e.id)}">Match eintragen</button>`:''}<button class="btn sm" data-a="evedit" data-id="${esc(e.id)}">${e.rep?'Serie bearbeiten':'Bearbeiten'}</button>${e.rep?`<button class="btn sm" data-a="evskip" data-id="${esc(e.id)}" data-d="${e.date}">Nur diesen Tag absagen</button><button class="btn sm danger" data-a="evdel" data-id="${esc(e.id)}">Serie löschen</button>`:`<button class="btn sm danger" data-a="evdel" data-id="${esc(e.id)}">Löschen</button>`}</div></div>`}
 function vCal(){
  calInit();
  const {y,m}=cal,first=new Date(y,m,1),off=(first.getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),rows=Math.ceil((off+dim)/7),t=today();
@@ -1506,7 +1514,7 @@ function vCal(){
    <span class="cdots">${ev.map(e=>`<i style="--ec:${evColor(e.type)}"></i>`).join('')}</span>
    ${ms.length?`<span class="cmr">${ms.map(x=>`<i class="${x.result}" title="${x.result=='W'?'Sieg':'Niederlage'}${x.opp?' gegen '+esc(x.opp):''}"></i>`).join('')}</span>`:''}</button>`}
  const sel=cal.sel||t,evs=evOn(sel),selMs=S.matches.filter(x=>x.date==sel);
- const up=S.events.filter(e=>e.date>=t).sort(evSort).slice(0,8);
+ const up=evExp(t,addDays(t,120)).sort(evSort).slice(0,8);
  const sd=isoD(sel);
  return `<div class="ph"><div><h1>Kalender</h1><p>Scrims, Prime-League-Spiele, Trainings und Besprechungen. Alle im Team sehen dieselben Termine.</p></div><div class="row edit"><button class="btn pri" data-a="evnew" data-d="${sel}">Termin eintragen</button></div></div>
  <div class="calw"><div class="card">
@@ -1522,14 +1530,15 @@ function vCal(){
    ${up.length?up.map(e=>`<button type="button" class="upr" data-a="cday" data-d="${e.date}" style="--ec:${evColor(e.type)}"><i></i><span class="uw">${esc(relDay(e.date))}<small class="mu">${esc(fmtDate(e.date))}</small></span><span class="ut"><b>${esc(e.title||e.type)}</b><small class="mu">${e.time?esc(e.time)+' · ':''}${esc(e.type)}</small></span></button>`).join(''):'<p class="hint">Noch keine kommenden Termine eingetragen.</p>'}</div></div></div>`}
 function evDlg(id,date){
  const e=id?S.events.find(x=>x.id==id):null,d=e||{date:date||today(),time:'',title:'',type:'Scrim',opp:'',note:''},m=$('#md');
- m.innerHTML=`<div class="dlg md"><header><div><small>${e?'Termin bearbeiten':'Neuer Termin'}</small><h2>${e?esc(e.title||e.type):'Termin eintragen'}</h2></div></header>
+ m.innerHTML=`<div class="dlg md"><header><div><small>${e?(e.rep?'Regeltermin bearbeiten':'Termin bearbeiten'):'Neuer Termin'}</small><h2>${e?esc(e.title||e.type):'Termin eintragen'}</h2></div></header>
  <div class="body"><div class="grid g2" style="gap:12px">
   <label class="field"><span>Art</span><select id="ev_ty">${EV_TYPES.map(([t])=>`<option ${d.type==t?'selected':''}>${t}</option>`).join('')}</select></label>
   <label class="field"><span>Titel (optional)</span><input id="ev_t" value="${esc(d.title)}" placeholder="z. B. Scrim-Block" maxlength="120"></label>
   <label class="field"><span>Datum</span><input id="ev_d" type="date" value="${esc(d.date)}"></label>
   <label class="field"><span>Uhrzeit</span><input id="ev_h" type="time" value="${esc(d.time)}"></label>
   <label class="field"><span>Gegner (optional)</span><input id="ev_o" value="${esc(d.opp)}" placeholder="Teamname" maxlength="80"></label>
-  ${e?'':`<label class="field"><span>Wiederholen</span><select id="ev_r"><option value="1">Einmalig</option><option value="4">Wöchentlich, 4×</option><option value="8">Wöchentlich, 8×</option><option value="12">Wöchentlich, 12×</option></select></label>`}
+  ${!e||e.rep?`<label class="field"><span>Wiederholen</span><select id="ev_r"><option value="1">Einmalig</option><option value="w1" ${e&&e.rep==1?'selected':''}>Jede Woche (Regeltermin)</option><option value="w2" ${e&&e.rep==2?'selected':''}>Alle 2 Wochen (Regeltermin)</option><option value="4">Wöchentlich, 4× einzeln</option><option value="8">Wöchentlich, 8× einzeln</option><option value="12">Wöchentlich, 12× einzeln</option></select></label>
+  <label class="field"><span>Regeltermin endet am (optional)</span><input id="ev_u" type="date" value="${esc((e&&e.until)||'')}"></label>`:''}
  </div><label class="field" style="margin-top:12px"><span>Notiz (optional)</span><textarea id="ev_n" rows="3" maxlength="1000" placeholder="z. B. Draft-Plan, Treffpunkt im Discord">${esc(d.note)}</textarea></label></div>
  <footer><button class="btn" data-a="mdx">Abbrechen</button><button class="btn pri" data-a="evsave" data-id="${e?esc(e.id):''}">Speichern</button></footer></div>`;
  m.classList.add('on');setTimeout(()=>{const i=$('#ev_t');if(i)i.focus()},30)}
@@ -1543,20 +1552,23 @@ Object.assign(A,{
  cday:d=>{calInit();cal.sel=d.d;const n=isoD(d.d);cal.y=n.getFullYear();cal.m=n.getMonth();if(tab!=5)tab=5;render()},
  evnew:d=>{if(edit)evDlg(null,d.d);else toast('Zum Eintragen oben auf „Bearbeiten“ schalten')},
  evedit:d=>{if(edit)evDlg(d.id)},
- evdel:d=>{const e=S.events.find(x=>x.id==d.id);if(e)ask(`den Termin „${e.title||e.type}“`,()=>{S.events=S.events.filter(x=>x.id!=d.id)})},
+ evdel:d=>{const e=S.events.find(x=>x.id==d.id);if(e)ask(e.rep?`die ganze Serie „${e.title||e.type}“ (alle Wochen)`:`den Termin „${e.title||e.type}“`,()=>{S.events=S.events.filter(x=>x.id!=d.id)})},
+ evskip:d=>{if(!edit)return;const e=S.events.find(x=>x.id==d.id);if(e&&e.rep&&!e.skip.includes(d.d)){e.skip.push(d.d);persist();render();toast('Dieser Tag ist abgesagt, die Serie läuft weiter')}},
  evmatch:d=>{if(!edit){toast('Zum Eintragen oben auf „Bearbeiten“ schalten');return}
   const e=S.events.find(x=>x.id==d.id);if(!e)return;
-  F=newF();F.date=e.date;F.opp=e.opp||'';F.type=['Scrim','Prime League','Training'].includes(e.type)?e.type:'Scrim';editId=null;tab=0;render();scrollTo(0,0);toast('Match zum Termin vorbereitet')},
+  F=newF();F.date=d.d||e.date;F.opp=e.opp||'';F.type=['Scrim','Prime League','Training'].includes(e.type)?e.type:'Scrim';editId=null;tab=0;render();scrollTo(0,0);toast('Match zum Termin vorbereitet')},
  evsave:d=>{
   const g=i=>{const e=$('#'+i);return e?e.value.trim():''},date=g('ev_d');
   if(!/^\d{4}-\d\d-\d\d$/.test(date)){toast('Bitte ein Datum wählen');return}
   const type=g('ev_ty'),opp=g('ev_o').slice(0,80);let title=g('ev_t').slice(0,120);
   if(!title)title=opp?`${type} vs. ${opp}`:type;
   const base={time:g('ev_h'),type,title,opp,note:g('ev_n').slice(0,1000)};
-  if(d.id){const e=S.events.find(x=>x.id==d.id);if(e)Object.assign(e,normE({...e,...base,date}))}
-  else{const n=Math.max(1,Math.min(12,+g('ev_r')||1));for(let k=0;k<n;k++)S.events.push(normE({id:uid(),...base,date:addDays(date,7*k)}))}
+  const rv=g('ev_r'),until=g('ev_u'),rule=/^w[12]$/.test(rv)?{rep:+rv[1],until:until&&until>=date?until:'',skip:[]}:null;
+  if(d.id){const e=S.events.find(x=>x.id==d.id);if(e){const o={...e,...base,date};if(rv){delete o.rep;delete o.until;if(rule){o.rep=rule.rep;o.until=rule.until;o.skip=e.skip||[]}}Object.keys(e).forEach(k=>delete e[k]);Object.assign(e,normE(o))}}
+  else if(rule)S.events.push(normE({id:uid(),...base,date,...rule}));
+  else{const n=Math.max(1,Math.min(12,+rv||1));for(let k=0;k<n;k++)S.events.push(normE({id:uid(),...base,date:addDays(date,7*k)}))}
   $('#md').classList.remove('on');calInit();cal.sel=date;const n=isoD(date);cal.y=n.getFullYear();cal.m=n.getMonth();
-  persist();render();toast(d.id?'Termin gespeichert':'Termin eingetragen')}
+  persist();render();toast(d.id?'Termin gespeichert':rule?'Regeltermin eingetragen':'Termin eingetragen')}
 });
 
 /* ================================================================
@@ -2101,7 +2113,7 @@ function zCal(qn){
  else if(/diese woche|woche/.test(qn)){to=addDays(monday(t),6);label='Diese Woche'}
  else if(/monat/.test(qn)){to=ld(new Date(new Date().getFullYear(),new Date().getMonth()+1,0));label='Diesen Monat'}
  if(/scrim/.test(qn))ty='Scrim';else if(/prime/.test(qn))ty='Prime League';else if(/training/.test(qn))ty='Training';else if(/besprech/.test(qn))ty='Besprechung';
- const L=S.events.filter(e=>e.date>=from&&(!to||e.date<=to)&&(!ty||e.type==ty)).sort(evSort).slice(0,6);
+ const L=evExp(from,to||addDays(from,120)).filter(e=>!ty||e.type==ty).sort(evSort).slice(0,6);
  if(!L.length)return{h:`<b>${label}${ty?' · '+ty:''}</b>: kein Termin eingetragen.${zChips([zGo('Kalender öffnen',5)])}${edit?'':'<span class="mu">Zum Eintragen oben auf „Bearbeiten“ schalten.</span>'}`,mood:'think'};
  return{h:`<b>${label}${ty?' · '+ty:''}</b>${zList(L.map(e=>`<b>${esc(relDay(e.date))}</b>${e.time?' um '+esc(e.time):''}: ${esc(e.title||e.type)} <span class="mu">${esc(e.type)}${e.opp&&(e.title||'').indexOf(e.opp)<0?' · '+esc(e.opp):''}</span>${e.note?`<br><span class="mu">${esc(e.note)}</span>`:''}`))}${zChips([zGo('Kalender öffnen',5)])}`,mood:'happy'}}
 function zRoster(){
@@ -2527,6 +2539,9 @@ render();zInit();loadChamps();boot();
 
 /* ============ Versionsstand ============ */
 const CHANGELOG=[
+ {v:'2.2',date:'2026-12-18',title:'Regeltermine im Kalender',
+  why:'Training und Besprechungen finden jede Woche zur gleichen Zeit statt. Bisher musste man jeden Termin einzeln anlegen oder höchstens 12 Wochen vorab eintragen.',
+  items:['Neuer Termintyp: Regeltermin, jede Woche oder alle 2 Wochen, zum Beispiel jeden Dienstag 19 Uhr Training.','Ein Regeltermin ist nur ein einziger Eintrag in der Datenbank und erscheint im Kalender, in der Terminliste, im Wochenfokus-Hinweis und bei Zorp.','Einzelne Tage lassen sich absagen („Nur diesen Tag absagen“), ohne die Serie zu verändern. Optional kann die Serie an einem Datum enden.','Bearbeiten ändert die ganze Serie. „Serie löschen“ entfernt sie komplett.','Die bisherige Wiederholung als einzelne Termine (4×, 8×, 12×) gibt es weiterhin.']},
  {v:'2.1',date:'2026-12-18',title:'Neuer Zorp, aufgeräumte Kopfleiste, mehr Pro-Wissen',
   why:'Zorp sollte mehr nach einem echten kleinen Drachen aussehen und weniger niedlich funkeln. Die Kopfleiste war eng und unübersichtlich. Und Pro-Wissen kam so gut an, dass es mehr Tiefe und eine Möglichkeit für laufende Erweiterungen bekommen sollte.',
   items:['Zorp neu gezeichnet: grau-blauer Drache mit gelbem Auge, Hörnern, Flügel und Rückenstacheln. Er sitzt, schaut zur Seite und dreht sich in Flugrichtung.','Zorp spuckt ab und zu kleine Flammen. Auf Zuruf („Zorp, spuck Feuer“) auch sofort.','Flugstaub ist jetzt Glut und Rauch statt Glitzer, auch bei den Kunstflügen.','Kopfleiste: Logo, Sync und Bearbeiten-Schalter oben, die Reiter in einer eigenen Leiste darunter. Beim Runterscrollen klappt die obere Zeile weg.','Pro-Wissen: 6 neue Karten mit Quellen (Jungler lesen, Vorteile umwandeln, Baron-Setup, Calls vor dem Spawn, Flex-Picks, Respawn-Zeit), Themenfilter, „Neu“-Markierung, Übung fürs nächste Scrim und ein Knopf, der die Debrief-Frage als Wochen-Fokus setzt.','Zorp kennt die neuen Karten und beantwortet Fragen dazu.']},
