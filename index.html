@@ -553,6 +553,7 @@ body:has(.actionbar) .chat{bottom:84px;height:min(540px,calc(100vh - 220px))}
  .sync{padding:6px}.focus{padding:12px 14px 0}.focus-in{padding:9px 12px}}
 .pill.pro-new{background:linear-gradient(135deg,#FF9A3C,#FFC15A);color:#2a1500;font-weight:700;border-color:transparent}
 .pex{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:rgba(255,176,60,.09);border:1px solid rgba(255,176,60,.25);font-size:13.5px;line-height:1.45}
+.minich div{width:62px}.minich .cts{display:block;font-size:10.5px;line-height:1.25;white-space:nowrap}.minich .cts.num{font-size:10.5px}
 </style></head>
 <body class="ro">
 <header class="nav"><div class="nav-top"><div class="nav-in">
@@ -1084,12 +1085,14 @@ function wcView(){
   ${wc.c&&(ex.length||nex.length)?`<div class="cmp" style="margin-top:16px"><span class="h">Mit Umsetzung der Comp</span><span>${pctTxt(ex)}</span><span></span><span class="h">Ohne Umsetzung</span><span>${pctTxt(nex)}</span><span></span></div>`:''}
   <p class="hint" style="margin-top:12px">Die Chance wird mit wenigen Spielen vorsichtig Richtung 50 % geglättet. Je mehr Matches, desto verlässlicher.</p>`}
 
+/* Champion-Kachel: nur die Winrate ist gefärbt, Spielanzahl und Bilanz neutral */
+const chTile=a=>{const R=rec(a),v=wr(a);return `<span class="num ${v>=50?'W':'L'}" style="font-weight:600">${v}%</span><span class="mu cts">${R.n} ${R.n==1?'Spiel':'Spiele'}</span><span class="mu cts num">${R.w}–${R.l}</span>`};
 function pCard(p,old){
  const nm=p.name,i=p.role,vsm=p.vsMin?p.vsSum/p.vsMin:null,top=Object.entries(p.ch).sort((a,b)=>b[1].length-a[1].length).slice(0,5);
  return `<div class="card pcard ${old?'old':''}"><div class="top"><div class="av" style="--lc:${RC[i]}">${esc(nm[0])}</div><div><b style="font-size:16px">${esc(nm)}</b><div class="mu" style="font-size:12.5px">${old?'Ehemalig · ':SUB[i]==nm?'Sub · ':''}${ROLES[i]}</div></div></div>
   <div class="st"><div><b class="num">${p.m.length}</b><span>Spiele</span></div><div><b class="num ${wr(p.m)>=50?'W':'L'}">${wr(p.m)}%</b><span>Winrate</span></div><div><b class="num">${vsm!=null?vsm.toFixed(2):p.vs.length?avg(p.vs).toFixed(0):'–'}</b><span>${vsm!=null?'Vision/Min':'Ø Vision'}</span></div></div>
   <div class="mu" style="font-size:12.5px;margin-bottom:12px">${p.gold.length?`Ø Gold ${fmtGold(Math.round(avg(p.gold)))}${p.gMin?` · ${Math.round(p.gSum/p.gMin)} Gold/Min`:''}`:'Kein Gold eingetragen'}</div>
-  <div class="minich">${top.map(([c,a])=>`<div>${champ(c,42)}<span class="nm">${esc(chName(c))}</span><span class="num ${wr(a)>=50?'W':'L'}">${wr(a)}% · ${a.length}</span></div>`).join('')}</div></div>`}
+  <div class="minich">${top.map(([c,a])=>`<div>${champ(c,42)}<span class="nm">${esc(chName(c))}</span>${chTile(a)}</div>`).join('')}</div></div>`}
 function vAna(){
  const M=S.matches,head=`<div class="ph"><div><h1>Analyse</h1><p>Was uns gewinnen lässt und wo wir regelmäßig verlieren.</p></div></div>`;
  if(!M.length)return head+`<div class="empty"><h3>Noch keine Daten</h3><p>Trage Matches ein oder importiere euer Backup. Dann erscheinen hier die Auswertungen.</p></div>`;
@@ -1463,7 +1466,7 @@ function vTeam(){
   const top=Object.entries(f.ch).sort((a,b)=>b[1].length-a[1].length).slice(0,4),pp=S.pools[f.name]||{},pc=['S','A','B'].reduce((s,t)=>s+(pp[t]||[]).length,0),i=f.role;
   return `<div class="card pcard old"><div class="top"><div class="av" style="--lc:${i>=0?RC[i]:'#737889'}">${esc(f.name[0]||'?')}</div><div><b style="font-size:16px">${esc(f.name)}</b><div class="mu" style="font-size:12.5px">Ehemalig${i>=0?' · '+ROLES[i]:''}</div></div></div>
    <div class="st"><div><b class="num">${f.m.length}</b><span>Spiele</span></div><div><b class="num ${f.m.length&&wr(f.m)>=50?'W':f.m.length?'L':''}">${f.m.length?wr(f.m)+'%':'–'}</b><span>Winrate</span></div><div><b class="num">${pc}</b><span>Pool-Champs</span></div></div>
-   ${top.length?`<div class="minich" style="margin-bottom:12px">${top.map(([c,a])=>`<div>${champ(c,38)}<span class="nm">${esc(chName(c))}</span><span class="num ${wr(a)>=50?'W':'L'}">${wr(a)}% · ${a.length}</span></div>`).join('')}</div>`:''}
+   ${top.length?`<div class="minich" style="margin-bottom:12px">${top.map(([c,a])=>`<div>${champ(c,38)}<span class="nm">${esc(chName(c))}</span>${chTile(a)}</div>`).join('')}</div>`:''}
    ${i>=0?`<div class="row edit"><button class="btn sm" data-a="pback" data-n="${esc(f.name)}" data-i="${i}" data-k="main">Zurück als ${ROLES[i]}</button><button class="btn sm" data-a="pback" data-n="${esc(f.name)}" data-i="${i}" data-k="sub">Als Sub</button></div>`:''}</div>`}).join('');
  return `<div class="ph"><div><h1>Team</h1><p>Wer aktuell spielt und wer früher dabei war. Jede Person hat ihre eigene Statistik.</p></div></div>
  <div class="grid g3" style="align-items:start">${cards}
@@ -2541,7 +2544,7 @@ render();zInit();loadChamps();boot();
 const CHANGELOG=[
  {v:'2.2',date:'2026-12-18',title:'Regeltermine im Kalender',
   why:'Training und Besprechungen finden jede Woche zur gleichen Zeit statt. Bisher musste man jeden Termin einzeln anlegen oder höchstens 12 Wochen vorab eintragen.',
-  items:['Neuer Termintyp: Regeltermin, jede Woche oder alle 2 Wochen, zum Beispiel jeden Dienstag 19 Uhr Training.','Ein Regeltermin ist nur ein einziger Eintrag in der Datenbank und erscheint im Kalender, in der Terminliste, im Wochenfokus-Hinweis und bei Zorp.','Einzelne Tage lassen sich absagen („Nur diesen Tag absagen“), ohne die Serie zu verändern. Optional kann die Serie an einem Datum enden.','Bearbeiten ändert die ganze Serie. „Serie löschen“ entfernt sie komplett.','Die bisherige Wiederholung als einzelne Termine (4×, 8×, 12×) gibt es weiterhin.']},
+  items:['Neuer Termintyp: Regeltermin, jede Woche oder alle 2 Wochen, zum Beispiel jeden Dienstag 19 Uhr Training.','Ein Regeltermin ist nur ein einziger Eintrag in der Datenbank und erscheint im Kalender, in der Terminliste, im Wochenfokus-Hinweis und bei Zorp.','Einzelne Tage lassen sich absagen („Nur diesen Tag absagen“), ohne die Serie zu verändern. Optional kann die Serie an einem Datum enden.','Bearbeiten ändert die ganze Serie. „Serie löschen“ entfernt sie komplett.','Die bisherige Wiederholung als einzelne Termine (4×, 8×, 12×) gibt es weiterhin.','Analyse: Bei den Champion-Kacheln der Spieler ist nur noch die Winrate farbig. Spielanzahl und Siege–Niederlagen stehen neutral darunter, damit eine rote Zahl nicht wie die Anzahl der Spiele aussieht.']},
  {v:'2.1',date:'2026-12-18',title:'Neuer Zorp, aufgeräumte Kopfleiste, mehr Pro-Wissen',
   why:'Zorp sollte mehr nach einem echten kleinen Drachen aussehen und weniger niedlich funkeln. Die Kopfleiste war eng und unübersichtlich. Und Pro-Wissen kam so gut an, dass es mehr Tiefe und eine Möglichkeit für laufende Erweiterungen bekommen sollte.',
   items:['Zorp neu gezeichnet: grau-blauer Drache mit gelbem Auge, Hörnern, Flügel und Rückenstacheln. Er sitzt, schaut zur Seite und dreht sich in Flugrichtung.','Zorp spuckt ab und zu kleine Flammen. Auf Zuruf („Zorp, spuck Feuer“) auch sofort.','Flugstaub ist jetzt Glut und Rauch statt Glitzer, auch bei den Kunstflügen.','Kopfleiste: Logo, Sync und Bearbeiten-Schalter oben, die Reiter in einer eigenen Leiste darunter. Beim Runterscrollen klappt die obere Zeile weg.','Pro-Wissen: 6 neue Karten mit Quellen (Jungler lesen, Vorteile umwandeln, Baron-Setup, Calls vor dem Spawn, Flex-Picks, Respawn-Zeit), Themenfilter, „Neu“-Markierung, Übung fürs nächste Scrim und ein Knopf, der die Debrief-Frage als Wochen-Fokus setzt.','Zorp kennt die neuen Karten und beantwortet Fragen dazu.']},
